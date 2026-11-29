@@ -42,12 +42,50 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer%20<your-ingest-token>"
 OTEL_SERVICE_NAME="edgefetch"
 ```
 
+## Cloudflare native tracing
+
+On the Cloudflare hub, EdgeFetch's own spans (search providers, the search cache, the agent router,
+MCP federation, dispatch and the rest) are also re-emitted into Workers native tracing, so they
+show up in the Cloudflare dashboard even without an OTLP endpoint. They follow the same sampling
+rules as OTLP and are capped at 128 per request. Native spans start when they are emitted, so read
+the real timing from the `edgefetch.span.start_ms` and `edgefetch.span.duration_ms` attributes.
+Set `EDGEFETCH_CF_NATIVE_SPANS=off` to turn this off.
+
+## Slow calls: queueing or a slow site?
+
+Fetch-backed tool results report where the time went:
+
+- `stageTimingsMs.hostQueueMs`: time spent waiting behind other calls to the same origin (pacing).
+- `stageTimingsMs.nodeQueueMs`: time spent waiting for the chosen worker node to free up.
+
+The `edgefetch.dispatch` span carries the same values as `edgefetch.queue.host_ms` and
+`edgefetch.queue.node_ms`. If both are small, the time was spent at the site itself.
+
+## Auth failures
+
+On the Cloudflare hub, a `401` from `/v1/*` keeps `error: "unauthorized"` and adds a `reason`:
+
+| `reason` | Meaning |
+|---|---|
+| `missing_token` | No bearer token was sent |
+| `token_rejected` | The token didn't match any accepted token |
+| `grant_revoked` | The OAuth grant behind the token was revoked |
+
+Each `token_rejected` or `grant_revoked` also logs a `caller_auth_rejected` line with the path and a
+10-character token-hash fingerprint (`tokenFp`), never the token itself. During a caller-token
+rotation, uses of `CALLER_TOKEN_PREVIOUS` are logged as `caller_token_previous_used`, so you can see
+when it is safe to remove.
+
+MCP `tools/call` also warns about arguments a tool doesn't declare: the call still runs, and the
+result suggests the closest valid name.
+
 ## Opt-in structural error telemetry (default OFF)
 
 Unattended EdgeFetch installs send **zero** telemetry (`EDGEFETCH_DEV_TELEMETRY` defaults to `off` across the Go binary, containers, Home Assistant OS add-on, and Hub).
 
 If you want to help catch broken site adapters and new WAF regressions, hub owners can opt in from `/admin` (or during interactive `edgefetch init`, or via `EDGEFETCH_DEV_TELEMETRY=1`). When enabled:
 
+- Reports go to `https://telemetry.edgefetch.dev/v1/dev-errors`, at most 8 events per request.
 - Only failed (`ERROR`) or WAF/adapter-failure spans are reported, scrubbed to **11 fixed structural fields**: `schemaVersion`, `version`, `runtime`, `os`, `arch`, `mode`, `spanName`, `adapterId`, `wafVendor`, `httpStatus`, and `errorClass`.
 - **Zero** URLs, hostnames, paths, query strings, page content, stack messages, or tokens are ever transmitted.
 - Setting `DO_NOT_TRACK=1` acts as an unconditional hard override that disables error telemetry even if opted in elsewhere.

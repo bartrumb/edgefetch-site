@@ -1,6 +1,6 @@
 ---
 title: Registries and bot lists
-description: Where EdgeFetch is listed as an MCP server and a known, polite bot, what's live today, and how operators register their own fleets.
+description: Where EdgeFetch is listed as an MCP server and a known, polite bot, which MCP directories discover_mcps searches, and how operators register their own fleets.
 ---
 
 EdgeFetch is registered in two kinds of places. MCP directories let people find and install
@@ -25,12 +25,29 @@ This page is kept current. Nothing is marked live until the listing is active.
 
 | Directory | Kind | Status |
 |---|---|---|
-| [Official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=edgefetch) | MCP | **Live (`active`, `v2.7.7`)** as `io.github.bartrumb/edgefetch`, published automatically via GitHub OIDC on every signed release |
-| [Glama](https://glama.ai/mcp/servers) | MCP | `glama.json` published in repository; searchable directly inside `/admin` and `discover_mcps` |
+| [Official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=edgefetch) | MCP | **Live (`active`)** as `io.github.bartrumb/edgefetch`, published automatically via GitHub OIDC on every signed release. The listed version tracks the latest release |
+| [Glama](https://glama.ai/mcp/servers) | MCP | `glama.json` is committed at the repository root so the listing can be claimed by the maintainer |
 | [PulseMCP](https://www.pulsemcp.com) and [mcp.so](https://mcp.so) | MCP | Planned |
 | [Known Agents](https://knownagents.com) | Bot directory | Planned, as a user-triggered fetcher that does not train models |
 | [Cloudflare Verified Bots](https://radar.cloudflare.com/bots) | Bot directory | Per operator, using Web Bot Auth. See below |
 | [OpenSSF Best Practices](https://www.bestpractices.dev) | Open-source security badge | Planned |
+
+## Where `discover_mcps` looks
+
+Separately from where EdgeFetch itself is listed, a hub searches these directories when you call `discover_mcps`, use
+`GET /v1/mcp/registry`, or search the MCP registry in `/admin`:
+
+| Source | Trust tier | Notes |
+|---|---|---|
+| Curated vendor catalog | Official | 26 official vendor remote MCP servers, also listed at `GET /v1/mcp/catalog`. Some vendors are locked to read-only tools |
+| [Official MCP Registry](https://registry.modelcontextprotocol.io) | Official | Always queried |
+| Smithery (`registry.smithery.ai`) | Community (`untrusted: true`) | Always queried |
+| [PulseMCP](https://www.pulsemcp.com) | Community (`untrusted: true`) | Always queried |
+| [Glama](https://glama.ai/mcp/servers) | Community (`untrusted: true`) | Only when the hub has a `GLAMA_API_KEY` secret, because Glama's API requires a key. Without one, `sourceStatus.glama` is `disabled`. Glama results carry their listing link (`glamaUrl`), a `sponsored` flag and an `attribution` line, as Glama's API Data License requires |
+
+The hub also offers first-party presets, such as Google's hosted Maps MCP, and virtual OAuth MCPs for Strava, Trailforks and Garmin
+that call each vendor's own REST API with the user's vaulted token. Closed-API and community-blocked targets are refused up front
+with a clear error.
 
 ## What EdgeFetch tells site owners about itself
 

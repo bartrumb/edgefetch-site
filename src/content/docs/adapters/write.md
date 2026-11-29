@@ -8,15 +8,17 @@ Every built-in adapter (`MIT`-licensed) is a single declarative YAML 1.2 Core ma
 Adapters contain zero executable TypeScript or Go code, never call `fetch()`, and compile to
 `internal/extract/manifests/compiled.json` so both the Hub and the Go binary run the exact same rules.
 
+Code pull requests are by invitation. Open an issue with the site, sample URLs and its `robots.txt` rules first, so the maintainer
+can coordinate. See [Contributing](/contributing/).
+
 ## Before you write a manifest
 
 Open `https://<the-site>/robots.txt` and check that `User-agent: *` allows the path you want to
 use. This matters more than anything else in the adapter.
 
-Some sites allow their public pages but block their API. For example, `api.smartrecruiters.com`,
-`export.arxiv.org`, and Open Food Facts' `/api/` disallow crawlers, while the ordinary web pages
-are allowed. For those sites, use `htmlRoutes` to read JSON-LD or CSS selectors out of the allowed
-HTML page instead of calling the API.
+Some sites allow their public pages but block their API. For example, `export.arxiv.org` and Open Food Facts' `/api/` disallow
+crawlers, while the ordinary web pages are allowed. For those sites, use `htmlRoutes` to read JSON-LD or CSS selectors out of the
+allowed HTML page instead of calling the API.
 
 ## 1. Scaffold it
 
@@ -24,14 +26,18 @@ HTML page instead of calling the API.
 git clone https://github.com/bartrumb/edgefetch.git
 cd edgefetch/hub
 npm ci
-npm run adapter:new developer/my-registry
+npm run adapter:new developer/my-registry          # JSON/XML/Markdown twin manifest
+npm run adapter:new jobs/my-board --html           # HTML (CSS selectors / JSON-LD) manifest
 ```
 
-This scaffolds `internal/extract/manifests/my-registry.yaml` and
-`hub/test/fixtures/adapters/my-registry.json`.
+This scaffolds `internal/extract/manifests/<slug>.yaml` and `hub/test/fixtures/adapters/<slug>.json`.
 
 Categories are `developer`, `genai`, `jobs`, `finance`, `public-records`, `research-health` and
 `commerce-social`.
+
+To get a first draft from a live page, `npm run adapter:propose -- <https-url>` looks for same-origin JSON or feed links,
+Schema.org JSON-LD types, framework hydration data and repeating cards, and prints a proposed manifest and fixture. It checks
+`robots.txt` first, and writes files only with `--write`.
 
 ## 2. Pick the approach
 
@@ -91,22 +97,44 @@ Whenever required fields are missing or a URL doesn't match, EdgeFetch falls bac
 standard extraction instead of returning a broken result. Any `regexExtract` pattern is validated
 and executed with linear-time `RE2`.
 
-## 3. Compile, record or edit the fixture, and test
+### Access mode and politeness fields
 
-Compile `compiled.json` and run the adapter test harness (which also checks `< 50 ms` per fixture):
+A manifest (or an individual `twin`) can set `auth_mode` to `pub`, `html`, `key`, `page-key` or `detect-only`. The
+[adapter overview](/adapters/#access-modes) explains what each one does. In short:
+
+- `key` adapters call an official API with a key the hub supplies at request time (from the user's vault, the call's `apiKeys`, or a
+  hub secret). Never put a key in a manifest.
+- `page-key` twins call a front-end API with a key embedded in the page, and stay off unless `allowPageKeyTwins` or
+  `EDGEFETCH_ALLOW_PAGE_KEY_TWINS` enables them. The test harness checks that they return nothing when the opt-in is off.
+- `detect-only` adapters declare a `detect_only` block (`official_api`, `recommended_mcp`, `reason`, `guidance`, and optionally
+  `handoff_adapter` and `allow_json_ld_fallback`) instead of fetching the site.
+
+Optional per-site limits are `min_interval_ms`, `max_concurrent`, `max_cache_ttl_ms`, `strict_robots` (never bypass
+`robots.txt`) and `user_agent_profile`.
+
+## 3. Compile, record the fixture, and test
+
+Compile `compiled.json`, record a fixture from the live page, and run the adapter test harness:
 
 ```bash
 npm run adapter:compile
+npm run adapter:test rubygems https://rubygems.org/gems/rails --record
 npm run adapter:test
 npm test
 ```
+
+`--record` checks `robots.txt` and `Content-Signal` first, previews the Markdown and writes the fixture JSON. A bare
+`npm run adapter:test` compiles every manifest, validates the schema and every fixture, and runs a linear-time fuzzer
+(50 ms budget per payload) across all adapters. Because the Go binary embeds the same `compiled.json`, also run
+`go test ./internal/extract/...` from the repository root.
 
 ## Rules a reviewer will check
 
 - The path is allowed by `robots.txt`, and you checked it on the live site.
 - No broad eTLD wildcards (`*`, `*.com`, `*.org`), YAML anchors/aliases, or non-443 ports.
-- No API keys, paid services or account logins.
-- No CAPTCHA solving, fingerprint spoofing or other ways around a site's defences.
+- No paid API keys or account logins. Official keys go through `auth_mode: key`, never into the manifest.
+- No CAPTCHA solving, fingerprint spoofing or other ways around a site's defences. Sites that disallow automated access get a
+  `detect-only` entry, not a workaround.
 - `npm run adapter:check` and `npm test` pass, and commits carry DCO sign-off (`git commit -s`).
 
 See [docs/ADAPTERS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ADAPTERS.md) for the full manifest schema reference and [Contributing](/contributing/) for the pull request checklist.

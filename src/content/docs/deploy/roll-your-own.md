@@ -27,19 +27,28 @@ the Chrome, Edge or Brave you already have installed for JavaScript pages. See
 
 ## The REST API
 
-Every hub exposes the same HTTP API, authenticated with `Authorization: Bearer $CALLER_TOKEN`:
+Every hub exposes an HTTP API, authenticated with `Authorization: Bearer $CALLER_TOKEN`:
 
 | Endpoint | What it does |
 |---|---|
 | `POST /v1/scrape` | One URL to clean Markdown or JSON |
+| `POST /v1/batch/scrape`, `GET /v1/batch/scrape/:id` | Many URLs at once, polled by batch id |
 | `POST /v1/extract` | Several URLs, with query-ranked chunks |
 | `POST /v1/map` | Discover a site's URLs from robots.txt, sitemaps, `llms.txt` and links |
 | `POST /v1/crawl`, `GET` and `DELETE /v1/crawl/:id` | Start, poll or cancel a crawl, with signed webhooks |
 | `POST /v1/search` | Web search through your own keys or SearXNG, plus your private collections |
 | `POST /v1/jobs` | Search ATS job boards with normalised pay |
+| `POST /v1/salaries` | Pay ranges aggregated from employer-posted job postings (Cloudflare hub) |
+| `POST /v1/company` | A sourced company profile from the company website, Wikidata, SEC EDGAR, GitHub and its ATS board (Cloudflare hub) |
+| `POST /v1/catalog` | A full Shopify or WooCommerce product catalog, with diffs between runs |
+| `POST /v1/agent`, `GET /v1/agent/:id` | Multi-step research with your own LLM key |
 | `POST /v1/interact` | Drive a headless browser on a capable worker |
 | `POST /fetch` | Low-level batch fetch, optionally pinned to one worker with `?site=` |
 | `GET /v1/capabilities`, `GET /v1/hosts` | What this hub can do, and per-host health and pacing |
+| `GET /v1/mcp/shared` | MCP servers other users have shared with you (Cloudflare hub) |
+
+The full list is in the hub's `/openapi.json`. On the Cloudflare hub, a `401` from `/v1/*`
+includes a `reason` (`missing_token`, `token_rejected` or `grant_revoked`).
 
 ```bash
 curl -sS https://<your-hub>/v1/scrape \
@@ -77,9 +86,10 @@ If your code already uses the Firecrawl v2 or Tavily SDKs, point them at your hu
 
 ## WebAssembly extractor
 
-`cmd/edgefetch-wasm` builds the HTML-to-Markdown and JSON extractor for `wasip1/wasm`, with no
-network access at all. Run it inside `wasmtime`, `wazero` or any Wasm sandbox when you already
-have the HTML and only want the clean text.
+`cmd/edgefetch-wasm` builds EdgeFetch's Go extraction engine for `wasip1/wasm`, with no network
+access at all. It is the same module the Cloudflare hub embeds as `edgefetch-core.wasm`. Run it
+inside `wasmtime`, `wazero` or any Wasm sandbox when you already have the HTML and only want the
+clean text.
 
 ```bash
 make build-wasm

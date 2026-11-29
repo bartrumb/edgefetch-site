@@ -5,9 +5,13 @@ description: Where the EdgeFetch project stands, its open-source worker / fair-s
 
 ## Status
 
-EdgeFetch is a young personal project, started in November 2026. It is the only web
-and search layer on the author's own three-node fleet (Home Assistant OS, a Windows VM and an
-arm64 board). Expect fast changes. Issues and pull requests are triaged weekly.
+EdgeFetch is a young personal project, started in November 2026. The current release is
+v2.8.30, and releases ship often, so expect fast changes. Every release is listed in the
+[changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md).
+
+Issues, reproducible bug reports and adapter requests are welcome. Code pull requests are by
+invitation (see [`.github/VOUCHED.td`](https://github.com/bartrumb/edgefetch/blob/main/.github/VOUCHED.td)
+and the contributing guide).
 
 ## License & trademarks
 
@@ -21,6 +25,7 @@ EdgeFetch uses an **open-source worker, SDKs, and adapters / fair-source hub** l
 
 ## Get involved
 
+- [Ask a question in GitHub Discussions](https://github.com/bartrumb/edgefetch/discussions)
 - [Report a bug or ask for an adapter](https://github.com/bartrumb/edgefetch/issues/new/choose)
 - [Read the contributing guide](https://github.com/bartrumb/edgefetch/blob/main/CONTRIBUTING.md)
 - [Report a vulnerability privately](https://github.com/bartrumb/edgefetch/security/advisories/new)

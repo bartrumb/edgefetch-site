@@ -8,7 +8,7 @@ Every EdgeFetch Hub exposes a stateless JSON REST API alongside its Streamable H
 ## OpenAPI 3.1.0 specification
 
 - **Canonical specification:** [`https://edgefetch.dev/openapi.json`](https://edgefetch.dev/openapi.json)
-- **Live Hub specification:** `https://<your-hub>/openapi.json` (served with `Access-Control-Allow-Origin: *` and `X-Content-Type-Options: nosniff` on Cloudflare Workers, Docker/Node Portable Hub, Deno, and `edgefetch --mode=hub`)
+- **Live Hub specification:** `https://<your-hub>/openapi.json` (served with `Access-Control-Allow-Origin: *` and `X-Content-Type-Options: nosniff` by both the Cloudflare Workers hub and `edgefetch --mode=hub`)
 
 ```bash
 curl -sS https://edgefetch.dev/openapi.json | jq '{openapi, version: .info.version, paths: (.paths | length)}'
@@ -18,11 +18,13 @@ curl -sS https://edgefetch.dev/openapi.json | jq '{openapi, version: .info.versi
 
 Protected `/v1/*`, `/v2/*`, `/fetch`, `/agents`, and `/mcp` endpoints accept either a Bearer token or a self-hosted OAuth 2.1 access token:
 
-1. **Bearer / API Token (`bearerAuth`):** Pass `Authorization: Bearer <token>` (or `X-API-Key: <token>`) using your Hub `CALLER_TOKEN` or scoped `MCP_TOKEN`.
-2. **OAuth 2.1 + PKCE & GitHub Sign-In (`oauth2Pkce`):** Self-hosted Authorization Code flow with mandatory `S256` PKCE, RFC 7591 Dynamic Client Registration, and optional multi-user **Sign in with GitHub** (`GET /auth/github/login`, `SIGNUP_MODE=invite_only` default):
+1. **Bearer / API Token (`bearerAuth`):** Pass `Authorization: Bearer <token>` (or `X-API-Key: <token>`) using your Hub `CALLER_TOKEN` or scoped `MCP_TOKEN`. During a rotation, an optional `CALLER_TOKEN_PREVIOUS` secret is accepted beside `CALLER_TOKEN` on `/v1/*`, `/fetch` and `/agents`. A rejected `/v1/*` call returns `401` with a `reason` (`missing_token`, `token_rejected` or `grant_revoked`).
+2. **OAuth 2.1 + PKCE & GitHub Sign-In (`oauth2Pkce`):** Self-hosted Authorization Code flow with mandatory `S256` PKCE, RFC 7591 Dynamic Client Registration, and optional multi-user **Sign in with GitHub** (`GET /admin/auth/github`, `SIGNUP_MODE=invite_only` default):
    - Protected Resource Metadata (RFC 9728): `GET /.well-known/oauth-protected-resource`
    - Authorization Server Metadata (RFC 8414): `GET /.well-known/oauth-authorization-server`
-   - Scopes: `crawl:read` (capabilities, extractors, MCP registry search, host telemetry, stored artifacts, search) and `crawl:fetch` (outbound scraping, crawling, mapping, browser interaction, jobs, catalog, federated `query_mcp`, and autonomous agent runs).
+   - Scopes: `crawl:read` (capabilities, extractors, MCP registry search, host telemetry, stored artifacts, search), `crawl:fetch` (outbound scraping, crawling, mapping, browser interaction, jobs, salaries, company profiles, catalog, and autonomous agent runs), and `mcp:call` (listing and calling tools on connected MCP servers through `POST /v1/mcp/query` or `query_mcp`).
+
+On a multi-user hub, an access policy can also allow or deny individual MCP tools and `/v1` routes, globally or per user. Hub owners bypass it.
 
 ## Endpoint reference
 
@@ -36,12 +38,15 @@ Protected `/v1/*`, `/v2/*`, `/fetch`, `/agents`, and `/mcp` endpoints accept eit
 | `GET /.well-known/http-message-signatures-directory` | Public | RFC 9421 Web Bot Auth Ed25519 JWKS directory |
 | `GET /.well-known/oauth-protected-resource` | Public | RFC 9728 OAuth 2.1 Protected Resource metadata |
 | `GET /.well-known/oauth-authorization-server` | Public | RFC 8414 OAuth 2.1 Authorization Server metadata |
-| `GET /auth/github/login` | Public (interactive) | Start GitHub OAuth 2.1 PKCE login for `/admin` or `/oauth/authorize` |
-| `GET /auth/github/callback` | Public (interactive) | Complete GitHub OAuth callback (`SIGNUP_MODE=invite_only` / `@org` gated) |
+| `GET /admin/auth/github` | Public (interactive) | Start Sign in with GitHub (PKCE `S256`) for `/admin` or `/oauth/authorize` |
+| `GET /admin/auth/github/callback` | Public (interactive) | Complete the GitHub sign-in callback (`SIGNUP_MODE=invite_only` gated) |
 | `GET /v1/capabilities` | `crawl:read` | Configured R2, D1, FTS5, SERP, OCR, MCP vault, and BYO-LLM bindings |
-| `GET /v1/extractors` | `crawl:read` | List all 56 built-in declarative YAML site & API adapters (`?category=...`) |
-| `GET /v1/mcp/registry` | `crawl:read` | Search Official MCP Registry + Glama (`?q=...&source=all&limit=20`) |
+| `GET /v1/extractors` | `crawl:read` | List the 285 built-in declarative YAML site & API adapters (`?category=...`) |
+| `GET /v1/mcp/catalog` | `crawl:read` | The curated catalog of 26 official vendor remote MCP servers, with endpoints, transports, domains and read-only locks |
+| `GET /v1/mcp/registry` | `crawl:read` | Search the vendor catalog, Official MCP Registry, Smithery, PulseMCP and (with `GLAMA_API_KEY`) Glama (`?q=...&remoteOnly=false&limit=20`) |
+| `GET /v1/mcp/shared` | `crawl:read` | MCP servers other hub users have shared with you (name, slug and cached tools; never the URL or credentials) |
 | `GET /v1/hosts` | `crawl:read` | Per-host EWMA TTFB, polite pause windows, and `429` health |
+| `GET /v1/hosts/gaps` | `crawl:read` | Rank hosts by headless-browser fallback time and non-OK rate, flagging those without an adapter (`?days=7&limit=25&unadapted=false`) |
 | `GET /v1/artifacts/{blobSha256}` | `crawl:read` | Stream or page stored R2 raw/Markdown artifacts (`?offset=&limit=`) |
 | `GET /agents` | `CALLER_TOKEN` | Connected outbound Go worker nodes (capabilities, sandbox posture, arch, counters) |
 
@@ -60,11 +65,13 @@ Protected `/v1/*`, `/v2/*`, `/fetch`, `/agents`, and `/mcp` endpoints accept eit
 | `POST /v1/crawl` | `crawl:fetch` | Start an async (or `sync: true`) breadth-first site crawl with optional webhooks |
 | `GET /v1/crawl/{crawlId}` | `crawl:read` | Poll crawl status and paged documents |
 | `DELETE /v1/crawl/{crawlId}` | `crawl:fetch` | Cancel an active crawl job |
-| `POST /v1/search` | `crawl:read` | Hybrid web search waterfall (D1 FTS5 + `site:` edge-map + Serper/SearXNG/Tavily/Brave) |
+| `POST /v1/search` | `crawl:read` | Web search (Serper, Brave, SearXNG, Tavily; Cloudflare Web Search and Ceramic via `providers`) merged with D1 FTS5 collections; `rrf` by default when Serper and Brave are both configured. Live-fetch options need `crawl:fetch` |
 | `GET /v1/collections/{collectionId}/search` | `crawl:read` | Query an indexed D1 FTS5 collection (`?q=...&limit=10`) |
 | `POST /v1/collections/{collectionId}/search` | `crawl:read` | Query an indexed D1 FTS5 collection via JSON body |
 | `POST /v1/ingest-tab` | `crawl:fetch` | Clip and index a user browser tab into D1 FTS5 |
-| `POST /v1/jobs` | `crawl:fetch` | Search 16+ ATS boards with normalized base pay, or `verify` saved job URLs |
+| `POST /v1/jobs` | `crawl:fetch` | Search official job boards with normalized pay, or `verify` saved job URLs |
+| `POST /v1/salaries` | `crawl:fetch` | Percentiles of employer-posted pay ranges for a job title, by seniority, location and company |
+| `POST /v1/company` | `crawl:fetch` | A company profile merged from its website, Wikidata, SEC EDGAR, GitHub, its job board and (when connected) Google Maps, with a source on every field |
 | `POST /v1/catalog` | `crawl:fetch` | Polite sequential Shopify & WooCommerce catalog extraction and variant diffing |
 | `GET /v1/catalog/{catalogId}` | `crawl:read` | Poll catalog run metadata and snapshot diff summary |
 | `GET /v1/catalog/{catalogId}/records` | `crawl:read` | Page & filter catalog products (`vendor`, `productType`, `availableOnly`, `query`) |
@@ -72,9 +79,9 @@ Protected `/v1/*`, `/v2/*`, `/fetch`, `/agents`, and `/mcp` endpoints accept eit
 | `GET /v1/agent/{agentId}` | `crawl:read` | Poll async autonomous agent run status and output |
 | `DELETE /v1/agent/{agentId}` | `crawl:fetch` | Cancel a running autonomous agent task |
 | `GET /v1/agent/{agentId}/trace` | `crawl:read` | Fetch ordered execution trace spans for an agent run |
-| `POST /v1/mcp/query` | `crawl:fetch` | List or call tools on a downstream MCP server connected in the caller's `/admin` vault |
+| `POST /v1/mcp/query` | `crawl:read`; `mcp:call` for `list_tools` / `call_tool` | List or call tools on a downstream MCP server connected in the caller's `/admin` vault (or shared with them, as `server: "<ownerUserId>/<slug>"`) |
 | `POST /fetch` | `CALLER_TOKEN` | Low-level multi-URL coordinator dispatch across worker shards |
-| `POST /mcp` | `crawl:read` / `crawl:fetch` | Stateless Streamable HTTP MCP JSON-RPC endpoint |
+| `POST /mcp` | `crawl:read` / `crawl:fetch` / `mcp:call` | Stateless Streamable HTTP MCP JSON-RPC endpoint (see [MCP tools](/reference/tools/)) |
 
 Drop-in Firecrawl v2 compatibility routes (`POST /v2/scrape`, `/v2/crawl`, `/v2/map`, `/v2/search`, `/v2/extract`, `/v2/agent`) are also documented under the `Compatibility` tag in `openapi.json`.
 
@@ -83,7 +90,7 @@ Drop-in Firecrawl v2 compatibility routes (`POST /v2/scrape`, `/v2/crawl`, `/v2/
 Set your Hub URL and token once in your shell:
 
 ```bash
-export EDGEFETCH_URL="https://your-hub.example.com"
+export EDGEFETCH_URL="https://hub.example.com"
 export EDGEFETCH_TOKEN="your-caller-or-oauth-token"
 ```
 
@@ -108,7 +115,7 @@ curl -sS -X POST "$EDGEFETCH_URL/v1/search" \
   -H "Content-Type: application/json" \
   -d '{
     "query": "site:go.dev net/http/httptrace phase timing",
-    "max_results": 5,
+    "maxResults": 5,
     "mode": "waterfall"
   }'
 ```
@@ -125,6 +132,25 @@ curl -sS -X POST "$EDGEFETCH_URL/v1/jobs" \
     "remote": true,
     "minBase": 160000,
     "limit": 10
+  }'
+```
+
+### Salary ranges from employer postings (`/v1/salaries`)
+
+```bash
+curl -sS -X POST "$EDGEFETCH_URL/v1/salaries"   -H "Authorization: Bearer $EDGEFETCH_TOKEN"   -H "Content-Type: application/json"   -d '{
+    "title": "Senior Software Engineer",
+    "location": "Remote",
+    "basis": "base"
+  }'
+```
+
+### Sourced company profile (`/v1/company`)
+
+```bash
+curl -sS -X POST "$EDGEFETCH_URL/v1/company"   -H "Authorization: Bearer $EDGEFETCH_TOKEN"   -H "Content-Type: application/json"   -d '{
+    "name": "Cloudflare",
+    "domain": "cloudflare.com"
   }'
 ```
 

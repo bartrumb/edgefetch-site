@@ -10,8 +10,25 @@ EdgeFetch speaks the [Model Context Protocol](https://modelcontextprotocol.io) i
 The client starts `edgefetch mcp` as a child process. Nothing listens on a port.
 
 ```bash
-edgefetch install-mcp   # configures Claude Desktop and Cursor
+edgefetch install-mcp   # same as: edgefetch init
 ```
+
+`install-mcp` always configures Claude Desktop and Cursor, and also Claude Code, Windsurf,
+Gemini CLI and Codex when it finds their config. It backs up an existing config file to `.bak`
+before changing it. Useful flags:
+
+| Flag | Effect |
+|---|---|
+| `--dry-run` | Print the config it would write, change nothing |
+| `--agent=<name>` | Configure one client only (for example `--agent=codex`), or `--agent=all` for all six |
+| `--config=<path>` | Write to a config file you name (`.toml` paths use the Codex format) |
+
+In an interactive terminal it asks once whether to share anonymous adapter and WAF error codes
+(no URLs or content). The default is no; `--no-telemetry` skips the question and `DO_NOT_TRACK=1`
+turns it off entirely.
+
+The local server exposes five tools: `scrape`, `fetch_url`, `fetch_batch`, `map` and `doctor`.
+The full tool set needs a hub (below).
 
 For any other client, add a `stdio` server that runs `edgefetch` with the argument `mcp`. In the
 common JSON format:
@@ -33,18 +50,45 @@ For Claude Code:
 claude mcp add edgefetch -- edgefetch mcp
 ```
 
+For Codex, `install-mcp` writes a block like this to `~/.codex/config.toml`, with the full path
+to the `edgefetch` binary:
+
+```toml
+[mcp_servers.edgefetch]
+command = "/usr/local/bin/edgefetch"
+args = ["mcp"]
+```
+
 ## Remote hub over HTTP
 
-A deployed hub serves MCP at `https://<your-hub>/mcp`, using OAuth 2.1 with `S256` PKCE (supporting both **Sign in with GitHub** for multi-user hubs and `CALLER_TOKEN`) or a bearer token. Point your client at that URL. Dynamic client registration accepts loopback redirect URIs by default; allow additional hosts with `OAUTH_REDIRECT_ALLOWLIST`.
+A deployed hub serves MCP (Streamable HTTP) at `https://hub.example.com/mcp`, and also at the
+site root. It uses OAuth 2.1 with `S256` PKCE and dynamic client registration, or a bearer token.
+You approve a new client by pasting your `CALLER_TOKEN` once, or by **Sign in with GitHub** on
+multi-user hubs. Dynamic client registration accepts loopback redirect URIs by default; allow
+additional `https://` hosts with `OAUTH_REDIRECT_ALLOWLIST`.
 
-From `/admin` on your hub, each signed-in user can also connect external MCP servers from the Official MCP Registry or Glama into their encrypted `AES-256-GCM` vault and call them through `discover_mcps`, `query_mcp`, `/v1/scrape` (Tier-1 MCP-First routing), and `/v1/agent`.
+For Claude Code:
+
+```bash
+claude mcp add --transport http edgefetch https://hub.example.com/mcp
+```
+
+On first connect, Claude Code registers itself and opens your browser to `/oauth/authorize`. No
+raw bearer token is saved in `.claude.json` or your shell history.
+
+The hub exposes 19 MCP tools; see the [tools reference](/reference/tools/). From `/admin`, each
+signed-in user can also connect external MCP servers into their encrypted `AES-256-GCM` vault and
+call them through `discover_mcps` and `query_mcp`. `discover_mcps` searches the Official MCP
+Registry, Smithery and PulseMCP, and Glama when the hub has a `GLAMA_API_KEY`. A connected server can
+be shared with everyone or with named users; credentials stay in the owner's vault, and members
+never see the URL or keys.
 
 ## Container
 
 The worker image can also run the `stdio` server:
 
 ```bash
-docker run -i --rm ghcr.io/bartrumb/edgefetch-agent:2.7.7 mcp
+docker run -i --rm ghcr.io/bartrumb/edgefetch-agent:2.8.30 mcp
 ```
 
-See the [tools reference](/reference/tools/) for what your agent can call.
+This is the same command the Official MCP Registry entry (`io.github.bartrumb/edgefetch`) runs.
