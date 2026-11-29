@@ -13,7 +13,9 @@ Every worker needs the same three settings:
 |---|---|
 | `EDGEFETCH_HUB_URL` | Your hub, for example `https://hub.example.com` |
 | `EDGEFETCH_AGENT_TOKEN` | The hub's `AGENT_TOKEN` |
-| `EDGEFETCH_SITE_ID` | A name for this node, shown in `/admin` |
+| `EDGEFETCH_SITE_ID` | A name for this node, shown in `/admin` (lowercase letters, digits, `-` and `_`, up to 32 characters) |
+
+If the hub uses per-node secrets (`AGENT_TOKENS`), use the secret listed for this node's site ID.
 
 ## Pick an image
 
@@ -22,19 +24,25 @@ Every worker needs the same three settings:
 | `ghcr.io/bartrumb/edgefetch-agent:<version>` | Larger (Alpine + Chromium) | HTTP/2, JavaScript rendering, `interact`, Poppler PDF |
 | `ghcr.io/bartrumb/edgefetch-agent:<version>-lite` | About 9 MB, distroless | HTTP/2, Markdown, pure-Go PDF, about 15 MB of RAM |
 
-Pin a version tag in production. The hub routes browser jobs only to nodes that report the
-`browser-v1` capability.
+Both are multi-arch (`linux/amd64` and `linux/arm64`). `:latest` and `:lite` follow the newest
+release. Pin a version tag in production. The hub routes browser jobs only to nodes that report
+the `browser-v1` capability.
 
 ## Docker
 
 ```bash
 docker run -d --name edgefetch-agent --restart=unless-stopped \
   --security-opt no-new-privileges:true \
+  --security-opt seccomp=./deploy/seccomp/chromium-sandbox.json \
   -e EDGEFETCH_HUB_URL=https://<your-hub-domain> \
   -e EDGEFETCH_AGENT_TOKEN="<YOUR_AGENT_TOKEN>" \
   -e EDGEFETCH_SITE_ID="node-1" \
-  ghcr.io/bartrumb/edgefetch-agent:latest
+  ghcr.io/bartrumb/edgefetch-agent:2.8.30
 ```
+
+The seccomp profile from the repository lets Chromium start its own OS sandbox. If the sandbox
+can't start on a Linux node, browser rendering fails closed instead of falling back to
+`--no-sandbox`, unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1`.
 
 The lite node can run with a read-only root filesystem:
 
@@ -46,20 +54,30 @@ docker run -d --name edgefetch-lite --restart=unless-stopped --read-only \
   ghcr.io/bartrumb/edgefetch-agent:lite --mode=agent
 ```
 
-`compose.agent.yaml` in the repository is the Compose version of the same thing.
+`compose.agent.yaml` in the repository is the Compose version of the same thing, with the
+seccomp profile, `EDGEFETCH_PAUSE_MS` and `EDGEFETCH_PAUSE_JITTER_MS` already wired in.
 
 ## Home Assistant OS
 
 Use the **Add to Home Assistant** button on [One-click deploys](/deploy/one-click/), install
-**EdgeFetch**, and set `hub_url`, `agent_token` and `site_id`. The add-on runs on `amd64` and
-`aarch64` with an AppArmor `enforce` profile (`65532:65532`, `no-new-privileges`, loopback SSRF `CONNECT` proxy), and adds safety settings of its own:
+**EdgeFetch**, and set `hub_url`, `agent_token` and `site_id`. The add-on images are
+`ghcr.io/bartrumb/edgefetch-addon-amd64` and `ghcr.io/bartrumb/edgefetch-addon-aarch64`. It runs
+with Protection Mode on (no Supervisor or Home Assistant API access, no host network) and an
+AppArmor `enforce` profile (`65532:65532`, `no-new-privileges`, loopback SSRF `CONNECT` proxy),
+and adds safety settings of its own:
 
 | Option | Default | What it does |
 |---|---|---|
-| `pause_ms` | 3000 | The minimum gap between requests to one host. Callers can ask for slower, never faster |
-| `pause_jitter_ms` | 1500 | Random extra delay added to every request |
+| `pause_ms` | 1000 | The minimum gap between requests to one host (1000 to 60000). Callers can ask for slower, never faster |
+| `pause_jitter_ms` | 400 | Random extra delay added to every request (0 to 30000) |
 | `allowed_hosts` | empty (all public HTTPS) | Optional list of domains this node may fetch |
+| `robots_bypass_hosts` | empty | Domains you own or have written permission to crawl, where callers may turn off robots.txt. Needs the hub's `ROBOTS_BYPASS_HOSTS` too, and every use is logged |
 | `allow_no_sandbox_browser` | `false` | Opt in to `browser-v1` on Home Assistant OS (where Supervisor blocks nested Linux user namespaces); reports `browserSandbox: "off"` while keeping AppArmor, UID `65532`, and the loopback `CONNECT` proxy active |
+
+Before v2.8.25 the pacing defaults were `3000` and `1500`. Home Assistant keeps the values saved in
+an existing install's options, so change `pause_ms` and `pause_jitter_ms` on each node to pick up
+the new defaults. The same 1 s and 0.4 s defaults apply to Docker and bare-binary nodes
+(`EDGEFETCH_PAUSE_MS`, `EDGEFETCH_PAUSE_JITTER_MS`).
 
 ## Homelab and NAS templates
 
@@ -83,7 +101,8 @@ EDGEFETCH_SITE_ID="mini-pc" \
   edgefetch --mode=agent
 ```
 
-Static builds cover Linux (`amd64`, `arm64`, `arm`, `mipsle`), macOS, Windows and FreeBSD. That
+Static builds cover Linux (`amd64`, `arm64`, 32-bit `arm` v7 and `mipsle` softfloat), macOS
+(`amd64`, `arm64`), Windows (`amd64`, `arm64`) and FreeBSD (`amd64`, `arm64`). That
 also covers OpenWrt and GL.iNet routers, OPNsense and pfSense, and MikroTik RouterOS v7 through the
 lite container. On a spare Android phone, `deploy/termux/install-termux-agent.sh` sets up a
 worker under Termux.
@@ -95,10 +114,11 @@ A Windows Package Manager manifest is in `deploy/winget/`.
 Give a worker a comma-separated list instead of one URL, and it keeps a connection to each:
 
 ```bash
-EDGEFETCH_HUB_URLS="wss://cf-hub.example.com,wss://standby.fly.dev"
+EDGEFETCH_HUB_URLS="wss://hub.example.com,wss://standby.example.com"
 ```
 
 Per-host pacing is shared across all of them, so two hubs can't double the load on a site.
+Hub URLs must use `https://` or `wss://`, so the node never sends its token in cleartext.
 
 ## Set your contact details
 

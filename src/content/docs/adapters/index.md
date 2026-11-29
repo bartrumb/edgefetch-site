@@ -1,60 +1,61 @@
 ---
 title: Site adapters
-description: The 56 built-in declarative YAML adapters that turn known sites, job boards and open-data portals into clean structured results, with no API keys.
+description: The 285 built-in declarative YAML adapters that turn known sites, platforms, job boards and open-data portals into clean structured results.
 ---
 
-Most pages are fetched as HTML and cleaned into Markdown. For sites with a better public source,
+Most pages are fetched as HTML and cleaned into Markdown. For sites with a better source,
 such as a JSON API, a feed, a `.patch` file or structured data in the page, a **declarative YAML adapter** uses
-that instead. You get cleaner results in fewer requests, without any API keys.
+that instead. You get cleaner results in fewer requests.
 
 ## How adapters behave
 
 - **Zero executable code.** Every adapter is a declarative YAML manifest (`internal/extract/manifests/*.yaml`) compiled into a single checked JSON IR (`compiled.json`) embedded in both the Hub and the Go binary.
-- **They never fetch on their own.** An adapter declares the URL template or HTML selectors it wants, and EdgeFetch fetches it with the usual `robots.txt` checks, dial-time IP checks, per-host pacing and tracing.
+- **They never fetch on their own.** An adapter declares the URL template or HTML selectors it wants, and EdgeFetch fetches it with the usual `robots.txt` checks, dial-time IP checks, per-host pacing and tracing. Some adapters add stricter rules of their own, such as a minimum interval between requests or a `robots.txt` that can never be bypassed.
 - **They fail open.** If a site changes its JSON or markup, the adapter returns nothing and EdgeFetch falls back to normal extraction, so the request still succeeds.
-- **They're keyless and MIT-licensed.** Built-in adapters only use public, free sources. For authenticated private APIs (GitHub repos, Linear, Notion, Jira), connect an MCP server in `/admin`'s **MCP Registry & Encrypted Connectors** vault instead.
+- **They're MIT-licensed, and most need no key.** Adapters that use an official API key are marked `key` (see below) and never require a paid one. For private data in your own accounts (GitHub repos, Linear, Notion, Jira), connect an MCP server in `/admin`'s **MCP Registry & Encrypted Connectors** vault instead.
 
 To see which adapter would handle a URL, call the `find_extractors` MCP tool or list them all
 with `GET /v1/extractors` (filter with `?category=jobs`).
 
+## Access modes
+
+Each manifest can declare how it reaches its data with `auth_mode`:
+
+| Mode | Adapters | What it means |
+|---|---|---|
+| `pub` | 95 | Public, keyless JSON, XML, feed or Markdown endpoints |
+| `html` | 40 | Reads the public HTML page only (Schema.org JSON-LD or CSS selectors), usually because the site's API is blocked by `robots.txt` or doesn't exist |
+| `key` | 44 | An official API that needs a key, such as an `api.data.gov` key. The key comes from your encrypted per-user vault, the per-call `apiKeys` parameter, or a hub secret (for example `DATA_GOV_API_KEY`). Results that use your key are private and never enter the shared cache. Without a key, a public page falls back to HTML extraction; a direct API URL returns a response saying which key is needed |
+| `page-key` | 14 | Calls a front-end API (such as Algolia, Bazaarvoice, PowerReviews or Yext) with the public key embedded in the page. **Off by default:** EdgeFetch uses the HTML and JSON-LD instead unless the call sets `allowPageKeyTwins: true` or the hub sets `EDGEFETCH_ALLOW_PAGE_KEY_TWINS=true` |
+| `detect-only` | 7 | Sites that disallow automated access or need an authenticated account (for example PACER, FINRA BrokerCheck, state court portals). EdgeFetch doesn't fetch the target; it returns `422` with `outcome: "detect_only"` and points to the official API or an MCP server. A few (Target, NCAA/ESPN) allow a bounded JSON-LD fallback from public pages |
+
+The other 85 manifests don't set `auth_mode`; they use public, keyless sources.
+
 ## The catalog
 
-There are **56 declarative YAML manifests** across 7 categories. Several manifests cover whole multi-tenant platforms.
+There are **285 declarative YAML manifests** across 7 categories. 87 of them are universal engines that recognise a platform on any
+custom domain (Discourse, Mastodon, MediaWiki, Socrata, CKAN, ArcGIS, Shopify and others), so they cover far more sites than their count.
 
-### Jobs
+| Category | Adapters | Examples |
+|---|---|---|
+| `commerce-social` | 110 | Shopify, WooCommerce, BigCommerce, Squarespace, Magento and Shopware, VTEX and other storefront engines; product reviews (Bazaarvoice, PowerReviews, Yotpo, Judge.me, Trustpilot); store locators; Hacker News, Reddit, Bluesky, Mastodon, Discourse and other forums; Wikipedia and MediaWiki; news publishers and newsletter archives; video hosts; events; Open Food Facts |
+| `public-records` | 64 | Socrata, CKAN (including data.gov), ArcGIS REST, Legistar, Federal Register, eCFR, U.S. Code, Congress.gov, CourtListener, USAspending, SAM.gov, Census, BLS, NHTSA, FCC ID, USPTO, municipal codes, Library of Congress, EUR-Lex |
+| `developer` | 54 | npm, PyPI, crates.io, RubyGems, Packagist, Hex, JSR, Maven Central, NuGet, Homebrew, Docker Hub, Terraform Registry, pkg.go.dev, docs.rs, GitHub Gists, GitLab and Forgejo, Stack Exchange, IETF RFCs, NIST NVD, OSV, the Apple App Store and Google Play, help centres (Zendesk, Intercom, Freshdesk) and status pages, the MCP registries |
+| `research-health` | 24 | arXiv, PubMed and PMC, DOI and Crossref, OpenAlex, ClinicalTrials.gov, PubChem, openFDA, DailyMed, MedlinePlus, RxNorm, NPI Registry, weather.gov, NOAA, USGS, NASA, Wikidata and Open Library |
+| `jobs` | 19 | Greenhouse and Lever (US and EU), Workable, Rippling, Gem, Pinpoint, Teamtailor, BambooHR, Breezy and Recruitee, JazzHR, iCIMS, SmartRecruiters, Oracle HCM, SAP SuccessFactors and Jibe, UKG, Paylocity, USAJOBS, state workforce boards, public job feeds |
+| `finance` | 10 | SEC EDGAR, FRED, BEA, Treasury Fiscal Data, FDIC BankFind, NCUA, CFPB complaints, FINRA BrokerCheck (detect-only), Y Combinator and Work at a Startup, Polymarket |
+| `genai` | 4 | Hugging Face, OpenRouter, Replicate and Civitai, the Internet Archive |
 
-Greenhouse and Lever (US and EU), Ashby, Workday, Workable, Rippling, Gem, Pinpoint, Teamtailor,
-BambooHR, Breezy and Recruitee, JazzHR, iCIMS, SAP SuccessFactors RMK, Jibe, Oracle HCM and other
-enterprise ATSs, and public job feeds. The `jobs` tool searches across them and normalises pay to
-`{ min, max, currency, period, basis }`, with `basis` set to `base`, `ote` or `total` so a
-commission-heavy range never passes for base salary.
+The `jobs` tool searches across the job boards and normalises pay to `{ min, max, currency, period, basis }`, with `basis` set to
+`base`, `ote` or `total` so a commission-heavy range never passes for base salary. The `catalog` tool uses the Shopify and WooCommerce
+adapters to pull a whole store politely.
 
-### Developer
+Several research sites (SEC EDGAR, OpenAlex, Crossref, NCBI) offer a "polite pool" to clients that identify themselves. Set a contact
+address in your User-Agent to join it.
 
-npm, PyPI, crates.io, RubyGems, Packagist, Hex, JSR, pkg.go.dev, GitHub Gists & commits, GitLab and Forgejo,
-Stack Exchange, IETF RFCs, NIST NVD, the Apple App Store and Google Play.
-
-### Research and health
-
-arXiv, PubMed and PMC, DOI and Crossref, OpenAlex, ClinicalTrials.gov, PubChem and openFDA. Set a
-contact address in your User-Agent to join the "polite pool" that several of these offer.
-
-### Public records
-
-Socrata, CKAN (including data.gov), ArcGIS REST, Legistar council records and USAspending.
-
-### Finance
-
-SEC EDGAR, Y Combinator and Work at a Startup, and Polymarket.
-
-### AI and archives
-
-Hugging Face model cards, OpenRouter model listings and the Internet Archive.
-
-### Community and commerce
-
-Hacker News, Lobsters, Reddit, Bluesky, Mastodon, Discourse, DEV, **Wikipedia & MediaWiki** (`mediawiki` — strips `[ ]`, Wikidata `Edit links`, `[edit]`, and `[n]` citation markers while keeping infobox tables, defaults to a 24h article cache, pairs with `search` `wikipedia: true` / `site:<lang>.wikipedia.org` for `Special:Search`-free title discovery, and enforces a 200-article/hour bulk guard pointing to Wikimedia Enterprise and `dumps.wikimedia.org`), Shopify and WooCommerce stores,
-and Open Food Facts.
+The full per-adapter list, with domains and example URLs, is in `GET /v1/extractors` on your hub. The per-adapter live audit is in
+[docs/LIVE-ADAPTER-AUDIT-2026-11.md](https://github.com/bartrumb/edgefetch/blob/main/docs/LIVE-ADAPTER-AUDIT-2026-11.md), and the
+manifest reference is in [docs/ADAPTERS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ADAPTERS.md).
 
 ## Missing a site?
 

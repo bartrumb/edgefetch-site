@@ -13,12 +13,20 @@ models. Because anyone can self-host it, traffic comes from many operators, not 
 
 ## What it always does
 
-- Asks for `Accept: text/markdown` first so sites using Cloudflare Markdown for Agents can serve
-  lightweight Markdown instead of full HTML.
+- Prefers `text/markdown` in its `Accept` header so sites using Cloudflare Markdown for Agents can
+  serve lightweight Markdown instead of full HTML.
 - Reads and obeys your `robots.txt` and `Content-Signal: ai-input=no` directives, including on every redirect.
-- Honours `Retry-After` on `429` and `503` responses, and limits how fast it hits each host.
+- Honours `Retry-After` on `429` and `503` responses, and `Crawl-delay` (up to 30 s).
+- Limits how fast it hits each host: across one operator's fleet, at most 5 requests to your site
+  are in flight at once and they start at least 1 s apart; each worker waits at least 1 s (plus
+  random jitter) between its own requests to your site. A site stays on one worker, and so one IP,
+  for 30 minutes at a time.
 - Treats `402 Payment Required` (`x402`) as a price quote reported back to the user, never an error to retry.
 - Stops when it sees a CAPTCHA or bot challenge. It doesn't try to get past it.
+
+Requests normally come from the operator's own worker machines. When an operator runs the hub on
+Cloudflare and no worker is available (or workers were rate-limited), the request can come from
+Cloudflare's network instead, under the same rules.
 
 See [Politeness rules](/concepts/politeness/) for the details.
 
@@ -43,8 +51,9 @@ Disallow: /
 
 Operators can sign requests with RFC 9421 HTTP Message Signatures (Ed25519). A signed request
 includes `Signature`, `Signature-Input` and `Signature-Agent` headers. `Signature-Agent` points to
-the operator's key directory at `/.well-known/http-message-signatures-directory`. An unsigned
-request that only *claims* to be EdgeFetch could come from anyone.
+the operator's key directory at `/.well-known/http-message-signatures-directory`. An operator's hub
+also publishes its bot policy and active signing key ids at `/.well-known/edgefetch-bot.json`. An
+unsigned request that only *claims* to be EdgeFetch could come from anyone.
 
 ## Contact
 

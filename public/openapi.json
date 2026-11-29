@@ -4,7 +4,7 @@
   "info": {
     "title": "EdgeFetch Hub API",
     "summary": "Self-hosted web scraping, search, browser automation, and MCP coordinator for AI agents.",
-    "version": "2.7.7",
+    "version": "2.8.29",
     "description": "EdgeFetch Hub coordinates polite outbound-only Go worker nodes (HTTP/2, Headless Chromium, Poppler PDF/OCR, and 49+ keyless site adapters) with strict RFC 9309 robots.txt and Content-Signal compliance, D1 FTS5 hybrid search, R2 content-addressed artifacts, self-hosted OAuth 2.1 PKCE, and Streamable HTTP Model Context Protocol (`POST /mcp`).",
     "contact": {
       "name": "EdgeFetch",
@@ -483,6 +483,112 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HostsHealthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON body or invalid request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token / OAuth 2.1 access token.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "RFC 9728 OAuth 2.1 Protected Resource challenge header.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient OAuth 2.1 scope (`crawl:read`, `crawl:fetch`, or `mcp:call`) or policy block.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/hosts/gaps": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "operationId": "listHostAdapterGaps",
+        "summary": "Rank origin hosts by headless browser fallback time and non-OK fetch rate",
+        "description": "Queries `META` D1 `fetches` telemetry (`auto-render-1` / `ext-auto-*` browser renders and non-OK outcomes) over the requested window and cross-references each host against `listRegisteredAdapters()` to prioritize declarative YAML adapter authoring.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "oauth2Pkce": [
+              "crawl:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Lookback window in days (`1..90`, default `7`).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "default": 7
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum ranked hosts to return (`1..100`, default `25`).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "unadapted",
+            "in": "query",
+            "required": false,
+            "description": "When `true`, omit hosts already covered by a registered adapter.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranked host gap telemetry and scaffold commands.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericOkResponse"
                 }
               }
             }
@@ -1777,6 +1883,20 @@
               "maximum": 50,
               "default": 10
             }
+          },
+          {
+            "name": "visibility",
+            "in": "query",
+            "required": false,
+            "description": "Index isolation visibility (`\"private\"` searches the authenticated user private collection).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "public",
+                "private"
+              ],
+              "default": "public"
+            }
           }
         ],
         "responses": {
@@ -2120,6 +2240,166 @@
           },
           "202": {
             "description": "Queued asynchronous catalog extraction (`sync: false`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericOkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON body or invalid request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token / OAuth 2.1 access token.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "RFC 9728 OAuth 2.1 Protected Resource challenge header.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient OAuth 2.1 scope (`crawl:read`, `crawl:fetch`, or `mcp:call`) or policy block.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/company": {
+      "post": {
+        "tags": [
+          "Vertical Intelligence"
+        ],
+        "operationId": "getCompanyProfile",
+        "summary": "Build a sourced company profile",
+        "description": "Merges the company website (schema.org Organization), Wikidata, SEC EDGAR, GitHub, the official ATS job board, and (when connected) Google Maps place details into one profile with per-field source attribution.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "oauth2Pkce": [
+              "crawl:fetch"
+            ]
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Company profile with `fieldSources`, `sources`, and a Markdown summary.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericOkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON body or invalid request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token / OAuth 2.1 access token.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "RFC 9728 OAuth 2.1 Protected Resource challenge header.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient OAuth 2.1 scope (`crawl:read`, `crawl:fetch`, or `mcp:call`) or policy block.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/salaries": {
+      "post": {
+        "tags": [
+          "Vertical Intelligence"
+        ],
+        "operationId": "aggregateSalaries",
+        "summary": "Aggregate employer-posted pay ranges for a job title",
+        "description": "Percentiles and breakdowns (seniority, location, company) over pay ranges employers posted on official ATS boards, with sample postings. Runs a fresh jobs search when data is thin or `refresh` is true.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "oauth2Pkce": [
+              "crawl:fetch"
+            ]
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalariesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Salary report (stats, breakdowns, sample, notes, Markdown).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2776,14 +3056,84 @@
         }
       }
     },
+    "/v1/mcp/catalog": {
+      "get": {
+        "tags": [
+          "Coordinator & MCP"
+        ],
+        "operationId": "listOfficialVendorMcpCatalog",
+        "summary": "List curated Official Vendor Remote MCP Catalog (26 vendors)",
+        "description": "Returns the curated 26 Official Vendor Remote MCP catalog entries with readOnlyOnly lock flags, endpoints, transports, and supported domains.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "oauth2Pkce": [
+              "crawl:read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Curated Official Vendor Remote MCP catalog list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericOkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON body or invalid request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token / OAuth 2.1 access token.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "RFC 9728 OAuth 2.1 Protected Resource challenge header.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient OAuth 2.1 scope (`crawl:read`, `crawl:fetch`, or `mcp:call`) or policy block.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/mcp/registry": {
       "get": {
         "tags": [
           "Coordinator & MCP"
         ],
         "operationId": "discoverMcpRegistry",
-        "summary": "Search Official MCP Registry and Glama MCP Directory",
-        "description": "Queries both `registry.modelcontextprotocol.io` and `glama.ai` via `SAFE_PUBLIC_FETCH`, fusing server manifests, remote Streamable HTTP/SSE endpoints, required auth headers, and associated web domains.",
+        "summary": "Search Official Vendor Catalog, Official MCP Registry, and Community Directories",
+        "description": "Queries the curated 26-vendor Official Remote MCP catalog alongside `registry.modelcontextprotocol.io`, `glama.ai`, and PulseMCP via `SAFE_PUBLIC_FETCH`, fusing server manifests, remote Streamable HTTP/SSE endpoints, trustTier/untrusted flags, and associated web domains.",
         "security": [
           {
             "bearerAuth": []
@@ -2827,18 +3177,88 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Maximum registry entries to return (`1..50`, default `20`).",
+            "description": "Maximum registry entries to return (`1..100`, default `20`).",
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 50,
+              "maximum": 100,
               "default": 20
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Normalized dual-source MCP registry search results.",
+            "description": "Normalized multi-source MCP catalog and registry search results.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericOkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON body or invalid request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token / OAuth 2.1 access token.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "RFC 9728 OAuth 2.1 Protected Resource challenge header.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient OAuth 2.1 scope (`crawl:read`, `crawl:fetch`, or `mcp:call`) or policy block.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mcp/shared": {
+      "get": {
+        "tags": [
+          "Coordinator & MCP"
+        ],
+        "operationId": "listSharedMcpServers",
+        "summary": "List MCP servers other hub users shared with the caller",
+        "description": "Returns name, slug, and cached tools of connected MCP servers shared with the caller via the hub access policy. Remote URLs, auth summaries, and credentials are never returned; call tools through `POST /v1/mcp/query` with `server: \"<ownerUserId>/<slug>\"`.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "oauth2Pkce": [
+              "crawl:read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Servers shared with the caller.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2895,7 +3315,7 @@
         ],
         "operationId": "queryConnectedMcp",
         "summary": "List or invoke tools on a user-connected federated MCP server",
-        "description": "Executes `list_connected`, `list_tools`, or `call_tool` over Streamable HTTP / SSE against a user-isolated `AES-256-GCM` vault connector, auto-refreshing OAuth 2.1 tokens and scrubbing indirect prompt injections (`visibility: \"private\"`). Requires OAuth scope `mcp:call` (or `CALLER_TOKEN` / `MCP_TOKEN`) when `action` is `\"call_tool\"`.",
+        "description": "Executes `list_connected`, `list_tools`, or `call_tool` over Streamable HTTP / legacy HTTP+SSE / virtual OAuth REST against a user-isolated `AES-256-GCM` vault connector, auto-refreshing OAuth 2.1 tokens, enforcing vendor readOnlyOnly locks and writeConsent, and scrubbing indirect prompt injections (`visibility: \"private\"`). Requires OAuth scope `mcp:call` (or `CALLER_TOKEN` / `MCP_TOKEN`) when `action` is `\"list_tools\"` or `\"call_tool\"`.",
         "security": [
           {
             "bearerAuth": []
@@ -4026,6 +4446,23 @@
             "default": "auto",
             "description": "Optional external SPA renderer fallback when configured on the server (never used on robots.txt blocks, 403/429, or bot challenges)."
           },
+          "blockTrackers": {
+            "type": "boolean",
+            "default": true,
+            "description": "Abort third-party tracking subresources during headless Chromium renders using the Hub EasyPrivacy host list (default true when loaded; set false to disable for this request only)."
+          },
+          "allowPageKeyTwins": {
+            "type": "boolean",
+            "default": false,
+            "description": "Opt in to resolving embedded front-end page-key API twins (algolia, bazaarvoice, powerreviews, yext-locator). Defaults to false (HTML/JSON-LD fallback)."
+          },
+          "apiKeys": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional per-call official API key overrides keyed by provider or adapter ID (e.g. { \"api-data-gov\": \"...\" }). Forces visibility=\"private\" and never enters shared cache."
+          },
           "target": {
             "type": "string",
             "enum": [
@@ -4127,6 +4564,23 @@
             ],
             "default": "auto",
             "description": "Optional external SPA renderer fallback when configured on the server (never used on robots.txt blocks, 403/429, or bot challenges)."
+          },
+          "blockTrackers": {
+            "type": "boolean",
+            "default": true,
+            "description": "Abort third-party tracking subresources during headless Chromium renders using the Hub EasyPrivacy host list (default true when loaded; set false to disable for this request only)."
+          },
+          "allowPageKeyTwins": {
+            "type": "boolean",
+            "default": false,
+            "description": "Opt in to resolving embedded front-end page-key API twins (algolia, bazaarvoice, powerreviews, yext-locator). Defaults to false (HTML/JSON-LD fallback)."
+          },
+          "apiKeys": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional per-call official API key overrides keyed by provider or adapter ID (e.g. { \"api-data-gov\": \"...\" }). Forces visibility=\"private\" and never enters shared cache."
           },
           "target": {
             "type": "string",
@@ -4249,6 +4703,20 @@
             "default": 0,
             "description": "Character offset into the rendered Markdown for paging large pages."
           },
+          "blockTrackers": {
+            "type": "boolean",
+            "default": true,
+            "description": "Abort third-party tracking subresources during headless Chromium renders using the Hub EasyPrivacy host list (default true when loaded; set false to disable for this request only)."
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ],
+            "default": "public",
+            "description": "Cache and storage visibility (\"private\" disables shared artifact persistence and isolates responses to the authenticated user)."
+          },
           "site": {
             "type": "string",
             "description": "Optional browser-capable worker site ID."
@@ -4362,8 +4830,7 @@
               "rrf",
               "serper"
             ],
-            "default": "waterfall",
-            "description": "Provider strategy: \"waterfall\" (default) queries the primary search provider first and falls back only when results are sparse; \"rrf\" queries configured providers in parallel; \"serper\" uses only Serper."
+            "description": "Provider strategy. Default: \"rrf\" when both Serper and Brave are configured (queries them in parallel and fuses the rankings), otherwise \"waterfall\". \"waterfall\" queries Serper first and falls back to Brave and others only when results are sparse; \"serper\" uses only Serper."
           },
           "providers": {
             "type": "array",
@@ -4373,7 +4840,9 @@
                 "serper",
                 "brave",
                 "searxng",
-                "tavily"
+                "tavily",
+                "cloudflare",
+                "ceramic"
               ]
             },
             "description": "Optional allowlist of search providers to use."
@@ -4386,6 +4855,15 @@
             "type": "boolean",
             "default": false,
             "description": "Set true to bypass cached search results and fetch fresh results."
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ],
+            "default": "public",
+            "description": "Cache and search isolation mode (\"private\" isolates search and collection results to the authenticated user)."
           }
         },
         "required": [
@@ -4454,6 +4932,16 @@
             "minimum": 1,
             "maximum": 50,
             "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Board pagination offset for paging large job boards (e.g. pass 100 after reading 0..99)."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor returned in nextCursor from a previous truncated jobs response."
           },
           "includeBuiltIn": {
             "type": "boolean",
@@ -4636,6 +5124,80 @@
             "description": "Optional worker site ID when target=\"agent\"."
           }
         },
+        "additionalProperties": false
+      },
+      "CompanyRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Company name (e.g. \"Cloudflare\"). Provide name and/or domain."
+          },
+          "domain": {
+            "type": "string",
+            "description": "Company website domain (e.g. \"cloudflare.com\"); strongly recommended for accurate matching."
+          },
+          "includeHiring": {
+            "type": "boolean",
+            "default": true,
+            "description": "Include the official ATS hiring summary (open roles, locations, sample titles)."
+          },
+          "includePlaces": {
+            "type": "boolean",
+            "default": true,
+            "description": "Include Google Maps place details when a Google Maps MCP server is connected."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SalariesRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Job title (e.g. \"Senior Software Engineer\", \"Solutions Engineer\")."
+          },
+          "location": {
+            "type": "string",
+            "description": "Optional location (\"Remote\", \"United States\", \"New York, NY\", \"London\")."
+          },
+          "seniority": {
+            "type": "string",
+            "description": "Optional seniority filter (junior, mid, senior, staff, principal, manager, director, ...)."
+          },
+          "company": {
+            "type": "string",
+            "description": "Optional company filter."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Optional ISO 4217 currency (defaults to the most common in the matches)."
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "base",
+              "total",
+              "ote",
+              "all"
+            ],
+            "description": "Pay basis filter (default: base when enough base ranges exist)."
+          },
+          "maxAgeDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 730,
+            "description": "Only use postings seen within this many days (default 180)."
+          },
+          "refresh": {
+            "type": "boolean",
+            "default": false,
+            "description": "Run a fresh jobs search first to collect new observations."
+          }
+        },
+        "required": [
+          "title"
+        ],
         "additionalProperties": false
       },
       "BatchScrapeRequest": {
@@ -4856,6 +5418,15 @@
             "type": "string",
             "description": "Optional collection ID to index crawled pages into for search_collection."
           },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ],
+            "default": "public",
+            "description": "Cache and storage visibility (\"private\" isolates crawled pages and indexed collections to the authenticated user)."
+          },
           "sync": {
             "type": "boolean",
             "default": false,
@@ -4915,6 +5486,15 @@
             "maximum": 50,
             "default": 10,
             "description": "Maximum matching chunks to return (1..50)."
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ],
+            "default": "public",
+            "description": "Index isolation visibility (\"private\" searches the authenticated user private collection)."
           }
         },
         "additionalProperties": false
@@ -5011,6 +5591,15 @@
             "type": "boolean",
             "default": false,
             "description": "When true, skips persisting run history or cached artifacts."
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ],
+            "default": "public",
+            "description": "Run and storage visibility (\"private\" isolates run state, memory, and tool scrapes to the authenticated user)."
           },
           "safe": {
             "type": "boolean",
@@ -5704,6 +6293,9 @@
           },
           "screenshotBytes": {
             "type": "integer"
+          },
+          "metadata": {
+            "type": "object"
           }
         }
       },
@@ -5815,6 +6407,12 @@
           },
           "distinctPublicIps": {
             "type": "integer"
+          },
+          "trackerListVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "agents": {
             "type": "array",
@@ -6043,7 +6641,7 @@
           "includeBody": {
             "type": "boolean",
             "default": false,
-            "description": "Set true to include truncated raw body previews per URL."
+            "description": "Set true to include truncated raw body previews per URL. Either way each successful result carries an artifactId for read_artifact."
           },
           "previewBytes": {
             "type": "integer",
@@ -6328,6 +6926,23 @@
             "default": "auto",
             "description": "Optional external SPA renderer fallback when configured on the server (never used on robots.txt blocks, 403/429, or bot challenges)."
           },
+          "blockTrackers": {
+            "type": "boolean",
+            "default": true,
+            "description": "Abort third-party tracking subresources during headless Chromium renders using the Hub EasyPrivacy host list (default true when loaded; set false to disable for this request only)."
+          },
+          "allowPageKeyTwins": {
+            "type": "boolean",
+            "default": false,
+            "description": "Opt in to resolving embedded front-end page-key API twins (algolia, bazaarvoice, powerreviews, yext-locator). Defaults to false (HTML/JSON-LD fallback)."
+          },
+          "apiKeys": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional per-call official API key overrides keyed by provider or adapter ID (e.g. { \"api-data-gov\": \"...\" }). Forces visibility=\"private\" and never enters shared cache."
+          },
           "target": {
             "type": "string",
             "enum": [
@@ -6431,6 +7046,23 @@
             ],
             "default": "auto",
             "description": "Optional external SPA renderer fallback when configured on the server (never used on robots.txt blocks, 403/429, or bot challenges)."
+          },
+          "blockTrackers": {
+            "type": "boolean",
+            "default": true,
+            "description": "Abort third-party tracking subresources during headless Chromium renders using the Hub EasyPrivacy host list (default true when loaded; set false to disable for this request only)."
+          },
+          "allowPageKeyTwins": {
+            "type": "boolean",
+            "default": false,
+            "description": "Opt in to resolving embedded front-end page-key API twins (algolia, bazaarvoice, powerreviews, yext-locator). Defaults to false (HTML/JSON-LD fallback)."
+          },
+          "apiKeys": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional per-call official API key overrides keyed by provider or adapter ID (e.g. { \"api-data-gov\": \"...\" }). Forces visibility=\"private\" and never enters shared cache."
           },
           "target": {
             "type": "string",
@@ -6560,6 +7192,15 @@
             "type": "string",
             "description": "Optional collection ID to index crawled pages into for search_collection."
           },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ],
+            "default": "public",
+            "description": "Cache and storage visibility (\"private\" isolates crawled pages and indexed collections to the authenticated user)."
+          },
           "offset": {
             "type": "integer",
             "minimum": 0,
@@ -6628,8 +7269,7 @@
               "rrf",
               "serper"
             ],
-            "default": "waterfall",
-            "description": "Provider strategy: \"waterfall\" (default) queries the primary search provider first and falls back only when results are sparse; \"rrf\" queries configured providers in parallel; \"serper\" uses only Serper."
+            "description": "Provider strategy. Default: \"rrf\" when both Serper and Brave are configured (queries them in parallel and fuses the rankings), otherwise \"waterfall\". \"waterfall\" queries Serper first and falls back to Brave and others only when results are sparse; \"serper\" uses only Serper."
           },
           "providers": {
             "type": "array",
@@ -6639,7 +7279,9 @@
                 "serper",
                 "brave",
                 "searxng",
-                "tavily"
+                "tavily",
+                "cloudflare",
+                "ceramic"
               ]
             },
             "description": "Optional allowlist of search providers to use."
@@ -6652,6 +7294,15 @@
             "type": "boolean",
             "default": false,
             "description": "Set true to bypass cached search results and fetch fresh results."
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ],
+            "default": "public",
+            "description": "Cache and search isolation mode (\"private\" isolates search and collection results to the authenticated user)."
           }
         },
         "required": [
@@ -6679,6 +7330,15 @@
             "maximum": 50,
             "default": 10,
             "description": "Maximum matching chunks to return (1..50)."
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ],
+            "default": "public",
+            "description": "Index isolation visibility (\"private\" searches the authenticated user private collection)."
           }
         },
         "required": [
@@ -6789,6 +7449,20 @@
             "minimum": 0,
             "default": 0,
             "description": "Character offset into the rendered Markdown for paging large pages."
+          },
+          "blockTrackers": {
+            "type": "boolean",
+            "default": true,
+            "description": "Abort third-party tracking subresources during headless Chromium renders using the Hub EasyPrivacy host list (default true when loaded; set false to disable for this request only)."
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ],
+            "default": "public",
+            "description": "Cache and storage visibility (\"private\" disables shared artifact persistence and isolates responses to the authenticated user)."
           },
           "site": {
             "type": "string",
@@ -6905,6 +7579,16 @@
             "maximum": 50,
             "default": 20
           },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Board pagination offset for paging large job boards (e.g. pass 100 after reading 0..99)."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor returned in nextCursor from a previous truncated jobs response."
+          },
           "includeBuiltIn": {
             "type": "boolean",
             "default": true,
@@ -7004,6 +7688,84 @@
         },
         "required": [
           "query"
+        ],
+        "additionalProperties": false
+      },
+      "McpTool_CompanyInput": {
+        "title": "Company Profile (Sourced) (MCP company)",
+        "description": "Builds a sourced company profile from official and public sources: the company website (schema.org Organization, socials), Wikidata (founded, HQ, industry, employees, ticker), SEC EDGAR (legal name, SIC, latest annual revenue), GitHub, its official ATS job board (open roles, locations), and Google Maps place details when a Google Maps MCP is connected. Every field carries its source.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Company name (e.g. \"Cloudflare\"). Provide name and/or domain."
+          },
+          "domain": {
+            "type": "string",
+            "description": "Company website domain (e.g. \"cloudflare.com\"); strongly recommended for accurate matching."
+          },
+          "includeHiring": {
+            "type": "boolean",
+            "default": true,
+            "description": "Include the official ATS hiring summary (open roles, locations, sample titles)."
+          },
+          "includePlaces": {
+            "type": "boolean",
+            "default": true,
+            "description": "Include Google Maps place details when a Google Maps MCP server is connected."
+          }
+        },
+        "additionalProperties": false
+      },
+      "McpTool_SalariesInput": {
+        "title": "Salary Ranges from Employer Postings (MCP salaries)",
+        "description": "Aggregates employer-posted pay ranges for a job title from official ATS job postings EdgeFetch has seen (p10/p25/median/p75/p90, by seniority, location, and company, with sample postings). Runs a fresh jobs search when data is thin or refresh=true. Ranges are posted by employers, not self-reported estimates.",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Job title (e.g. \"Senior Software Engineer\", \"Solutions Engineer\")."
+          },
+          "location": {
+            "type": "string",
+            "description": "Optional location (\"Remote\", \"United States\", \"New York, NY\", \"London\")."
+          },
+          "seniority": {
+            "type": "string",
+            "description": "Optional seniority filter (junior, mid, senior, staff, principal, manager, director, ...)."
+          },
+          "company": {
+            "type": "string",
+            "description": "Optional company filter."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Optional ISO 4217 currency (defaults to the most common in the matches)."
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "base",
+              "total",
+              "ote",
+              "all"
+            ],
+            "description": "Pay basis filter (default: base when enough base ranges exist)."
+          },
+          "maxAgeDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 730,
+            "description": "Only use postings seen within this many days (default 180)."
+          },
+          "refresh": {
+            "type": "boolean",
+            "default": false,
+            "description": "Run a fresh jobs search first to collect new observations."
+          }
+        },
+        "required": [
+          "title"
         ],
         "additionalProperties": false
       },
@@ -7190,6 +7952,15 @@
             "default": false,
             "description": "When true, skips persisting run history or cached artifacts."
           },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ],
+            "default": "public",
+            "description": "Run and storage visibility (\"private\" isolates run state, memory, and tool scrapes to the authenticated user)."
+          },
           "safe": {
             "type": "boolean",
             "default": false
@@ -7230,13 +8001,13 @@
         "additionalProperties": false
       },
       "McpTool_DiscoverMcpsInput": {
-        "title": "Discover MCP Servers (Official Registry + Glama) (MCP discover_mcps)",
-        "description": "Searches the Official Model Context Protocol Registry and Glama directory to find remote and local MCP servers, returning endpoint URLs, authentication requirements, and associated domains.",
+        "title": "Discover MCP Servers (Vendor Catalog + Official Registry + Smithery + Glama + PulseMCP) (MCP discover_mcps)",
+        "description": "Searches the curated 26 Official Vendor Remote MCP catalog plus Official MCP Registry and community directories (Smithery, Glama, PulseMCP) to find remote and local MCP servers, returning endpoint URLs, authentication requirements, trustTier/untrusted flags, and associated domains.",
         "type": "object",
         "properties": {
           "query": {
             "type": "string",
-            "description": "Search keyword, service name, or domain (e.g. \"linear\", \"notion\", \"github\", \"sentry\", \"stripe\")."
+            "description": "Search keyword, service name, or domain (e.g. \"linear\", \"notion\", \"github\", \"sentry\", \"stripe\", \"strava\")."
           },
           "remoteOnly": {
             "type": "boolean",
@@ -7246,9 +8017,9 @@
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 50,
+            "maximum": 100,
             "default": 20,
-            "description": "Maximum registry entries to return (1..50)."
+            "description": "Maximum registry entries to return (1..100)."
           }
         },
         "additionalProperties": false
@@ -7270,7 +8041,7 @@
           },
           "server": {
             "type": "string",
-            "description": "Connected MCP server slug or domain (required for \"list_tools\" and \"call_tool\")."
+            "description": "Connected MCP server id or slug (required for \"list_tools\" and \"call_tool\")."
           },
           "tool": {
             "type": "string",
@@ -7280,10 +8051,21 @@
             "type": "object",
             "description": "JSON object arguments passed to the downstream MCP tool when action=\"call_tool\"."
           },
+          "allowedMcpTools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional per-request allow-list of non-read-only cached downstream tools in exact \"<slug>/<tool>\" format."
+          },
+          "writeConsent": {
+            "type": "boolean",
+            "description": "Optional per-call write consent flag. Permitted when exact \"<slug>/<tool>\" is in allowedMcpTools unless writeConsent is explicitly false (explicit false vetoes; always blocked for readOnlyOnly vendors like stripe/mapbox)."
+          },
           "refresh": {
             "type": "boolean",
             "default": false,
-            "description": "When true on action=\"list_tools\", fetches fresh tool definitions from the remote MCP server."
+            "description": "When true, bypasses cached tools or private call_tool cache and fetches fresh data from the remote MCP server."
           }
         },
         "additionalProperties": false

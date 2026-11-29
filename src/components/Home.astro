@@ -93,6 +93,11 @@ const refusals = [
 				agents. Worker nodes on a Raspberry Pi, NAS or Home Assistant box connect out to it over
 				TLS WebSockets, so they work behind CGNAT without port forwarding.
 			</p>
+			<p>
+				The hub paces every site: at most 5 calls in flight per origin across all nodes, with
+				dispatches to one origin at least 1 s apart. Each node also waits 1 s, plus up to 0.4 s
+				of random jitter, between its own requests to the same site.
+			</p>
 		</div>
 
 		<svg class="ef-arch" id="ef-arch" viewBox="0 0 800 250" role="img" aria-labelledby="ef-arch-desc">
@@ -158,11 +163,12 @@ const refusals = [
 			<h2 id="ef-fed-title">Federate MCP servers before scraping HTML</h2>
 			<p>
 				Sign in to <code>/admin</code> with GitHub OAuth (invite-only by default), search the
-				Official MCP Registry and Glama, and connect downstream MCP servers over OAuth 2.1 PKCE
-				or write-only secret headers. When a domain matches a connected MCP server, EdgeFetch
+				Official MCP Registry, Smithery, PulseMCP and Glama, or pick from a curated catalog of
+				26 official vendor remote MCP servers, and connect them over OAuth 2.1 PKCE or
+				write-only secret headers. When a domain matches a connected MCP server, EdgeFetch
 				queries it first and keeps private results isolated per user.
 			</p>
-			<p><a href="/reference/tools/">Explore all 17 MCP tools</a></p>
+			<p><a href="/reference/tools/">Explore all 19 MCP tools</a></p>
 		</div>
 		<dl class="ef-rules">
 			<div>
@@ -170,12 +176,12 @@ const refusals = [
 				<dd>Derived with WebCrypto HKDF-SHA256 and origin-bound AAD so stored tokens never leave the hub and never cross user or host boundaries.</dd>
 			</div>
 			<div>
-				<dt>56 declarative YAML site adapters</dt>
+				<dt>285 declarative YAML site adapters</dt>
 				<dd>Public registries, ATS job boards, research APIs and storefronts compile to one checked IR with zero executable adapter code.</dd>
 			</div>
 			<div>
 				<dt>Multi-user GitHub OAuth + headless API tokens</dt>
-				<dd>Invite teammates or allow a GitHub org while keeping <code>CALLER_TOKEN</code> working unchanged for CLI scripts and CI.</dd>
+				<dd>Invite teammates or allow a GitHub org while keeping <code>CALLER_TOKEN</code> working unchanged for CLI scripts and CI. Global and per-user allow and deny rules cover MCP tools and <code>/v1</code> routes, and a connected MCP server can be shared without members seeing its URL or keys.</dd>
 			</div>
 		</dl>
 	</section>
@@ -197,7 +203,7 @@ edgefetch update
 <span class="c"># or verify manually with OpenSSL + GitHub SLSA provenance</span>
 openssl pkeyutl -verify -pubin -inkey keys/release-signing-pub.pem \
   -rawin -in checksums.txt -sigfile checksums.txt.sig
-gh attestation verify edgefetch_2.7.7_linux_amd64.tar.gz \
+gh attestation verify edgefetch_2.8.30_linux_amd64.tar.gz \
   --repo bartrumb/edgefetch</code></pre>
 	</section>
 
@@ -205,8 +211,8 @@ gh attestation verify edgefetch_2.7.7_linux_amd64.tar.gz \
 		<h2 id="ef-start-title">Pick where to start</h2>
 		<ul>
 			<li><a href="/start/mcp-clients/"><strong>Use it from your editor</strong><span>Run locally over stdio or connect to a multi-user OAuth 2.1 hub from Claude Code, Claude Desktop or Cursor.</span></a></li>
-			<li><a href="/deploy/one-click/"><strong>Run a federated hub</strong><span>One-click deploys to Cloudflare, Render, Railway, Deno or Home Assistant with built-in MCP Registry search.</span></a></li>
-			<li><a href="/adapters/"><strong>Browse 56 YAML adapters</strong><span>Job boards, package registries, storefronts and open data, with zero API keys.</span></a></li>
+			<li><a href="/deploy/one-click/"><strong>Run a federated hub</strong><span>One-click deploys to Cloudflare, Render, Railway or Home Assistant with built-in MCP Registry search.</span></a></li>
+			<li><a href="/adapters/"><strong>Browse 285 YAML adapters</strong><span>Job boards, package registries, storefronts, public records and open data. Most need no API key.</span></a></li>
 			<li><a href="/site-owners/"><strong>Saw us in your logs?</strong><span>What EdgeFetch is, and how to block or contact it.</span></a></li>
 		</ul>
 	</section>
