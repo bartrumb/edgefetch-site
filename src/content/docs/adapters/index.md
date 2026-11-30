@@ -1,6 +1,6 @@
 ---
 title: Site adapters
-description: The 285 built-in declarative YAML adapters that turn known sites, platforms, job boards and open-data portals into clean structured results.
+description: The 486 built-in declarative YAML adapters that turn known sites, platforms, job boards and open-data portals into clean structured results.
 ---
 
 Most pages are fetched as HTML and cleaned into Markdown. For sites with a better source,
@@ -14,8 +14,8 @@ that instead. You get cleaner results in fewer requests.
 - **They fail open.** If a site changes its JSON or markup, the adapter returns nothing and EdgeFetch falls back to normal extraction, so the request still succeeds.
 - **They're MIT-licensed, and most need no key.** Adapters that use an official API key are marked `key` (see below) and never require a paid one. For private data in your own accounts (GitHub repos, Linear, Notion, Jira), connect an MCP server in `/admin`'s **MCP Registry & Encrypted Connectors** vault instead.
 
-To see which adapter would handle a URL, call the `find_extractors` MCP tool or list them all
-with `GET /v1/extractors` (filter with `?category=jobs`).
+Browse them all in the [adapter directory](/adapters/directory/). To see which adapter would handle a URL, call the
+`find_extractors` MCP tool or list them with `GET /v1/extractors` (filter with `?category=jobs`).
 
 ## Access modes
 
@@ -33,17 +33,17 @@ The other 85 manifests don't set `auth_mode`; they use public, keyless sources.
 
 ## The catalog
 
-There are **285 declarative YAML manifests** across 7 categories. 87 of them are universal engines that recognise a platform on any
+There are **486 declarative YAML manifests** across 7 categories. 160 of them are universal engines that recognise a platform on any
 custom domain (Discourse, Mastodon, MediaWiki, Socrata, CKAN, ArcGIS, Shopify and others), so they cover far more sites than their count.
 
 | Category | Adapters | Examples |
 |---|---|---|
-| `commerce-social` | 110 | Shopify, WooCommerce, BigCommerce, Squarespace, Magento and Shopware, VTEX and other storefront engines; product reviews (Bazaarvoice, PowerReviews, Yotpo, Judge.me, Trustpilot); store locators; Hacker News, Reddit, Bluesky, Mastodon, Discourse and other forums; Wikipedia and MediaWiki; news publishers and newsletter archives; video hosts; events; Open Food Facts |
-| `public-records` | 64 | Socrata, CKAN (including data.gov), ArcGIS REST, Legistar, Federal Register, eCFR, U.S. Code, Congress.gov, CourtListener, USAspending, SAM.gov, Census, BLS, NHTSA, FCC ID, USPTO, municipal codes, Library of Congress, EUR-Lex |
-| `developer` | 54 | npm, PyPI, crates.io, RubyGems, Packagist, Hex, JSR, Maven Central, NuGet, Homebrew, Docker Hub, Terraform Registry, pkg.go.dev, docs.rs, GitHub Gists, GitLab and Forgejo, Stack Exchange, IETF RFCs, NIST NVD, OSV, the Apple App Store and Google Play, help centres (Zendesk, Intercom, Freshdesk) and status pages, the MCP registries |
-| `research-health` | 24 | arXiv, PubMed and PMC, DOI and Crossref, OpenAlex, ClinicalTrials.gov, PubChem, openFDA, DailyMed, MedlinePlus, RxNorm, NPI Registry, weather.gov, NOAA, USGS, NASA, Wikidata and Open Library |
-| `jobs` | 19 | Greenhouse and Lever (US and EU), Workable, Rippling, Gem, Pinpoint, Teamtailor, BambooHR, Breezy and Recruitee, JazzHR, iCIMS, SmartRecruiters, Oracle HCM, SAP SuccessFactors and Jibe, UKG, Paylocity, USAJOBS, state workforce boards, public job feeds |
-| `finance` | 10 | SEC EDGAR, FRED, BEA, Treasury Fiscal Data, FDIC BankFind, NCUA, CFPB complaints, FINRA BrokerCheck (detect-only), Y Combinator and Work at a Startup, Polymarket |
+| `commerce-social` | 185 | Shopify, WooCommerce, BigCommerce, Squarespace, Magento and Shopware, VTEX and other storefront engines; product reviews (Bazaarvoice, PowerReviews, Yotpo, Judge.me, Trustpilot); store locators; Hacker News, Reddit, Bluesky, Mastodon, Discourse and other forums; Wikipedia and MediaWiki; news publishers and newsletter archives; video hosts; events; Open Food Facts |
+| `public-records` | 119 | Socrata, CKAN (including data.gov), ArcGIS REST, Legistar, Federal Register, eCFR, U.S. Code, Congress.gov, CourtListener, USAspending, SAM.gov, Census, BLS, NHTSA, FCC ID, USPTO, municipal codes, Library of Congress, EUR-Lex |
+| `developer` | 85 | npm, PyPI, crates.io, RubyGems, Packagist, Hex, JSR, Maven Central, NuGet, Homebrew, Docker Hub, Terraform Registry, pkg.go.dev, docs.rs, GitHub Gists, GitLab and Forgejo, Stack Exchange, IETF RFCs, NIST NVD, OSV, the Apple App Store and Google Play, help centres (Zendesk, Intercom, Freshdesk) and status pages, the MCP registries |
+| `research-health` | 45 | arXiv, PubMed and PMC, DOI and Crossref, OpenAlex, ClinicalTrials.gov, PubChem, openFDA, DailyMed, MedlinePlus, RxNorm, NPI Registry, weather.gov, NOAA, USGS, NASA, Wikidata and Open Library |
+| `jobs` | 28 | Greenhouse and Lever (US and EU), Workable, Rippling, Gem, Pinpoint, Teamtailor, BambooHR, Breezy and Recruitee, JazzHR, iCIMS, SmartRecruiters, Oracle HCM, SAP SuccessFactors and Jibe, UKG, Paylocity, USAJOBS, state workforce boards, public job feeds |
+| `finance` | 20 | SEC EDGAR, FRED, BEA, Treasury Fiscal Data, FDIC BankFind, NCUA, CFPB complaints, FINRA BrokerCheck (detect-only), Y Combinator and Work at a Startup, Polymarket |
 | `genai` | 4 | Hugging Face, OpenRouter, Replicate and Civitai, the Internet Archive |
 
 The `jobs` tool searches across the job boards and normalises pay to `{ min, max, currency, period, basis }`, with `basis` set to

@@ -76,6 +76,7 @@ export default defineConfig({
                   label: 'Adapters',
                   items: [
                       { label: 'Site adapters', slug: 'adapters' },
+                      { label: 'Adapter directory', slug: 'adapters/directory' },
                       { label: 'Write an adapter', slug: 'adapters/write' },
                   ],
               },
@@ -91,6 +92,7 @@ export default defineConfig({
                   label: 'Reference',
                   items: [
                       { label: 'MCP tools', slug: 'reference/tools' },
+                      { label: 'API keys & secrets', slug: 'reference/api-keys' },
                       { label: 'REST API & OpenAPI 3.1', slug: 'reference/http-api' },
                       { label: 'Docs on GitHub', slug: 'reference/github-docs' },
                   ],

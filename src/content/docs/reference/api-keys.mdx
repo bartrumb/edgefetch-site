@@ -1,0 +1,15 @@
+---
+title: API keys and secrets
+description: Every key and secret an EdgeFetch hub reads, what it does, what it adds, and where to get it.
+---
+
+import ApiKeys from '../../../components/ApiKeys.astro';
+
+EdgeFetch works without any third-party key: scraping, crawling, site adapters and robots-checked fetching need none.
+The keys below each add one capability, such as open-web search engines, an LLM for the `agent` tool, or rendering
+fallbacks. The same text appears behind the **i** button next to each key in the hub's `/admin` page.
+
+Keys are always yours: EdgeFetch never ships a shared key, and requests that use a key are billed to your account
+with that provider.
+
+<ApiKeys />
