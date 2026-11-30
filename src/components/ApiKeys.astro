@@ -1,0 +1,110 @@
+---
+// Rendered from src/data/api-keys.json, which scripts/sync-edgefetch-data.mjs copies from EdgeFetch's
+// docs/api-keys.json (generated from Go: internal/mcpfed/hub_secret_info.go). Do not hand-edit the data.
+import data from '../data/api-keys.json';
+
+interface Key {
+  name: string;
+  what: string;
+  benefit: string;
+  obtain: string;
+  url?: string;
+  kind: 'secret' | 'config' | 'deployment';
+}
+const keys = data.keys as Key[];
+const groups: Array<{ title: string; intro: string; kinds: Key['kind'][] }> = [
+  {
+    title: 'Provider keys and settings (set in /admin)',
+    intro:
+      'Owners can set these from the hub’s /admin page (Secrets & Provider Keys). Secret values are sealed with AES-256-GCM and only a fingerprint is shown afterwards; config values are shown in full. A value saved in /admin overrides the deployment environment within about 30 seconds.',
+    kinds: ['secret', 'config'],
+  },
+  {
+    title: 'Deployment secrets (set at deploy time only)',
+    intro:
+      'These protect the hub itself, so /admin shows only whether they are set and never lets them be changed from a browser session. Set them with wrangler secret put, your container environment, or your service manager.',
+    kinds: ['deployment'],
+  },
+];
+const anchor = (name: string) => name.toLowerCase();
+---
+
+{
+  groups.map((g) => (
+    <section>
+      <h2>{g.title}</h2>
+      <p>{g.intro}</p>
+      {keys
+        .filter((k) => g.kinds.includes(k.kind))
+        .map((k) => (
+          <div class="ef-key" id={anchor(k.name)}>
+            <h3>
+              <code>{k.name}</code>
+              <span class={`ef-kind ef-kind-${k.kind}`}>{k.kind === 'config' ? 'config' : k.kind === 'secret' ? 'secret' : 'deployment'}</span>
+            </h3>
+            <dl>
+              <dt>What it does</dt>
+              <dd>{k.what}</dd>
+              <dt>Benefit</dt>
+              <dd>{k.benefit}</dd>
+              <dt>Where to get it</dt>
+              <dd>
+                {k.obtain}
+                {k.url && (
+                  <>
+                    {' '}
+                    <a href={k.url} rel="noopener noreferrer">
+                      {k.url.replace(/^https:\/\//, '')}
+                    </a>
+                  </>
+                )}
+              </dd>
+            </dl>
+          </div>
+        ))}
+    </section>
+  ))
+}
+
+<style>
+  .ef-key {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+  }
+  .ef-key h3 {
+    margin: 0;
+    font-size: var(--sl-text-base);
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .ef-key dl {
+    margin: 0.5rem 0 0;
+  }
+  .ef-key dt {
+    font-weight: 600;
+    font-size: var(--sl-text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--sl-color-gray-2);
+    margin-top: 0.5rem;
+  }
+  .ef-key dd {
+    margin: 0.1rem 0 0;
+  }
+  .ef-kind {
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-gray-4);
+    color: var(--sl-color-gray-2);
+  }
+  .ef-kind-deployment {
+    border-color: var(--sl-color-orange);
+    color: var(--sl-color-orange-high);
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+title: Adapter directory
+description: All built-in EdgeFetch site adapters, with the domains they cover, whether they use an official API, and links to their YAML source.
+---
+
+import AdapterDirectory from '../../../components/AdapterDirectory.astro';
+
+Every adapter below is a declarative YAML file in
+[`internal/extract/manifests/`](https://github.com/bartrumb/edgefetch/tree/main/internal/extract/manifests).
+**Official API** adapters route a page URL to the site's documented API before fetching anything; **Page HTML**
+adapters read structured data from the page itself, usually because the site's `robots.txt` disallows its API.
+See [how adapters behave](/adapters/) and [write your own](/adapters/write/).
+
+Missing a site? [Request an adapter](https://github.com/bartrumb/edgefetch/issues/new?template=extractor_request.yml)
+or pick up a [good first issue](https://github.com/bartrumb/edgefetch/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+
+<AdapterDirectory />

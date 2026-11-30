@@ -1,0 +1,172 @@
+---
+// Rendered from src/data/adapters.json, which scripts/sync-edgefetch-data.mjs builds from EdgeFetch's
+// internal/extract/manifests/compiled.json. Do not hand-edit the data.
+import data from '../data/adapters.json';
+
+interface Adapter {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  domains: string[];
+  examples: string[];
+  kind: 'api' | 'html' | 'api+html' | 'other';
+  engine: boolean;
+  source: string | null;
+}
+const adapters = data.adapters as Adapter[];
+const categories = [...new Set(adapters.map((a) => a.category))].sort();
+const kindLabel: Record<Adapter['kind'], string> = {
+  api: 'Official API',
+  html: 'Page HTML',
+  'api+html': 'API + HTML',
+  other: 'Other',
+};
+---
+
+<div class="ef-filter not-content">
+  <label>
+    <span class="sr-only">Search adapters</span>
+    <input id="ef-q" type="search" placeholder="Filter by site, domain or description" autocomplete="off" />
+  </label>
+  <label>
+    <span class="sr-only">Category</span>
+    <select id="ef-cat">
+      <option value="">All categories</option>
+      {categories.map((c) => <option value={c}>{c}</option>)}
+    </select>
+  </label>
+  <label>
+    <span class="sr-only">Source type</span>
+    <select id="ef-kind">
+      <option value="">Any source</option>
+      <option value="api">Uses an official API</option>
+      <option value="html">Page HTML only</option>
+    </select>
+  </label>
+  <span id="ef-count" aria-live="polite">{adapters.length} adapters</span>
+</div>
+
+<ul class="ef-adapters not-content" id="ef-list">
+  {
+    adapters.map((a) => (
+      <li
+        id={a.id}
+        data-cat={a.category}
+        data-kind={a.kind}
+        data-text={`${a.name} ${a.id} ${a.domains.join(' ')} ${a.description}`.toLowerCase()}
+      >
+        <div class="ef-head">
+          <strong>{a.name}</strong>
+          <span class="ef-badge">{a.category}</span>
+          <span class={`ef-badge ef-${a.kind.replace('+', '-')}`}>{kindLabel[a.kind]}</span>
+          {a.engine && <span class="ef-badge">platform engine</span>}
+        </div>
+        <p class="ef-desc">{a.description}</p>
+        <p class="ef-meta">
+          <span>
+            <code>{a.domains.slice(0, 4).join(', ')}</code>
+            {a.domains.length > 4 && ` +${a.domains.length - 4} more`}
+          </span>
+          {a.examples[0] && (
+            <a href={a.examples[0]} rel="nofollow noopener noreferrer">
+              example
+            </a>
+          )}
+          {a.source && <a href={a.source}>YAML source</a>}
+        </p>
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  const q = document.getElementById('ef-q') as HTMLInputElement;
+  const cat = document.getElementById('ef-cat') as HTMLSelectElement;
+  const kind = document.getElementById('ef-kind') as HTMLSelectElement;
+  const count = document.getElementById('ef-count') as HTMLElement;
+  const items = Array.from(document.querySelectorAll<HTMLLIElement>('#ef-list > li'));
+  function apply() {
+    const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const li of items) {
+      const k = li.dataset.kind || '';
+      const ok =
+        (!cat.value || li.dataset.cat === cat.value) &&
+        (!kind.value || (kind.value === 'api' ? k.startsWith('api') : k === 'html')) &&
+        terms.every((t) => (li.dataset.text || '').includes(t));
+      li.hidden = !ok;
+      if (ok) shown++;
+    }
+    count.textContent = `${shown} of ${items.length} adapters`;
+  }
+  q.addEventListener('input', apply);
+  cat.addEventListener('change', apply);
+  kind.addEventListener('change', apply);
+</script>
+
+<style>
+  .ef-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 1rem 0;
+  }
+  .ef-filter input,
+  .ef-filter select {
+    font: inherit;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-black);
+    color: var(--sl-color-white);
+    max-width: 100%;
+  }
+  .ef-filter input {
+    min-width: min(22rem, 100%);
+  }
+  #ef-count {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+  .ef-adapters {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .ef-adapters li {
+    border-top: 1px solid var(--sl-color-gray-5);
+    padding: 0.7rem 0;
+  }
+  .ef-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .ef-badge {
+    font-size: var(--sl-text-xs);
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-gray-4);
+    color: var(--sl-color-gray-2);
+  }
+  .ef-api,
+  .ef-api-html {
+    border-color: var(--sl-color-green);
+    color: var(--sl-color-green-high);
+  }
+  .ef-desc {
+    margin: 0.3rem 0 0;
+    font-size: var(--sl-text-sm);
+  }
+  .ef-meta {
+    margin: 0.3rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: var(--sl-text-xs);
+    overflow-wrap: anywhere;
+  }
+</style>

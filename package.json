@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "astro build && wrangler deploy",
+    "sync:edgefetch": "node scripts/sync-edgefetch-data.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.1",
