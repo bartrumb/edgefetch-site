@@ -104,8 +104,8 @@ A manifest (or an individual `twin`) can set `auth_mode` to `pub`, `html`, `key`
 
 - `key` adapters call an official API with a key the hub supplies at request time (from the user's vault, the call's `apiKeys`, or a
   hub secret). Never put a key in a manifest.
-- `page-key` twins call a front-end API with a key embedded in the page, and stay off unless `allowPageKeyTwins` or
-  `EDGEFETCH_ALLOW_PAGE_KEY_TWINS` enables them. The test harness checks that they return nothing when the opt-in is off.
+- `page-key` twins call a front-end API with a public key embedded in the page. They are **on by default** (`allowPageKeyTwins: true`);
+  passing `allowPageKeyTwins: false` on a call or setting `EDGEFETCH_ALLOW_PAGE_KEY_TWINS=false` on the hub disables them and falls back to HTML and JSON-LD.
 - `detect-only` adapters declare a `detect_only` block (`official_api`, `recommended_mcp`, `reason`, `guidance`, and optionally
   `handoff_adapter` and `allow_json_ld_fallback`) instead of fetching the site.
 
