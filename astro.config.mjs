@@ -78,6 +78,7 @@ export default defineConfig({
                       { label: 'Site adapters', slug: 'adapters' },
                       { label: 'Adapter directory', slug: 'adapters/directory' },
                       { label: 'Write an adapter', slug: 'adapters/write' },
+                      { label: 'Write one with an AI agent', slug: 'adapters/agent' },
                   ],
               },
               {
@@ -85,6 +86,7 @@ export default defineConfig({
                   items: [
                       { label: 'Architecture', slug: 'concepts/architecture' },
                       { label: 'Politeness rules', slug: 'concepts/politeness' },
+                      { label: 'How search works', slug: 'concepts/search' },
                       { label: 'Security model', slug: 'concepts/security' },
                   ],
               },

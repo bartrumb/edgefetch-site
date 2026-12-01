@@ -1,7 +1,7 @@
 // Copies public data from an EdgeFetch checkout into src/data/ so the API-keys and adapter-directory pages render
 // from EdgeFetch's own sources (never hand-edited here):
 //   - docs/api-keys.json                          (Go: internal/mcpfed/hub_secret_info.go)
-//   - internal/extract/manifests/compiled.json    (the 486 YAML site adapters)
+//   - internal/extract/manifests/compiled.json    (the 491 YAML site adapters)
 // Usage: EDGEFETCH_REPO=../edgefetch node scripts/sync-edgefetch-data.mjs
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
