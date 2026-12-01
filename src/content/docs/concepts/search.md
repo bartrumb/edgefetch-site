@@ -60,7 +60,7 @@ the right column says what it adds.
 |---|---|---|
 | Argus | RRF fusion, site diversity, provider circuit breakers | Shared persistent cache across callers, cross-encoder rerank with measured accuracy |
 | web-search-plus-mcp | Provider health and budgets, a rule-based query classifier, compact and full detail levels | Providers defined as data, per-provider cache lifetimes by query class |
-| mcp-omnisearch | Many providers behind one MCP server, compact tool schemas | Page extraction with 486 site adapters, robots.txt-checked fetching of results |
+| mcp-omnisearch | Many providers behind one MCP server, compact tool schemas | Page extraction with 491 site adapters, robots.txt-checked fetching of results |
 | mcp-searxng | SearXNG replicas with failover, HTML fallback | The same, plus fusion with paid providers and reranking |
 | mcp-search-hub | Routing and budgets across providers | One Go implementation shared by the Cloudflare and self-hosted hubs, per-search telemetry and spend reporting |
 

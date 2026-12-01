@@ -1,6 +1,6 @@
 ---
 title: Site adapters
-description: The 486 built-in declarative YAML adapters that turn known sites, platforms, job boards and open-data portals into clean structured results.
+description: The 491 built-in declarative YAML adapters that turn known sites, platforms, job boards and open-data portals into clean structured results.
 ---
 
 Most pages are fetched as HTML and cleaned into Markdown. For sites with a better source,
@@ -33,13 +33,13 @@ The other 85 manifests don't set `auth_mode`; they use public, keyless sources.
 
 ## The catalog
 
-There are **486 declarative YAML manifests** across 7 categories. 160 of them are universal engines that recognise a platform on any
+There are **491 declarative YAML manifests** across 7 categories. 160 of them are universal engines that recognise a platform on any
 custom domain (Discourse, Mastodon, MediaWiki, Socrata, CKAN, ArcGIS, Shopify and others), so they cover far more sites than their count.
 
 | Category | Adapters | Examples |
 |---|---|---|
-| `commerce-social` | 185 | Shopify, WooCommerce, BigCommerce, Squarespace, Magento and Shopware, VTEX and other storefront engines; product reviews (Bazaarvoice, PowerReviews, Yotpo, Judge.me, Trustpilot); store locators; Hacker News, Reddit, Bluesky, Mastodon, Discourse and other forums; Wikipedia and MediaWiki; news publishers and newsletter archives; video hosts; events; Open Food Facts |
-| `public-records` | 119 | Socrata, CKAN (including data.gov), ArcGIS REST, Legistar, Federal Register, eCFR, U.S. Code, Congress.gov, CourtListener, USAspending, SAM.gov, Census, BLS, NHTSA, FCC ID, USPTO, municipal codes, Library of Congress, EUR-Lex |
+| `commerce-social` | 189 | Shopify, WooCommerce, BigCommerce, Squarespace, Magento and Shopware, VTEX and other storefront engines; product reviews (Bazaarvoice, PowerReviews, Yotpo, Judge.me, Trustpilot); store locators; Hacker News, Reddit, Bluesky, Mastodon, Discourse and other forums; Wikipedia and MediaWiki; news publishers and newsletter archives; video hosts; events; Open Food Facts |
+| `public-records` | 120 | Socrata, CKAN (including data.gov), ArcGIS REST, Legistar, Federal Register, eCFR, U.S. Code, Congress.gov, CourtListener, USAspending, SAM.gov, Census, BLS, NHTSA, FCC ID, USPTO, municipal codes, Library of Congress, EUR-Lex |
 | `developer` | 85 | npm, PyPI, crates.io, RubyGems, Packagist, Hex, JSR, Maven Central, NuGet, Homebrew, Docker Hub, Terraform Registry, pkg.go.dev, docs.rs, GitHub Gists, GitLab and Forgejo, Stack Exchange, IETF RFCs, NIST NVD, OSV, the Apple App Store and Google Play, help centres (Zendesk, Intercom, Freshdesk) and status pages, the MCP registries |
 | `research-health` | 45 | arXiv, PubMed and PMC, DOI and Crossref, OpenAlex, ClinicalTrials.gov, PubChem, openFDA, DailyMed, MedlinePlus, RxNorm, NPI Registry, weather.gov, NOAA, USGS, NASA, Wikidata and Open Library |
 | `jobs` | 28 | Greenhouse and Lever (US and EU), Workable, Rippling, Gem, Pinpoint, Teamtailor, BambooHR, Breezy and Recruitee, JazzHR, iCIMS, SmartRecruiters, Oracle HCM, SAP SuccessFactors and Jibe, UKG, Paylocity, USAJOBS, state workforce boards, public job feeds |
