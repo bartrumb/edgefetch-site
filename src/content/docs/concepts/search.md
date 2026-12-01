@@ -49,7 +49,8 @@ the same deployment:
 | Voyage `rerank-2.5` | 92% | 100% | 1.99 s |
 
 With Cohere reranking, three results already contain the answer for 99% of questions. Reranking costs about
-$0.05 per 1,000 searches at list price.
+$0.05 per 1,000 searches at list price. Per-question verdicts for each arm are published in
+[`bench/compare/search/published`](https://github.com/bartrumb/edgefetch/tree/main/bench/compare/search/published).
 
 ## Compared with open-source search gateways
 
