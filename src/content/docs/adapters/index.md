@@ -23,13 +23,13 @@ Each manifest can declare how it reaches its data with `auth_mode`:
 
 | Mode | Adapters | What it means |
 |---|---|---|
-| `pub` | 95 | Public, keyless JSON, XML, feed or Markdown endpoints |
-| `html` | 40 | Reads the public HTML page only (Schema.org JSON-LD or CSS selectors), usually because the site's API is blocked by `robots.txt` or doesn't exist |
-| `key` | 44 | An official API that needs a key, such as an `api.data.gov` key. The key comes from your encrypted per-user vault, the per-call `apiKeys` parameter, or a hub secret (for example `DATA_GOV_API_KEY`). Results that use your key are private and never enter the shared cache. Without a key, a public page falls back to HTML extraction; a direct API URL returns a response saying which key is needed |
-| `page-key` | 14 | Calls a front-end API (such as Algolia, Bazaarvoice, PowerReviews or Yext) with the public key embedded in the page. **Off by default:** EdgeFetch uses the HTML and JSON-LD instead unless the call sets `allowPageKeyTwins: true` or the hub sets `EDGEFETCH_ALLOW_PAGE_KEY_TWINS=true` |
-| `detect-only` | 7 | Sites that disallow automated access or need an authenticated account (for example PACER, FINRA BrokerCheck, state court portals). EdgeFetch doesn't fetch the target; it returns `422` with `outcome: "detect_only"` and points to the official API or an MCP server. A few (Target, NCAA/ESPN) allow a bounded JSON-LD fallback from public pages |
+| `pub` | 206 | Public, keyless JSON, XML, feed or Markdown endpoints |
+| `html` | 111 | Reads the public HTML page only (Schema.org JSON-LD or CSS selectors), usually because the site's API is blocked by `robots.txt` or doesn't exist |
+| `key` | 69 | An official API that needs a key, such as an `api.data.gov` key. The key comes from your encrypted per-user vault, the per-call `apiKeys` parameter, or a hub secret (for example `DATA_GOV_API_KEY`). Results that use your key are private and never enter the shared cache. Without a key, a public page falls back to HTML extraction; a direct API URL returns a response saying which key is needed |
+| `page-key` | 17 | Calls a front-end API (such as Algolia, Bazaarvoice, PowerReviews or Yext) with the public key embedded in the page. **On by default:** `allowPageKeyTwins` defaults to `true`; pass `allowPageKeyTwins: false` on a call or set `EDGEFETCH_ALLOW_PAGE_KEY_TWINS=false` on the hub to skip page-key API calls and fall back to HTML and JSON-LD |
+| `detect-only` | 0 | Supported by the manifest schema for sites that disallow automated access or need an authenticated account: instead of fetching the target, EdgeFetch returns `422` with `outcome: "detect_only"` and points to the official API or an MCP server |
 
-The other 85 manifests don't set `auth_mode`; they use public, keyless sources.
+The other 88 manifests don't set `auth_mode`; they use public, keyless sources.
 
 ## The catalog
 
@@ -43,7 +43,7 @@ custom domain (Discourse, Mastodon, MediaWiki, Socrata, CKAN, ArcGIS, Shopify an
 | `developer` | 85 | npm, PyPI, crates.io, RubyGems, Packagist, Hex, JSR, Maven Central, NuGet, Homebrew, Docker Hub, Terraform Registry, pkg.go.dev, docs.rs, GitHub Gists, GitLab and Forgejo, Stack Exchange, IETF RFCs, NIST NVD, OSV, the Apple App Store and Google Play, help centres (Zendesk, Intercom, Freshdesk) and status pages, the MCP registries |
 | `research-health` | 45 | arXiv, PubMed and PMC, DOI and Crossref, OpenAlex, ClinicalTrials.gov, PubChem, openFDA, DailyMed, MedlinePlus, RxNorm, NPI Registry, weather.gov, NOAA, USGS, NASA, Wikidata and Open Library |
 | `jobs` | 28 | Greenhouse and Lever (US and EU), Workable, Rippling, Gem, Pinpoint, Teamtailor, BambooHR, Breezy and Recruitee, JazzHR, iCIMS, SmartRecruiters, Oracle HCM, SAP SuccessFactors and Jibe, UKG, Paylocity, USAJOBS, state workforce boards, public job feeds |
-| `finance` | 20 | SEC EDGAR, FRED, BEA, Treasury Fiscal Data, FDIC BankFind, NCUA, CFPB complaints, FINRA BrokerCheck (detect-only), Y Combinator and Work at a Startup, Polymarket |
+| `finance` | 20 | SEC EDGAR, FRED, BEA, Treasury Fiscal Data, FDIC BankFind, NCUA, CFPB complaints, FINRA BrokerCheck, Y Combinator and Work at a Startup, Polymarket |
 | `genai` | 4 | Hugging Face, OpenRouter, Replicate and Civitai, the Internet Archive |
 
 The `jobs` tool searches across the job boards and normalises pay to `{ min, max, currency, period, basis }`, with `basis` set to

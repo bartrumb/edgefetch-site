@@ -41,7 +41,7 @@ On a multi-user hub, an access policy can also allow or deny individual MCP tool
 | `GET /admin/auth/github` | Public (interactive) | Start Sign in with GitHub (PKCE `S256`) for `/admin` or `/oauth/authorize` |
 | `GET /admin/auth/github/callback` | Public (interactive) | Complete the GitHub sign-in callback (`SIGNUP_MODE=invite_only` gated) |
 | `GET /v1/capabilities` | `crawl:read` | Configured R2, D1, FTS5, SERP, OCR, MCP vault, and BYO-LLM bindings |
-| `GET /v1/extractors` | `crawl:read` | List the 285 built-in declarative YAML site & API adapters (`?category=...`) |
+| `GET /v1/extractors` | `crawl:read` | List the 491 built-in declarative YAML site & API adapters (`?category=...`) |
 | `GET /v1/mcp/catalog` | `crawl:read` | The curated catalog of 26 official vendor remote MCP servers, with endpoints, transports, domains and read-only locks |
 | `GET /v1/mcp/registry` | `crawl:read` | Search the vendor catalog, Official MCP Registry, Smithery, PulseMCP and (with `GLAMA_API_KEY`) Glama (`?q=...&remoteOnly=false&limit=20`) |
 | `GET /v1/mcp/shared` | `crawl:read` | MCP servers other hub users have shared with you (name, slug and cached tools; never the URL or credentials) |

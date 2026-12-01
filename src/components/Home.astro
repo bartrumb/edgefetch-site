@@ -1,5 +1,9 @@
 ---
 // Homepage body for edgefetch.dev. Rendered below the custom Hero on the splash page.
+import adaptersData from '../data/adapters.json';
+
+const adapterCount = adaptersData.count;
+
 const trace = [
 	{ step: 'robots.txt', detail: 'path allowed for EdgeFetch', time: '' },
 	{ step: 'dial check', detail: 'resolved IP is public, connect allowed', time: '' },
@@ -176,7 +180,7 @@ const refusals = [
 				<dd>Derived with WebCrypto HKDF-SHA256 and origin-bound AAD so stored tokens never leave the hub and never cross user or host boundaries.</dd>
 			</div>
 			<div>
-				<dt>285 declarative YAML site adapters</dt>
+				<dt>{adapterCount} declarative YAML site adapters</dt>
 				<dd>Public registries, ATS job boards, research APIs and storefronts compile to one checked IR with zero executable adapter code.</dd>
 			</div>
 			<div>
@@ -212,7 +216,7 @@ gh attestation verify edgefetch_2.8.30_linux_amd64.tar.gz \
 		<ul>
 			<li><a href="/start/mcp-clients/"><strong>Use it from your editor</strong><span>Run locally over stdio or connect to a multi-user OAuth 2.1 hub from Claude Code, Claude Desktop or Cursor.</span></a></li>
 			<li><a href="/deploy/one-click/"><strong>Run a federated hub</strong><span>One-click deploys to Cloudflare, Render, Railway or Home Assistant with built-in MCP Registry search.</span></a></li>
-			<li><a href="/adapters/"><strong>Browse 285 YAML adapters</strong><span>Job boards, package registries, storefronts, public records and open data. Most need no API key.</span></a></li>
+			<li><a href="/adapters/"><strong>Browse {adapterCount} YAML adapters</strong><span>Job boards, package registries, storefronts, public records and open data. Most need no API key.</span></a></li>
 			<li><a href="/site-owners/"><strong>Saw us in your logs?</strong><span>What EdgeFetch is, and how to block or contact it.</span></a></li>
 		</ul>
 	</section>

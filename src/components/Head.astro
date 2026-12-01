@@ -1,0 +1,35 @@
+---
+import Default from '@astrojs/starlight/components/Head.astro';
+
+const { entry } = Astro.locals.starlightRoute;
+const isHome = Astro.url.pathname === '/';
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://edgefetch.dev').toString();
+
+const jsonLd = isHome
+	? {
+			'@context': 'https://schema.org',
+			'@type': 'SoftwareApplication',
+			name: 'EdgeFetch',
+			url: 'https://edgefetch.dev',
+			applicationCategory: 'DeveloperApplication',
+			operatingSystem: 'Linux, macOS, Windows, FreeBSD, Docker, Home Assistant OS',
+			description:
+				'Self-hosted polite web scraping, search, and federated MCP hub for AI agents with RFC 9309 robots.txt compliance and zero inbound ports.',
+			codeRepository: 'https://github.com/bartrumb/edgefetch',
+		}
+	: {
+			'@context': 'https://schema.org',
+			'@type': 'TechArticle',
+			headline: entry.data.title,
+			...(entry.data.description ? { description: entry.data.description } : {}),
+			url: canonicalUrl,
+			isPartOf: {
+				'@type': 'WebSite',
+				name: 'EdgeFetch',
+				url: 'https://edgefetch.dev',
+			},
+		};
+---
+
+<Default />
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

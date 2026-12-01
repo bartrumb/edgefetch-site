@@ -83,7 +83,7 @@ Cloudflare edge, at most 3 at once per ATS API host, and retries once via the no
 
 ## Adapters
 
-285 MIT-licensed declarative YAML manifests (`internal/extract/manifests/*.yaml`) turn known sites
+491 MIT-licensed declarative YAML manifests (`internal/extract/manifests/*.yaml`) turn known sites
 into structured data without executable plugin code: ATS job boards (Greenhouse, Lever and
 others), open-data portals and government APIs, research APIs (arXiv, Crossref, OpenAlex, PubMed),
 storefronts (Shopify, WooCommerce and other engines), help centers and forums, and developer
