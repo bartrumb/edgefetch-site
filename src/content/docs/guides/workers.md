@@ -71,7 +71,7 @@ and adds safety settings of its own:
 | `pause_ms` | 1000 | The minimum gap between requests to one host (1000 to 60000). Callers can ask for slower, never faster |
 | `pause_jitter_ms` | 400 | Random extra delay added to every request (0 to 30000) |
 | `allowed_hosts` | empty (all public HTTPS) | Optional list of domains this node may fetch |
-| `robots_bypass_hosts` | empty | Domains you own or have written permission to crawl, where callers may turn off robots.txt. Needs the hub's `ROBOTS_BYPASS_HOSTS` too, and every use is logged |
+| `robots_bypass_hosts` | empty | External public FQDNs you own or have written permission to crawl (owner attestation — no automated DNS/`.well-known` ownership check today; internal/LAN hosts & IP literals are rejected, SSRF checks still apply). Needs the Hub's allowlist too, and every bypassed fetch is recorded in response `trace` and Hub audit logs |
 | `allow_no_sandbox_browser` | `false` | Opt in to `browser-v1` on Home Assistant OS (where Supervisor blocks nested Linux user namespaces); reports `browserSandbox: "off"` while keeping AppArmor, UID `65532`, and the loopback `CONNECT` proxy active |
 
 Before v2.8.25 the pacing defaults were `3000` and `1500`. Home Assistant keeps the values saved in
