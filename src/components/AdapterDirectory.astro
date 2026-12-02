@@ -1,7 +1,17 @@
 ---
 // Rendered from src/data/adapters.json, which scripts/sync-edgefetch-data.mjs builds from EdgeFetch's
-// internal/extract/manifests/compiled.json. Do not hand-edit the data.
+// internal/extract/manifests/compiled.json and docs/adapters/INVENTORY.json. Do not hand-edit the data.
 import data from '../data/adapters.json';
+
+interface AdapterFormatter {
+  mode: string;
+  function: string;
+  kind: string;
+  file: string;
+  line: number;
+  endLine: number;
+  url: string;
+}
 
 interface Adapter {
   id: string;
@@ -12,10 +22,14 @@ interface Adapter {
   examples: string[];
   kind: 'api' | 'html' | 'api+html' | 'other';
   engine: boolean;
+  pureData: boolean;
   source: string | null;
+  formatters: AdapterFormatter[];
 }
 const adapters = data.adapters as Adapter[];
 const categories = [...new Set(adapters.map((a) => a.category))].sort();
+const pureDataCount = adapters.filter((a) => a.pureData).length;
+const goBackedCount = adapters.length - pureDataCount;
 const kindLabel: Record<Adapter['kind'], string> = {
   api: 'Official API',
   html: 'Page HTML',
@@ -27,7 +41,7 @@ const kindLabel: Record<Adapter['kind'], string> = {
 <div class="ef-filter not-content">
   <label>
     <span class="sr-only">Search adapters</span>
-    <input id="ef-q" type="search" placeholder="Filter by site, domain or description" autocomplete="off" />
+    <input id="ef-q" type="search" placeholder="Filter by site, domain, description or Go formatter" autocomplete="off" />
   </label>
   <label>
     <span class="sr-only">Category</span>
@@ -44,7 +58,15 @@ const kindLabel: Record<Adapter['kind'], string> = {
       <option value="html">Page HTML only</option>
     </select>
   </label>
-  <span id="ef-count" aria-live="polite">{adapters.length} adapters</span>
+  <label>
+    <span class="sr-only">Implementation tier</span>
+    <select id="ef-tier">
+      <option value="">Any tier</option>
+      <option value="pure">Pure data (YAML only — {pureDataCount})</option>
+      <option value="go">Go formatter / engine ({goBackedCount})</option>
+    </select>
+  </label>
+  <span id="ef-count" aria-live="polite">{adapters.length} adapters ({pureDataCount} pure data, {goBackedCount} Go-backed)</span>
 </div>
 
 <ul class="ef-adapters not-content" id="ef-list">
@@ -54,13 +76,19 @@ const kindLabel: Record<Adapter['kind'], string> = {
         id={a.id}
         data-cat={a.category}
         data-kind={a.kind}
-        data-text={`${a.name} ${a.id} ${a.domains.join(' ')} ${a.description}`.toLowerCase()}
+        data-tier={a.pureData ? 'pure' : 'go'}
+        data-text={`${a.name} ${a.id} ${a.domains.join(' ')} ${a.description} ${(a.formatters || []).map((f) => `${f.mode} ${f.function} ${f.file}`).join(' ')}`.toLowerCase()}
       >
         <div class="ef-head">
           <strong>{a.name}</strong>
           <span class="ef-badge">{a.category}</span>
           <span class={`ef-badge ef-${a.kind.replace('+', '-')}`}>{kindLabel[a.kind]}</span>
-          {a.engine && <span class="ef-badge">platform engine</span>}
+          {a.pureData ? (
+            <span class="ef-badge ef-pure" title="100% YAML DSL — runs zero adapter-specific Go code">pure data</span>
+          ) : (
+            !a.engine && <span class="ef-badge ef-go" title="Uses compiled-in Go formatter function(s)">Go formatter</span>
+          )}
+          {a.engine && <span class="ef-badge ef-go" title="Universal platform engine in Go">platform engine</span>}
         </div>
         <p class="ef-desc">{a.description}</p>
         <p class="ef-meta">
@@ -74,6 +102,19 @@ const kindLabel: Record<Adapter['kind'], string> = {
             </a>
           )}
           {a.source && <a href={a.source}>YAML source</a>}
+          {a.formatters && a.formatters.length > 0 && (
+            <span class="ef-formatters">
+              Go:{' '}
+              {a.formatters.map((f, idx) => (
+                <>
+                  {idx > 0 && ', '}
+                  <a href={f.url} title={`${f.kind}: ${f.mode} (${f.file}:${f.line}-${f.endLine})`}>
+                    <code>{f.function}()</code>
+                  </a>
+                </>
+              ))}
+            </span>
+          )}
         </p>
       </li>
     ))
@@ -84,6 +125,7 @@ const kindLabel: Record<Adapter['kind'], string> = {
   const q = document.getElementById('ef-q') as HTMLInputElement;
   const cat = document.getElementById('ef-cat') as HTMLSelectElement;
   const kind = document.getElementById('ef-kind') as HTMLSelectElement;
+  const tier = document.getElementById('ef-tier') as HTMLSelectElement;
   const count = document.getElementById('ef-count') as HTMLElement;
   const items = Array.from(document.querySelectorAll<HTMLLIElement>('#ef-list > li'));
   function apply() {
@@ -94,6 +136,7 @@ const kindLabel: Record<Adapter['kind'], string> = {
       const ok =
         (!cat.value || li.dataset.cat === cat.value) &&
         (!kind.value || (kind.value === 'api' ? k.startsWith('api') : k === 'html')) &&
+        (!tier.value || li.dataset.tier === tier.value) &&
         terms.every((t) => (li.dataset.text || '').includes(t));
       li.hidden = !ok;
       if (ok) shown++;
@@ -103,6 +146,7 @@ const kindLabel: Record<Adapter['kind'], string> = {
   q.addEventListener('input', apply);
   cat.addEventListener('change', apply);
   kind.addEventListener('change', apply);
+  tier.addEventListener('change', apply);
 </script>
 
 <style>
@@ -157,6 +201,14 @@ const kindLabel: Record<Adapter['kind'], string> = {
     border-color: var(--sl-color-green);
     color: var(--sl-color-green-high);
   }
+  .ef-pure {
+    border-color: var(--sl-color-blue);
+    color: var(--sl-color-blue-high);
+  }
+  .ef-go {
+    border-color: var(--sl-color-orange);
+    color: var(--sl-color-orange-high);
+  }
   .ef-desc {
     margin: 0.3rem 0 0;
     font-size: var(--sl-text-sm);
@@ -168,5 +220,8 @@ const kindLabel: Record<Adapter['kind'], string> = {
     gap: 0.75rem;
     font-size: var(--sl-text-xs);
     overflow-wrap: anywhere;
+  }
+  .ef-formatters code {
+    font-size: var(--sl-text-xs);
   }
 </style>
