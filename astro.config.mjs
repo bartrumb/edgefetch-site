@@ -56,6 +56,7 @@ export default defineConfig({
               {
                   label: 'Guides',
                   items: [
+                      { label: 'Home Assistant', slug: 'guides/home-assistant' },
                       { label: 'Verify a release', slug: 'guides/verify-release' },
                       { label: 'Troubleshooting & OTel traces', slug: 'guides/troubleshooting' },
                   ],
