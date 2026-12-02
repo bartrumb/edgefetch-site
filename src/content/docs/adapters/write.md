@@ -118,14 +118,12 @@ Compile `compiled.json`, record a fixture from the live page, and run the adapte
 ```bash
 npm run adapter:compile
 npm run adapter:test rubygems https://rubygems.org/gems/rails --record
+npm run adapter:dev rubygems
 npm run adapter:test
 npm test
 ```
 
-`--record` checks `robots.txt` and `Content-Signal` first, previews the Markdown and writes the fixture JSON. A bare
-`npm run adapter:test` compiles every manifest, validates the schema and every fixture, and runs a linear-time fuzzer
-(50 ms budget per payload) across all adapters. Because the Go binary embeds the same `compiled.json`, also run
-`go test ./internal/extract/...` from the repository root.
+`--record` checks `robots.txt` and `Content-Signal` first, previews the Markdown and writes the fixture JSON. While iterating on `titleTemplate`, `bullets`, or `dsl: 2` pipelines, `npm run adapter:dev <id>` watches the YAML manifest and fixture JSON with warm Go WebAssembly in memory (printing colored unified diffs on every save with zero Go rebuilds), or you can prototype offline in the [Live WASM playground](/adapters/playground/). A bare `npm run adapter:test` compiles every manifest, validates the schema and every fixture, and runs a linear-time fuzzer (50 ms budget per payload) across all adapters. Because the Go binary embeds the same `compiled.json`, also run `go test ./internal/extract/...` from the repository root.
 
 ## Rules a reviewer will check
 

@@ -1,0 +1,863 @@
+---
+import { PLAYGROUND_PRESETS } from '../lib/adapter-playground-client';
+
+const defaultPreset = PLAYGROUND_PRESETS[0]!;
+---
+
+<div class="ef-playground-root not-content" id="ef-playground">
+  <div class="ef-pg-security" role="note">
+    <span class="ef-pg-shield" aria-hidden="true">offline sandbox</span>
+    <span>
+      Runs 100% locally in your browser via Go WebAssembly against pasted or preset fixtures — never fetches external URLs.
+    </span>
+  </div>
+
+  <div class="ef-pg-toolbar">
+    <label class="ef-pg-preset-wrap">
+      <span class="ef-pg-field-label">Preset example</span>
+      <select id="ef-pg-preset">
+        {PLAYGROUND_PRESETS.map((p) => (
+          <option value={p.id}>{p.label}</option>
+        ))}
+      </select>
+    </label>
+
+    <div class="ef-pg-actions">
+      <button type="button" id="ef-pg-neg-btn" class="ef-pg-btn ef-pg-btn-secondary" title="Load a 404 / error fixture to test guard rejection">
+        Test negative shell
+      </button>
+      <button type="button" id="ef-pg-run-btn" class="ef-pg-btn ef-pg-btn-primary">
+        Run in Go WASM
+      </button>
+      <span id="ef-pg-wasm-pill" class="ef-pg-wasm-pill" data-state="loading">Loading Go WASM…</span>
+    </div>
+  </div>
+
+  <p id="ef-pg-preset-desc" class="ef-pg-preset-desc">{defaultPreset.summary}</p>
+
+  <div id="ef-pg-error-banner" class="ef-pg-error-banner" hidden role="alert"></div>
+
+  <div class="ef-pg-grid">
+    <!-- Left Column: Inputs (adapter.yaml + URL/Content-Type + Fixture Body) -->
+    <section class="ef-pg-col ef-pg-inputs" aria-label="Manifest and fixture inputs">
+      <div class="ef-pg-card">
+        <div class="ef-pg-card-head">
+          <label for="ef-pg-yaml" class="ef-pg-card-title">adapter.yaml</label>
+          <span id="ef-pg-yaml-status" class="ef-pg-status-chip" data-ok="true">YAML 1.2 Core valid</span>
+        </div>
+        <textarea
+          id="ef-pg-yaml"
+          class="ef-pg-editor ef-pg-editor-yaml"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+        >{defaultPreset.yaml}</textarea>
+      </div>
+
+      <div class="ef-pg-card">
+        <div class="ef-pg-req-row">
+          <label class="ef-pg-url-wrap">
+            <span class="ef-pg-field-label">Sample request URL (matched locally — never fetched)</span>
+            <input
+              id="ef-pg-url"
+              type="url"
+              value={defaultPreset.url}
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </label>
+          <label class="ef-pg-ct-wrap">
+            <span class="ef-pg-field-label">Content-Type</span>
+            <select id="ef-pg-ct">
+              <option value="application/json" selected={defaultPreset.contentType === 'application/json'}>application/json</option>
+              <option value="text/html" selected={defaultPreset.contentType === 'text/html'}>text/html</option>
+              <option value="text/csv" selected={defaultPreset.contentType === 'text/csv'}>text/csv</option>
+              <option value="application/xml" selected={defaultPreset.contentType === 'application/xml'}>application/xml</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="ef-pg-card-head ef-pg-fixture-head">
+          <label for="ef-pg-body" class="ef-pg-card-title">Fixture response body</label>
+          <span id="ef-pg-body-bytes" class="ef-pg-muted">0 B</span>
+        </div>
+        <textarea
+          id="ef-pg-body"
+          class="ef-pg-editor ef-pg-editor-body"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+        >{defaultPreset.fixtureBody}</textarea>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Go WASM Output -->
+    <section class="ef-pg-col ef-pg-outputs" aria-label="Extracted output">
+      <div class="ef-pg-route-bar" id="ef-pg-route-bar" data-state="idle">
+        <div class="ef-pg-route-main">
+          <span id="ef-pg-route-badge" class="ef-pg-route-badge">Initializing</span>
+          <code id="ef-pg-route-detail" class="ef-pg-route-detail">Preparing Go WebAssembly runtime…</code>
+        </div>
+        <span id="ef-pg-timing" class="ef-pg-timing">— ms</span>
+      </div>
+
+      <div class="ef-pg-meta-grid" aria-label="Extracted metadata">
+        <div class="ef-pg-meta-item">
+          <span class="ef-pg-meta-key">title</span>
+          <span id="ef-pg-meta-title" class="ef-pg-meta-val">—</span>
+        </div>
+        <div class="ef-pg-meta-item">
+          <span class="ef-pg-meta-key">author</span>
+          <span id="ef-pg-meta-author" class="ef-pg-meta-val">—</span>
+        </div>
+        <div class="ef-pg-meta-item">
+          <span class="ef-pg-meta-key">publishedTime</span>
+          <span id="ef-pg-meta-published" class="ef-pg-meta-val">—</span>
+        </div>
+        <div class="ef-pg-meta-item ef-pg-meta-wide">
+          <span class="ef-pg-meta-key">description</span>
+          <span id="ef-pg-meta-desc" class="ef-pg-meta-val">—</span>
+        </div>
+      </div>
+
+      <div class="ef-pg-tabs" role="tablist" aria-label="Output views">
+        <button type="button" role="tab" class="ef-pg-tab" data-tab="split" aria-selected="true">
+          Split (Markdown + Records)
+        </button>
+        <button type="button" role="tab" class="ef-pg-tab" data-tab="markdown" aria-selected="false">
+          GFM Markdown
+        </button>
+        <button type="button" role="tab" class="ef-pg-tab" data-tab="records" aria-selected="false">
+          Records <span id="ef-pg-records-count" class="ef-pg-tab-count">0</span>
+        </button>
+        <button type="button" role="tab" class="ef-pg-tab" data-tab="links" aria-selected="false">
+          Links <span id="ef-pg-links-count" class="ef-pg-tab-count">0</span>
+        </button>
+      </div>
+
+      <div class="ef-pg-out-panes" id="ef-pg-out-panes" data-active-tab="split">
+        <div class="ef-pg-pane ef-pg-pane-md" data-pane="markdown">
+          <div class="ef-pg-pane-head">
+            <span>Extracted GFM Markdown</span>
+            <span id="ef-pg-md-stats" class="ef-pg-muted">0 chars</span>
+          </div>
+          <pre id="ef-pg-md-out" class="ef-pg-pre">Waiting for Go WebAssembly evaluation…</pre>
+        </div>
+
+        <div class="ef-pg-pane ef-pg-pane-records" data-pane="records">
+          <div class="ef-pg-pane-head">
+            <span>Structured <code>records[]</code> JSON</span>
+            <span id="ef-pg-rec-stats" class="ef-pg-muted">0 items</span>
+          </div>
+          <pre id="ef-pg-records-out" class="ef-pg-pre">[]</pre>
+        </div>
+
+        <div class="ef-pg-pane ef-pg-pane-links" data-pane="links">
+          <div class="ef-pg-pane-head">
+            <span>Sanitized Public HTTPS <code>links[]</code></span>
+            <span id="ef-pg-links-stats" class="ef-pg-muted">0 links</span>
+          </div>
+          <pre id="ef-pg-links-out" class="ef-pg-pre">[]</pre>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  import {
+    evaluateFixtureInBrowserWasm,
+    PLAYGROUND_PRESETS,
+    validatePlaygroundManifestYaml,
+  } from '../lib/adapter-playground-client';
+
+  const root = document.getElementById('ef-playground');
+  if (root) {
+    const presetSel = document.getElementById('ef-pg-preset') as HTMLSelectElement;
+    const presetDesc = document.getElementById('ef-pg-preset-desc') as HTMLElement;
+    const negBtn = document.getElementById('ef-pg-neg-btn') as HTMLButtonElement;
+    const runBtn = document.getElementById('ef-pg-run-btn') as HTMLButtonElement;
+    const wasmPill = document.getElementById('ef-pg-wasm-pill') as HTMLElement;
+    const errBanner = document.getElementById('ef-pg-error-banner') as HTMLElement;
+    const yamlArea = document.getElementById('ef-pg-yaml') as HTMLTextAreaElement;
+    const yamlStatus = document.getElementById('ef-pg-yaml-status') as HTMLElement;
+    const urlInput = document.getElementById('ef-pg-url') as HTMLInputElement;
+    const ctSelect = document.getElementById('ef-pg-ct') as HTMLSelectElement;
+    const bodyArea = document.getElementById('ef-pg-body') as HTMLTextAreaElement;
+    const bodyBytes = document.getElementById('ef-pg-body-bytes') as HTMLElement;
+
+    const routeBar = document.getElementById('ef-pg-route-bar') as HTMLElement;
+    const routeBadge = document.getElementById('ef-pg-route-badge') as HTMLElement;
+    const routeDetail = document.getElementById('ef-pg-route-detail') as HTMLElement;
+    const timingEl = document.getElementById('ef-pg-timing') as HTMLElement;
+
+    const metaTitle = document.getElementById('ef-pg-meta-title') as HTMLElement;
+    const metaAuthor = document.getElementById('ef-pg-meta-author') as HTMLElement;
+    const metaPublished = document.getElementById('ef-pg-meta-published') as HTMLElement;
+    const metaDesc = document.getElementById('ef-pg-meta-desc') as HTMLElement;
+
+    const recordsCount = document.getElementById('ef-pg-records-count') as HTMLElement;
+    const linksCount = document.getElementById('ef-pg-links-count') as HTMLElement;
+    const outPanes = document.getElementById('ef-pg-out-panes') as HTMLElement;
+    const mdOut = document.getElementById('ef-pg-md-out') as HTMLElement;
+    const mdStats = document.getElementById('ef-pg-md-stats') as HTMLElement;
+    const recordsOut = document.getElementById('ef-pg-records-out') as HTMLElement;
+    const recStats = document.getElementById('ef-pg-rec-stats') as HTMLElement;
+    const linksOut = document.getElementById('ef-pg-links-out') as HTMLElement;
+    const linksStats = document.getElementById('ef-pg-links-stats') as HTMLElement;
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('.ef-pg-tab'));
+    const enc = new TextEncoder();
+    let activePreset = PLAYGROUND_PRESETS[0]!;
+    let showingNegative = false;
+    let debounceId: number | null = null;
+
+    function updateBodySize() {
+      const len = enc.encode(bodyArea.value).byteLength;
+      bodyBytes.textContent = len >= 1024 ? `${(len / 1024).toFixed(1)} KiB` : `${len} B`;
+    }
+
+    function updateNegBtnVisibility() {
+      if (activePreset.negativeBody) {
+        negBtn.hidden = false;
+        negBtn.textContent = showingNegative ? 'Restore positive fixture' : 'Test negative shell';
+      } else {
+        negBtn.hidden = true;
+      }
+    }
+
+    function showErrorBanner(msg: string | null) {
+      if (!msg) {
+        errBanner.hidden = true;
+        errBanner.textContent = '';
+      } else {
+        errBanner.hidden = false;
+        errBanner.textContent = msg;
+      }
+    }
+
+    async function runEvaluation() {
+      updateBodySize();
+      const v = validatePlaygroundManifestYaml(yamlArea.value);
+      if (!v.ok || !v.manifestJson) {
+        yamlStatus.dataset.ok = 'false';
+        yamlStatus.textContent = `YAML error (${v.compileMs.toFixed(1)} ms)`;
+        showErrorBanner(v.error || 'Invalid adapter.yaml');
+        routeBar.dataset.state = 'error';
+        routeBadge.textContent = 'Schema Error';
+        routeDetail.textContent = v.error || 'Fix YAML validation error';
+        return;
+      }
+
+      yamlStatus.dataset.ok = 'true';
+      yamlStatus.textContent = `YAML 1.2 Core valid (${v.compileMs.toFixed(1)} ms)`;
+      showErrorBanner(null);
+
+      const reqUrl = urlInput.value.trim();
+      if (!reqUrl.startsWith('https://')) {
+        showErrorBanner('Sample URL must begin with https:// (evaluated offline against route match rules).');
+        routeBar.dataset.state = 'error';
+        routeBadge.textContent = 'Invalid URL';
+        routeDetail.textContent = 'Expected https:// URL';
+        return;
+      }
+
+      runBtn.disabled = true;
+      try {
+        const { response, wasmMs, loadMs } = await evaluateFixtureInBrowserWasm({
+          manifestJson: v.manifestJson,
+          url: reqUrl,
+          contentType: ctSelect.value,
+          body: bodyArea.value,
+        });
+
+        wasmPill.dataset.state = 'ready';
+        wasmPill.textContent = `Go WASM ready (${Math.round(loadMs)} ms init)`;
+        timingEl.textContent = `${wasmMs.toFixed(2)} ms WASM`;
+
+        if (!response.ok) {
+          yamlStatus.dataset.ok = 'false';
+          yamlStatus.textContent = 'Go validator rejected';
+          showErrorBanner(response.validationError || 'Go manifest validation failed');
+          routeBar.dataset.state = 'error';
+          routeBadge.textContent = 'Validation Failed';
+          routeDetail.textContent = response.validationError || 'Invalid manifest';
+          return;
+        }
+
+        if (response.extracted && response.doc) {
+          routeBar.dataset.state = 'matched';
+          if (response.matchedRoute === 'twin' && response.twin) {
+            routeBadge.textContent = 'Twin Matched';
+            routeDetail.textContent = `→ ${response.twin.fetchUrl} (${response.twin.accept})`;
+          } else {
+            routeBadge.textContent = 'HTML Matched';
+            routeDetail.textContent = `extractor: ${response.extractorId || response.adapterId || 'htmlRoute'}`;
+          }
+
+          const doc = response.doc;
+          metaTitle.textContent = doc.title || '—';
+          metaAuthor.textContent = doc.author || '—';
+          metaPublished.textContent = doc.publishedTime || '—';
+          metaDesc.textContent = doc.description || '—';
+
+          const md = doc.markdown || '';
+          mdOut.textContent = md;
+          mdStats.textContent = `${md.length.toLocaleString()} chars`;
+
+          const recs = doc.records ?? [];
+          recordsCount.textContent = String(recs.length);
+          recStats.textContent = `${recs.length} record${recs.length === 1 ? '' : 's'}`;
+          recordsOut.textContent = JSON.stringify(recs, null, 2);
+
+          const lks = doc.links ?? [];
+          linksCount.textContent = String(lks.length);
+          linksStats.textContent = `${lks.length} link${lks.length === 1 ? '' : 's'}`;
+          linksOut.textContent = JSON.stringify(lks, null, 2);
+          root.dataset.evalState = 'extracted';
+        } else {
+          routeBar.dataset.state = 'rejected';
+          const routeMatchedAny = response.twinMatched || response.htmlRouteMatch;
+          routeBadge.textContent = routeMatchedAny ? 'Guard Rejected' : 'No Route Match';
+          routeDetail.textContent = routeMatchedAny
+            ? `URL matched ${response.twinMatched ? `twin (${response.twin?.fetchUrl})` : 'htmlRoutes'}, but guard rejected payload (contentState: ${response.contentState || 'empty'})`
+            : `URL did not match domains/routes declared in ${response.adapterId || 'adapter.yaml'}`;
+
+          metaTitle.textContent = '—';
+          metaAuthor.textContent = '—';
+          metaPublished.textContent = '—';
+          metaDesc.textContent = '—';
+          mdOut.textContent = '(No Markdown emitted — EdgeFetch safely falls back instead of returning broken or error-shell output.)';
+          mdStats.textContent = '0 chars';
+          recordsCount.textContent = '0';
+          recStats.textContent = '0 records';
+          recordsOut.textContent = '[]';
+          linksCount.textContent = '0';
+          linksStats.textContent = '0 links';
+          linksOut.textContent = '[]';
+          root.dataset.evalState = 'rejected';
+        }
+      } catch (err) {
+        wasmPill.dataset.state = 'error';
+        wasmPill.textContent = 'WASM error';
+        showErrorBanner(err instanceof Error ? err.message : String(err));
+      } finally {
+        runBtn.disabled = false;
+      }
+    }
+
+    function scheduleLiveEval() {
+      if (debounceId !== null) window.clearTimeout(debounceId);
+      debounceId = window.setTimeout(() => {
+        void runEvaluation();
+      }, 220);
+    }
+
+    presetSel.addEventListener('change', () => {
+      const found = PLAYGROUND_PRESETS.find((p) => p.id === presetSel.value);
+      if (!found) return;
+      activePreset = found;
+      showingNegative = false;
+      presetDesc.textContent = found.summary;
+      yamlArea.value = found.yaml;
+      urlInput.value = found.url;
+      ctSelect.value = found.contentType;
+      bodyArea.value = found.fixtureBody;
+      updateNegBtnVisibility();
+      void runEvaluation();
+    });
+
+    negBtn.addEventListener('click', () => {
+      if (!activePreset.negativeBody) return;
+      showingNegative = !showingNegative;
+      bodyArea.value = showingNegative ? activePreset.negativeBody : activePreset.fixtureBody;
+      updateNegBtnVisibility();
+      void runEvaluation();
+    });
+
+    runBtn.addEventListener('click', () => {
+      void runEvaluation();
+    });
+
+    yamlArea.addEventListener('input', scheduleLiveEval);
+    urlInput.addEventListener('input', scheduleLiveEval);
+    ctSelect.addEventListener('change', () => void runEvaluation());
+    bodyArea.addEventListener('input', scheduleLiveEval);
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.tab || 'split';
+        outPanes.dataset.activeTab = target;
+        for (const t of tabs) {
+          t.setAttribute('aria-selected', String(t === tab));
+        }
+      });
+    }
+
+    updateBodySize();
+    updateNegBtnVisibility();
+    void runEvaluation();
+  }
+</script>
+
+<style is:global>
+  /* Expand Starlight content column ONLY on pages hosting the two-pane WASM workbench */
+  main:has(.ef-playground-root) .content-panel {
+    --sl-content-width: 82rem;
+  }
+</style>
+
+<style>
+  .ef-playground-root {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-top: 0.5rem;
+  }
+
+  .ef-pg-security {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-gray-1);
+    font-size: var(--sl-text-sm);
+  }
+
+  .ef-pg-shield {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    background: var(--sl-color-black);
+    color: var(--sl-color-accent-high);
+    border: 1px solid var(--sl-color-accent);
+  }
+
+  .ef-pg-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .ef-pg-preset-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1 1 22rem;
+  }
+
+  .ef-pg-field-label {
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+  }
+
+  .ef-pg-toolbar select,
+  .ef-pg-req-row input,
+  .ef-pg-req-row select {
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    padding: 0.42rem 0.65rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-black);
+    color: var(--sl-color-white);
+  }
+
+  .ef-pg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ef-pg-btn {
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    padding: 0.44rem 0.85rem;
+    border-radius: 0.45rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: opacity 0.15s ease;
+  }
+
+  .ef-pg-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .ef-pg-btn-primary {
+    background: var(--sl-color-accent);
+    color: #08131f;
+  }
+
+  :global(:root[data-theme='light']) .ef-pg-btn-primary {
+    color: #ffffff;
+  }
+
+  .ef-pg-btn-secondary {
+    background: var(--sl-color-gray-6);
+    border-color: var(--sl-color-gray-4);
+    color: var(--sl-color-gray-1);
+  }
+
+  .ef-pg-wasm-pill {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    padding: 0.28rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-gray-4);
+    color: var(--sl-color-gray-2);
+    background: var(--sl-color-gray-6);
+  }
+
+  .ef-pg-wasm-pill[data-state='ready'] {
+    border-color: var(--sl-color-green);
+    color: var(--sl-color-green-high);
+  }
+
+  .ef-pg-wasm-pill[data-state='error'] {
+    border-color: var(--sl-color-red);
+    color: var(--sl-color-red-high);
+  }
+
+  .ef-pg-preset-desc {
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+
+  .ef-pg-error-banner {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--sl-color-red);
+    background: rgba(220, 53, 69, 0.14);
+    color: var(--sl-color-white);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .ef-pg-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  @media (max-width: 1024px) {
+    .ef-pg-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .ef-pg-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-width: 0;
+  }
+
+  .ef-pg-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.7rem;
+    border-radius: 0.55rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-gray-6);
+  }
+
+  .ef-pg-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .ef-pg-fixture-head {
+    margin-top: 0.35rem;
+  }
+
+  .ef-pg-card-title {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+
+  .ef-pg-status-chip {
+    font-family: var(--sl-font-mono);
+    font-size: 0.72rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-green);
+    color: var(--sl-color-green-high);
+  }
+
+  .ef-pg-status-chip[data-ok='false'] {
+    border-color: var(--sl-color-red);
+    color: var(--sl-color-red-high);
+  }
+
+  .ef-pg-req-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .ef-pg-url-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+
+  .ef-pg-url-wrap input {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    width: 100%;
+  }
+
+  .ef-pg-ct-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    flex: 0 0 auto;
+  }
+
+  .ef-pg-editor {
+    width: 100%;
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    padding: 0.6rem 0.7rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-black);
+    color: var(--sl-color-gray-1);
+    resize: vertical;
+    tab-size: 2;
+  }
+
+  .ef-pg-editor-yaml {
+    min-height: 15.5rem;
+  }
+
+  .ef-pg-editor-body {
+    min-height: 9.5rem;
+  }
+
+  .ef-pg-route-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-gray-6);
+  }
+
+  .ef-pg-route-bar[data-state='matched'] {
+    border-color: var(--sl-color-green);
+  }
+
+  .ef-pg-route-bar[data-state='rejected'],
+  .ef-pg-route-bar[data-state='error'] {
+    border-color: var(--ef-amber, #f2a93b);
+  }
+
+  .ef-pg-route-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .ef-pg-route-badge {
+    font-family: var(--sl-font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    background: var(--sl-color-black);
+    color: var(--sl-color-accent-high);
+    border: 1px solid var(--sl-color-gray-4);
+  }
+
+  .ef-pg-route-bar[data-state='matched'] .ef-pg-route-badge {
+    border-color: var(--sl-color-green);
+    color: var(--sl-color-green-high);
+  }
+
+  .ef-pg-route-detail {
+    font-family: var(--sl-font-mono);
+    font-size: 0.75rem;
+    color: var(--sl-color-gray-1);
+    background: transparent;
+    overflow-wrap: anywhere;
+  }
+
+  .ef-pg-timing {
+    font-family: var(--sl-font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--sl-color-accent-high);
+  }
+
+  .ef-pg-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-gray-6);
+  }
+
+  .ef-pg-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .ef-pg-meta-wide {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--sl-color-gray-5);
+    padding-top: 0.38rem;
+  }
+
+  .ef-pg-meta-key {
+    font-family: var(--sl-font-mono);
+    font-size: 0.68rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .ef-pg-meta-val {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-white);
+    overflow-wrap: anywhere;
+  }
+
+  .ef-pg-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .ef-pg-tab {
+    font: inherit;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    padding: 0.34rem 0.68rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+  }
+
+  .ef-pg-tab[aria-selected='true'] {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-white);
+  }
+
+  .ef-pg-tab-count {
+    font-family: var(--sl-font-mono);
+    font-size: 0.7rem;
+    margin-left: 0.2rem;
+    padding: 0.04rem 0.35rem;
+    border-radius: 999px;
+    background: var(--sl-color-black);
+    color: var(--sl-color-accent-high);
+  }
+
+  .ef-pg-out-panes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .ef-pg-out-panes[data-active-tab='split'] [data-pane='links'] {
+    display: none;
+  }
+
+  .ef-pg-out-panes[data-active-tab='markdown'] [data-pane='records'],
+  .ef-pg-out-panes[data-active-tab='markdown'] [data-pane='links'] {
+    display: none;
+  }
+
+  .ef-pg-out-panes[data-active-tab='records'] [data-pane='markdown'],
+  .ef-pg-out-panes[data-active-tab='records'] [data-pane='links'] {
+    display: none;
+  }
+
+  .ef-pg-out-panes[data-active-tab='links'] [data-pane='markdown'],
+  .ef-pg-out-panes[data-active-tab='links'] [data-pane='records'] {
+    display: none;
+  }
+
+  .ef-pg-pane {
+    display: flex;
+    flex-direction: column;
+    border-radius: 0.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-gray-6);
+    overflow: hidden;
+  }
+
+  .ef-pg-pane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.42rem 0.75rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+  }
+
+  .ef-pg-muted {
+    font-family: var(--sl-font-mono);
+    font-size: 0.7rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .ef-pg-pre {
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    background: var(--sl-color-black);
+    color: var(--sl-color-gray-1);
+    font-family: var(--sl-font-mono);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 11.5rem;
+    overflow-y: auto;
+  }
+
+  .ef-pg-out-panes[data-active-tab='markdown'] .ef-pg-pre,
+  .ef-pg-out-panes[data-active-tab='records'] .ef-pg-pre,
+  .ef-pg-out-panes[data-active-tab='links'] .ef-pg-pre {
+    max-height: 28rem;
+  }
+</style>

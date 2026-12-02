@@ -66,6 +66,7 @@ export default defineConfig({
                   items: [
                       { label: 'Site adapters', slug: 'adapters' },
                       { label: 'Adapter directory', slug: 'adapters/directory' },
+                      { label: 'Live WASM playground', slug: 'adapters/playground' },
                       { label: 'Write an adapter', slug: 'adapters/write' },
                       { label: 'Write one with an AI agent', slug: 'adapters/agent' },
                   ],
