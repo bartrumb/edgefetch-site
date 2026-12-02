@@ -1,0 +1,23 @@
+---
+title: Live WASM playground
+description: "Edit declarative YAML site adapters (dsl: 2) and evaluate JSON, HTML, CSV, and XML fixtures locally in your browser using EdgeFetch's Go WebAssembly engine."
+tableOfContents: false
+---
+
+import AdapterPlayground from '../../../components/AdapterPlayground.astro';
+
+Prototype and debug declarative `adapter.yaml` manifests right in your browser. This workbench runs the **exact same compiled Go extraction engine** (`edgefetch-core.wasm`) used by the Cloudflare Hub and [`npm run adapter:dev <id>`](/adapters/write/#3-compile-record-the-fixture-and-test), streamed lazily on this page only via native `DecompressionStream('gzip')`.
+
+<AdapterPlayground />
+
+## Local CLI inner loop (`adapter:dev`)
+
+Once your manifest and fixture look right here, watch them locally with instant unified diffs (`- expected` / `+ actual`) and zero Go rebuilds on save:
+
+```bash
+cd edgefetch/hub
+npm run adapter:dev rubygems            # Live file watcher (< 15 ms YAML validation + warm Go WASM)
+npm run adapter:dev rubygems -- --once  # Single CI / pre-commit evaluation pass
+```
+
+See [Write an adapter](/adapters/write/) and [Write one with an AI agent](/adapters/agent/) for `robots.txt` rules, scaffolding, and fixture recording.
