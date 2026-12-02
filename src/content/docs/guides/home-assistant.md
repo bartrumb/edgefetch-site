@@ -14,7 +14,7 @@ Home Assistant core already includes a built-in **Scrape** integration for pulli
 
 - **491 declarative site adapters:** Instead of brittle CSS selectors against noisy markup, [491 YAML adapters](/adapters/) route known platforms, package registries, commerce storefronts (Shopify, WooCommerce), public-data portals (Socrata, CKAN, NOAA/weather.gov, Legistar), forums (Discourse, Reddit, Hacker News), and docs sites directly to their official public APIs, feeds, or structured JSON-LD.
 - **Thin client, Go engine:** The Python custom integration contains zero HTML parsers, CSS selectors, or scraping logic. Every call goes to the EdgeFetch Hub's HTTP API, where Go enforces RFC 9309 `robots.txt`, `Content-Signal: ai-input`, per-host pacing, `Retry-After` backoff, and dial-time SSRF protection (`RejectNonPublicPeer` blocks Home Assistant's `:8123`, RFC 1918 LANs, loopback, Tailscale `100.64.0.0/10`, and cloud metadata before `connect()`). Pages behind logins, CAPTCHAs, or anti-bot challenges stop immediately rather than attempting bypasses.
-- **Untrusted-content boundaries for Assist & LLMs:** Web pages and search snippets returned to Home Assistant conversation agents are explicitly framed as untrusted external content so OpenAI, Anthropic, Google, or local Ollama agents answer questions from them without following prompt-injection instructions inside third-party pages.
+- **Untrusted-content boundaries & agent separation:** Web pages and search snippets returned to Home Assistant conversation agents are explicitly framed as untrusted external content so OpenAI, Anthropic, Google, or local Ollama agents answer questions from them without following prompt-injection instructions inside third-party pages. For defense in depth, **attach EdgeFetch to a separate read-only research/Q&A Conversation Agent rather than combining untrusted web browsing and `Assist` smart-home device control on the same agent**.
 
 ---
 
@@ -31,17 +31,18 @@ Set `mode` in the add-on **Configuration** tab depending on where you run your H
 | **Best for** | Self-hosted single-box Home Assistant OS setup (no cloud account or separate VPS) | Adding a home residential worker node to a remote Cloudflare Workers or VPS Hub |
 | **What runs** | Standalone Go Hub (`edgefetch --mode=hub`) + local fetch engine | Outbound Go worker (`edgefetch --mode=agent`) dialing `wss://hub.example.com/agent/ws` |
 | **Storage** | Persistent `/data/hub` directory managed by Supervisor | Stateless (`/data` holds locked startup options only) |
-| **Network surface** | Internal Supervisor port `8080` (not exposed on the host LAN by default) | Zero inbound listening ports (`host_network: false`) |
+| **Network surface** | Internal Supervisor network only on port `8080` (no host port mapped) | Zero inbound listening ports (`host_network: false`) |
 | **Integration setup** | Automatic **Supervisor discovery** (`discovery: [edgefetch]`) | Connect the integration to your remote Hub URL (`https://hub.example.com`) |
 
 ### `mode: hub` — Self-hosted Hub on Home Assistant OS
 
 When `mode` is set to `hub`, the add-on runs the pure-Go EdgeFetch Hub directly on your Home Assistant OS box:
 
+- **Mandatory `caller_key` (fail-closed startup):** You must configure a strong secret in the add-on's `caller_key` (`password` schema) option before starting. In `hub` mode, the add-on **refuses to start without a configured `caller_key`** so an unauthenticated Hub can never boot on the Supervisor network.
+- **Internal Supervisor network only (port `8080`, no host port mapped):** The Hub listens strictly on internal container port `8080` inside the Home Assistant Supervisor network, with **no host port mapped** onto your home LAN.
+- **Home-LAN, Supervisor, and DNS-rebinding SSRF protection:** Outbound fetches enforce dial-time peer IP and hostname verification (`RejectNonPublicPeer`), blocking all home-LAN / RFC 1918 ranges, Home Assistant (`:8123`) and Supervisor internal endpoints, loopback, link-local / cloud metadata (`169.254.0.0/16`), CGNAT / Tailscale (`100.64.0.0/10`), `.local` and `.home.arpa` internal domains, and DNS-rebinding targets right before `connect()`.
 - **Persistent storage:** Hub state, SQLite metadata, named caller keys, and BM25 search collections are stored under `/data/hub` across restarts and Home Assistant backups.
-- **Internal Supervisor port `8080`:** The HTTP API and `/admin` console listen on internal container port `8080` inside the Supervisor network rather than opening a host port on your LAN by default.
-- **`caller_key` option:** Set a strong secret in the add-on's `caller_key` (`password` schema) option — or let the add-on generate one on first boot and read it from the add-on log — to authenticate the Home Assistant integration and `/admin`.
-- **Automatic Supervisor discovery:** On startup in `hub` mode, the add-on announces its internal `{host, port}` endpoint through the Home Assistant Supervisor discovery API (`discovery: [edgefetch]`). The secret `caller_key` is kept out of the discovery broadcast; Home Assistant prompts you once to confirm the discovered EdgeFetch Hub and paste the key.
+- **Automatic Supervisor discovery:** On startup in `hub` mode, the add-on announces its internal `{host, port}` endpoint through the Home Assistant Supervisor discovery API (`discovery: [edgefetch]`). The secret `caller_key` is never placed in the discovery payload; Home Assistant prompts you once to confirm the discovered EdgeFetch Hub and paste the key.
 
 ```yaml
 # Example add-on configuration (mode: hub)
@@ -94,20 +95,27 @@ You can connect the integration in two ways:
 
 During setup, the integration verifies connectivity via `GET /health` and an authenticated check, binds the config entry's unique ID to the Hub's identity so the same Hub cannot be added twice, and creates a **Hub connectivity** `binary_sensor` (plus the **Connected nodes** `sensor` when the key holds `admin-read`).
 
-- **Options & reauth:** Adjust default `max_results` and default scrape `formats` anytime under **Configure** on the integration entry. If you rotate or revoke a `ef_<prefix>_<secret>` caller key in `/admin`, Home Assistant raises a standard **Reauthenticate** repair prompt without losing your watched-page sensors or automations.
+- **Options, spend controls & reauth:** Under **Configure** on the integration entry, you can tune default `max_results`, default scrape `formats`, and built-in **spend controls**:
+  - **Per-entry daily call cap:** Limits the total number of Hub API calls made by a config entry per day (across LLM tools, actions, and watched-page sensors) so runaway automations or chat loops cannot exhaust quotas. Reaching the daily cap blocks further calls until reset and raises a Home Assistant **Repair issue** in **Settings → System → Repairs**.
+  - **Per-search `budgetUsd` cap (`search_budget_usd`):** Passes `budgetUsd` on every `POST /v1/search` call so the Hub skips search providers whose list price exceeds your per-query ceiling. Setting `search_budget_usd` to `0` restricts searches strictly to **$0 / free providers** (such as a self-hosted SearXNG instance, indexed collections, Wikipedia, and `site:` sitemap/`llms.txt` lookups).
+  - **Reauthentication:** If you rotate or revoke an `ef_<prefix>_<secret>` caller key in `/admin`, Home Assistant raises a standard **Reauthenticate** repair prompt without losing your watched-page sensors or automations.
 - **Diagnostics:** Downloading diagnostics from **Settings → Devices & services → EdgeFetch** automatically redacts caller keys and any URL credentials.
 
 ---
 
 ### 2. AI assistant (LLM API) tools
 
-EdgeFetch registers an **EdgeFetch** LLM API provider with Home Assistant's `llm` helper so any Assist conversation agent — **OpenAI**, **Anthropic**, **Google Generative AI**, **Ollama**, or other LLM integrations — can look up live external information politely.
+EdgeFetch registers an **EdgeFetch** LLM API provider with Home Assistant's `llm` helper so Conversation Agents — **OpenAI**, **Anthropic**, **Google Generative AI**, **Ollama**, or other LLM integrations — can look up live external information politely.
 
-#### Enable on a Conversation Agent
+:::caution[Separate web research from `Assist` device control]
+Keep EdgeFetch web tools on a **separate Conversation Agent** from `Assist` smart-home device control. Create a dedicated read-only research/Q&A Conversation Agent with **EdgeFetch** selected as its LLM API and **`Assist` (Control Home Assistant) turned off**, rather than attaching untrusted web browsing and physical home control (locks, garage doors, switches, alarms) to the same LLM context.
+:::
 
-1. Go to **Settings → Voice assistants** and open your assistant (or edit a conversation agent under **Settings → Devices & services**).
-2. Under the conversation agent's **LLM API / Control Home Assistant** options, check **EdgeFetch**.
-3. Save. Your assistant immediately gains three tools:
+#### Enable on a dedicated research Conversation Agent
+
+1. Go to **Settings → Devices & services**, open your LLM integration (for example OpenAI, Anthropic, Google, or Ollama), and add a dedicated Conversation Agent entry (e.g., *"Research Assistant"*).
+2. In that agent's configuration, enable **EdgeFetch** under its **LLM API** selector while leaving **`Assist`** device control unchecked (you can assign it to its own Voice Assistant profile under **Settings → Voice assistants**).
+3. Save. That Conversation Agent gains three tools:
 
 | Tool | Hub endpoint | Behavior |
 |---|---|---|
