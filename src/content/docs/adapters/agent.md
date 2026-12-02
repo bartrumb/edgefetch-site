@@ -3,10 +3,7 @@ title: Write an adapter with an AI agent
 description: Hand a coding agent one prompt and a few example URLs; it checks robots.txt, picks the source, writes a tested YAML adapter and opens a pull request.
 ---
 
-Adapters are pure data. Each one is a YAML manifest that EdgeFetch's Go engine runs (the Cloudflare hub runs the same
-engine as WebAssembly), so a coding agent can write one without touching any code. Every adapter gets the same
-guarantees: robots.txt and `Content-Signal` checks on every request, SSRF checks, bounded response sizes and
-linear-time parsing. See [Site adapters](/adapters/) for the format.
+The agent workflow writes **pure-data YAML adapters**: declarative manifests that EdgeFetch's Go DSL engine runs directly (and the Cloudflare Hub runs identically as WebAssembly), so a coding agent can add a site without writing Go code. (Universal platform engines and Go-backed formatters are tracked separately in [`docs/adapters/INVENTORY.md`](https://github.com/bartrumb/edgefetch/blob/main/docs/adapters/INVENTORY.md).) Every adapter gets the same guarantees: robots.txt and `Content-Signal` checks on every request, SSRF checks, bounded response sizes and linear-time parsing. See [Site adapters](/adapters/) for the format.
 
 ## The workflow
 

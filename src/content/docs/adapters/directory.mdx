@@ -5,8 +5,10 @@ description: All built-in EdgeFetch site adapters, with the domains they cover, 
 
 import AdapterDirectory from '../../../components/AdapterDirectory.astro';
 
-Every adapter below is a declarative YAML file in
-[`internal/extract/manifests/`](https://github.com/bartrumb/edgefetch/tree/main/internal/extract/manifests).
+Every adapter below starts with a declarative YAML manifest in EdgeFetch (`compiled.json`), paired with its implementation tier from [`docs/adapters/INVENTORY.md`](https://github.com/bartrumb/edgefetch/blob/main/docs/adapters/INVENTORY.md):
+- **`pure data`** adapters run 100% through the linear-time YAML DSL with zero adapter-specific Go code.
+- **`Go formatter`** and **`platform engine`** adapters delegate payload parsing or normalization to compiled-in Go functions, with clickable links directly to each Go function's `file:line` range alongside the YAML manifest.
+
 **Official API** adapters route a page URL to the site's documented API before fetching anything; **Page HTML**
 adapters read structured data from the page itself, usually because the site's `robots.txt` disallows its API.
 See [how adapters behave](/adapters/) and [write your own](/adapters/write/).

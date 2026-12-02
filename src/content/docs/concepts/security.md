@@ -37,7 +37,7 @@ EdgeFetch fetches URLs and federated tool outputs on behalf of AI agents, which 
 ## Least privilege & supply chain
 
 - Containers run as non-root `65532:65532` with `no-new-privileges` and an AppArmor profile in the Home Assistant add-on. The all-in-one container runs the Go hub as UID `1000` and the worker and Chromium as `65532`.
-- **Small, audited dependency surface:** The Go module keeps strictly **1 external dependency** (`github.com/coder/websocket`, zero transitive dependencies). Site adapters are 100% declarative YAML (`compiled.json`) with zero executable code. The Cloudflare hub has two runtime npm packages (`jose` and `oauth4webapi`) and runs EdgeFetch's own parsing, sanitizing and vault logic as Go compiled to WebAssembly.
+- **Small, audited dependency surface:** The Go module keeps strictly **1 external dependency** (`github.com/coder/websocket`, zero transitive dependencies). Site adapters carry zero dynamic or user-supplied scripting: every adapter is a checked YAML manifest (`compiled.json`) executed either by the bounded linear-time YAML DSL or by compiled-in Go formatters. The Cloudflare hub has two runtime npm packages (`jose` and `oauth4webapi`) and runs EdgeFetch's own parsing, sanitizing and vault logic as Go compiled to WebAssembly.
 - Releases are signed with Ed25519 in a human-gated GitHub `release` environment and attested with GitHub SLSA build provenance; `edgefetch update` verifies Ed25519 + SHA-256 before replacing binaries. See [Verify a release](/guides/verify-release/).
 
 ## Reporting a vulnerability
