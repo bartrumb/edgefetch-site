@@ -22,11 +22,13 @@ isn't used to train AI models. These rules are always on: they aren't settings y
   the matching `User-agent` group (inheriting global/`*` signals when a specific group omits them).
   When `ai-input=no` is set, EdgeFetch treats the page as disallowed and returns
   `blocked: { reason: "content-signal" }`. EdgeFetch never trains models.
-- **Owner-Explicit Partner / Self-Owned Bypass (`ROBOTS_BYPASS_HOSTS`):** `respectRobots: true` is
-  locked on by default (`400 robots_required` if set to `false`). Operators crawling domains they
-  own or hold written partner authorization for can allowlist specific domain suffixes in both
-  `ROBOTS_BYPASS_HOSTS` (on the Hub) and `EDGEFETCH_ROBOTS_BYPASS_HOSTS` / `robots_bypass_hosts`
-  (on worker nodes); every bypass call is logged in `hub_events`.
+- **Owner-Explicit Partner / Self-Owned Bypass (`ROBOTS_BYPASS_HOSTS` / Admin Console Settings):** `respectRobots: true` is
+  locked on by default (`400 robots_required` if set to `false`). Hub owners crawling external public FQDNs they
+  operate or hold written partner authorization for can allowlist those hosts via `ROBOTS_BYPASS_HOSTS` or `/admin` Settings
+  (and `EDGEFETCH_ROBOTS_BYPASS_HOSTS` / `robots_bypass_hosts` on worker nodes). **Trust boundary:** EdgeFetch does not
+  currently perform automated DNS TXT or `/.well-known` proof-of-domain-control — allowlisting relies on Hub owner attestation,
+  rejects internal/LAN hosts and IP literals, **never** bypasses SSRF or `strict_robots: true` site adapters, and records every
+  bypassed fetch in both the response `trace` (`robots_bypass`) and Hub audit logs (`hub_events`).
 - `robots.txt` and `Content-Signal` blocks are never handed to a fallback service.
 
 ## Markdown negotiation and HTTP 402
