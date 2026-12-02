@@ -44,12 +44,13 @@ the same deployment:
 
 | Arm | Answer in top result (AR@1) | Answer in top 5 (AR@5) | Median latency |
 |---|---:|---:|---:|
-| No rerank | 90% | 99% | 1.59 s |
-| Cohere `rerank-5-fast` | **96%** | 100% | 1.78 s |
-| Voyage `rerank-2.5` | 92% | 100% | 1.99 s |
+| No rerank | 88% | 100% | 1.73 s |
+| Cohere `rerank-5-fast` | **96%** | 100% | 2.11 s |
+| Voyage `rerank-2.5` | 92% | 100% | 1.96 s |
 
-With Cohere reranking, three results already contain the answer for 99% of questions. Reranking costs about
-$0.05 per 1,000 searches at list price. Per-question verdicts for each arm are published in
+With Cohere reranking, three results already contain the answer for 99% of questions. Between runs on the live web, the
+no-rerank arm changed whether its top result held the answer on 16 questions, while Cohere changed on 4. Reranking costs
+about $0.05 per 1,000 searches at list price. Per-question verdicts for each arm are published in
 [`bench/compare/search/published`](https://github.com/bartrumb/edgefetch/tree/main/bench/compare/search/published).
 
 ## Compared with open-source search gateways
