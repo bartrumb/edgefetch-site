@@ -5,7 +5,7 @@ description: Add a new site to EdgeFetch in one declarative YAML manifest and on
 
 Every built-in adapter (`MIT`-licensed) has a declarative YAML 1.2 Core manifest and a recorded JSON test fixture, compiled into `internal/extract/manifests/compiled.json` so both the Cloudflare Hub (via WebAssembly) and the native Go binary run the exact same rules.
 
-New site adapters should be **pure data** (YAML DSL rules only — zero Go or TypeScript code needed, and manifests never execute scripts or call `fetch()` directly). Built-in universal platform engines and multi-shape protocols that genuinely need custom parsing use compiled-in Go formatters listed explicitly in the manifest and audited in [`docs/adapters/INVENTORY.md`](https://github.com/bartrumb/edgefetch/blob/main/docs/adapters/INVENTORY.md).
+New site adapters should be **pure data** (YAML DSL rules only — zero Go or TypeScript code needed, and manifests never execute scripts or call `fetch()` directly). Built-in universal platform engines and multi-shape protocols that genuinely need custom parsing use compiled-in Go formatters listed explicitly in the manifest and audited in [`docs/adapters/INVENTORY.md`](https://github.com/bartrumb/edgefetch/blob/main/docs/adapters/INVENTORY.md). Built-in Go-backed adapters are being moved to pure data too; [Why pure-data adapters](/adapters/why-pure-data/) explains why that makes them easier to write and fix.
 
 Code pull requests are by invitation. Open an issue with the site, sample URLs and its `robots.txt` rules first, so the maintainer
 can coordinate. See [Contributing](/contributing/).
