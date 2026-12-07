@@ -40,13 +40,13 @@ list-price cost. Provider error text never reaches callers. Operators can read s
 ## Measured accuracy
 
 On a 100-question public search benchmark (OpenBenchmarks company-news split), graded blind, with one run per arm on
-the same deployment:
+the same deployment (v2.8.49, December 2026):
 
 | Arm | Answer in top result (AR@1) | Answer in top 5 (AR@5) | Median latency |
 |---|---:|---:|---:|
-| No rerank | 88% | 100% | 1.73 s |
-| Cohere `rerank-5-fast` | **96%** | 100% | 2.11 s |
-| Voyage `rerank-2.5` | 92% | 100% | 1.96 s |
+| No rerank | 90% | 100% | 1.64 s |
+| Cohere `rerank-5-fast` | **97%** | 100% | 1.87 s |
+| Voyage `rerank-2.5` | 94% | 100% | 1.67 s |
 
 With Cohere reranking, three results already contain the answer for 99% of questions. Between runs on the live web, the
 no-rerank arm changed whether its top result held the answer on 16 questions, while Cohere changed on 4. Reranking costs
