@@ -65,6 +65,7 @@ export default defineConfig({
                   label: 'Adapters',
                   items: [
                       { label: 'Site adapters', slug: 'adapters' },
+                      { label: 'Why pure-data adapters', slug: 'adapters/why-pure-data' },
                       { label: 'Adapter directory', slug: 'adapters/directory' },
                       { label: 'Live WASM playground', slug: 'adapters/playground' },
                       { label: 'Write an adapter', slug: 'adapters/write' },
