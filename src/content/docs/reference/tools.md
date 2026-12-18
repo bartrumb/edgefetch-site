@@ -1,70 +1,70 @@
 ---
 title: MCP tools
-description: The 19 tools an EdgeFetch Hub exposes to MCP clients, their main parameters and the OAuth scope each one needs.
+description: The MCP tools of the Cloudflare hub, the Go hub and the local server, with their limits and OAuth scopes.
 ---
 
-An EdgeFetch Hub on Cloudflare Workers exposes **19 MCP tools** over Streamable HTTP at `POST /mcp` (also served at the site root). A tool
-is listed only when the hub has what it needs: `search_collection`, `agent` and `query_mcp`, for example, rely on optional hub storage,
-an LLM key or the `/admin` connector vault.
+How many tools you get depends on what you connect to:
 
-Other runtimes expose fewer tools:
+- The Cloudflare hub has {{cloudflareTools}}, listed below. A tool appears only if the hub has what it needs. For example,
+  `search_collection` needs the `SEARCH` database.
+- The Go hub (`edgefetch --mode=hub`) has {{goTools}}: all of them except `company` and `salaries`.
+- The local server (`edgefetch mcp`) has five: `scrape`, `fetch_url`, `fetch_batch`, `map` and `doctor`.
 
-- **Go hub (`edgefetch --mode=hub`):** 17 tools. It has no `company` or `salaries`, and lists the federation tools as
-  `discover_mcp_servers` and `call_connected_mcp` (it also accepts `discover_mcps` and `query_mcp` as names).
-- **Local `edgefetch mcp` over `stdio`:** `scrape`, `fetch_url`, `fetch_batch`, `map` and `doctor` (a local check of the SSRF guard,
-  loopback proxy, Chrome/Edge/Chromium binary and `pdftotext`).
+Your client shows every parameter with a description. The tables here say what each tool is for and where its limits are.
 
-## Reading pages
+## Read pages
 
-| Tool | Scope | What it does | Main parameters |
+| Tool | What it does | Limits | Scope |
 |---|---|---|---|
-| `scrape` | `crawl:fetch` | Read one public HTTPS page, PDF, RSS/Atom feed, OpenAPI spec or Jupyter notebook as clean Markdown plus metadata (title, word count, canonical URL, links, images) | `url`, `formats`, `renderMode` (`off`/`auto`/`always`/`browser`), `onlyMainContent`, `includeTags`/`excludeTags`, `maxChars`, `query`, `jsonFilter`, `ocr`, `maxAgeMs`, `collectionId`, `visibility`, `waybackFallback`, `allowPageKeyTwins`, `apiKeys` |
-| `extract` | `crawl:fetch` | Query-ranked (BM25) Markdown passages across 1 to 20 URLs; returns `noRelevantMatch: true` when no query term appears on a page | `urls`, `query`, `chunksPerSource` (1..10, default 3), `includeRawContent`, `jsonFilter`, `renderMode`, `collectionId`, `allowPageKeyTwins`, `apiKeys` |
-| `interact` | `crawl:fetch` | Drive a page in a sandboxed headless browser (`click`, `fill`, `type`, `press`, `select`, `scroll`, `wait`, `navigate`) and return rendered Markdown, per-action telemetry and optional screenshots or video transcripts | `url`, `actions` (up to 25), `formats`, `keepSession`/`sessionId`/`closeSession`, `maxChars`, `offset` |
-| `fetch_url` | `crawl:fetch` | Raw, unparsed HTTP body, status, safe headers and timing for one URL. For JSON/XML APIs, raw files and header checks, not HTML pages | `url`, `kind` (`json`/`text`/`feed`/`page`), `accept`, `maxBytes`, `ifNoneMatch`, `ifModifiedSince` |
-| `fetch_batch` | `crawl:fetch` | 1 to 25 URLs in one polite batch, with a per-URL outcome (`ok`, `not_found`, `gone`, `dns_not_found`, `blocked`, `rate_limited`) | `urls`, `kind`, `pauseMs`, `pauseJitterMs`, `includeBody`, `previewBytes` |
-| `read_artifact` | `crawl:read` | Read a slice of a stored result by `artifactId` (a SHA-256 from `fetch_url`/`fetch_batch`/`scrape`, or an `md:<sha256>` Markdown artifact from `scrape`) | `artifactId`, `format` (`raw`/`markdown`), `offset`, `limit` (up to 262,144) |
+| `scrape` | Reads a page, PDF, feed, OpenAPI file or Jupyter notebook as Markdown with title, links and metadata | 1 URL | `crawl:fetch` |
+| `extract` | Returns the passages that match a question | 1 to 20 URLs, up to 10 passages each | `crawl:fetch` |
+| `interact` | Clicks, types and scrolls in a browser, then returns the page or a screenshot | 25 actions per call | `crawl:fetch` |
+| `fetch_url` | Returns the raw response, for APIs and files | 1 URL | `crawl:fetch` |
+| `fetch_batch` | The same for several URLs, with a result for each | 1 to 25 URLs | `crawl:fetch` |
+| `read_artifact` | Reads part of a stored result | 262,144 characters per call | `crawl:read` |
+| `search_artifact` | Finds text, a pattern or JSON records in a stored result | 100 matches per call | `crawl:read` |
 
-## Sites and search
+A long result is cut and comes with an `artifactId`. Use `read_artifact` or `search_artifact` with that ID to get the rest
+without fetching the page again.
 
-| Tool | Scope | What it does | Main parameters |
+## Whole sites and search
+
+| Tool | What it does | Limits | Scope |
 |---|---|---|---|
-| `map` | `crawl:fetch` | List a site's URLs from sitemaps, `/llms.txt` and homepage links without scraping every page | `url`, `search`, `limit` (up to 5,000), `includeSubdomains`, `includeOutsidePath`, `ignoreSitemap` |
-| `crawl` | `crawl:fetch` | Breadth-first crawl that indexes pages into a collection. Crawls with `limit` ≤ 5 wait up to 25 s and return pages; larger ones return a `crawlId` to poll or cancel | `url`, `limit` (1..200), `maxDepth` (0..5), `includePaths`/`excludePaths`, `allowSubdomains`, `collectionId`, `crawlId`, `cancel`, `async` |
-| `search` | `crawl:read` | Web and news search (`topic="news"`) plus optional indexed collections. Defaults to `rrf` (Serper and Brave in parallel, rankings fused) when both are configured, otherwise a Serper-first waterfall | `query` (supports `site:`), `maxResults` (1..20), `timeRange`, `includeDomains`/`excludeDomains`, `includeRawContent`, `mode` (`waterfall`/`rrf`/`serper`), `providers` (`serper`, `brave`, `searxng`, `tavily`, `cloudflare`, `ceramic`), `collectionId` |
-| `search_collection` | `crawl:read` | BM25-ranked chunks from pages already indexed by `scrape`, `extract` or `crawl` | `collectionId` (default `default`), `query`, `limit` (1..50), `visibility` |
+| `map` | Lists a site's URLs from its sitemaps, `llms.txt` and home page | 5,000 URLs | `crawl:fetch` |
+| `crawl` | Follows links and stores the pages in a collection. A crawl of more than 5 pages runs in the background. | 200 pages, depth 5 | `crawl:fetch` |
+| `search` | Searches the web or the news through [your providers](/concepts/search/) | 20 results | `crawl:read` |
+| `search_collection` | Searches pages you stored | 50 results | `crawl:read` |
 
-A `crawl:read` token gets `search` results from providers and stored collections only. The options that fetch sites live (`site:` crawl,
-Wikipedia title lookup, `includeRawContent`) need `crawl:fetch` and are listed in `unhonoredOptions` when skipped.
+With only `crawl:read`, `search` skips the options that fetch pages, such as `includeRawContent`, and names them in
+`unhonoredOptions`.
 
 ## Structured data
 
-| Tool | Scope | What it does | Main parameters |
-|---|---|---|---|
-| `jobs` | `crawl:fetch` | Search official job boards (Greenhouse, Ashby, Lever, Workday, Workable, Gem, Rippling, SmartRecruiters, career-page discovery and Built In) or batch-verify saved job links, with normalised pay, `workplaceType`, locations and posting status | `query`, `company`, `domains`, `remote`, `locations`, `minBase`, `minBaseMode`, `strictPay`, `postedWithinDays`, `limit`, `cursor`, `includePublicFeeds`, `mode: "verify"` with `verify` (up to 50 URLs) |
-| `salaries` | `crawl:fetch` | Employer-posted pay ranges for a job title, aggregated from job postings EdgeFetch has seen (p10, p25, median, p75, p90, by seniority, location and company, with sample postings) | `title`, `location`, `seniority`, `company`, `currency`, `basis` (`base`/`total`/`ote`/`all`), `maxAgeDays`, `refresh` |
-| `company` | `crawl:fetch` | A sourced company profile from the company website, Wikidata, SEC EDGAR, GitHub, its official job board and, when a Google Maps MCP is connected, Google Maps place details. Every field carries its source | `name`, `domain`, `includeHiring`, `includePlaces` |
-| `catalog` | `crawl:fetch` | Normalised product, variant, price, SKU and availability records from a public Shopify or WooCommerce store, or page and filter an earlier run by `catalogId` | `url`, `platform` (`auto`/`shopify`/`woocommerce`), `fields` (`full`/`lean`), `maxPages`, `pauseMs`, `sync`, `catalogId`, `vendor`, `productType`, `availableOnly`, `query` |
-| `find_extractors` | `crawl:read` | Search the [built-in site adapters](/adapters/) by provider, domain or topic | `query`, `category`, `limit` |
+| Tool | What it does | Scope |
+|---|---|---|
+| `jobs` | Searches companies' official job boards, or checks whether saved job links are still open | `crawl:fetch` |
+| `salaries` | Summarizes the pay ranges that employers published for a job title. Cloudflare hub only. | `crawl:fetch` |
+| `company` | Builds a company profile from its website, Wikidata, SEC filings, GitHub and its job board. Each field names its source. Cloudflare hub only. | `crawl:fetch` |
+| `catalog` | Reads the product list of a public Shopify or WooCommerce shop | `crawl:fetch` |
+| `find_extractors` | Finds the [adapter](/adapters/) for a site or topic | `crawl:read` |
 
-## Research and MCP federation
+## Research and other MCP servers
 
-| Tool | Scope | What it does | Main parameters |
-|---|---|---|---|
-| `agent` | `crawl:fetch` | Multi-step LLM-guided research and JSON-Schema extraction, with the hub's LLM or your own (OpenAI, Anthropic, Gemini, OpenRouter, Ollama or Workers AI) | `prompt`, `urls`, `strictConstrainToURLs`, `schema`, `effort`, `maxSteps`, `maxPages`, `threadId`, `zeroDataRetention`, `llm`, `agentId` with `trace` or `cancel` |
-| `discover_mcps` | `crawl:read` | Find MCP servers in the curated catalog of 26 official vendor remote MCPs, the official MCP Registry, Smithery, PulseMCP and Glama. See [Registries](/registries/#where-discover_mcps-looks) | `query`, `remoteOnly`, `limit` (1..100) |
-| `query_mcp` | `crawl:read`, plus `mcp:call` for `list_tools` and `call_tool` | List your connected MCP servers, inspect their tools, or call one | `action` (`list_connected`/`list_tools`/`call_tool`), `server`, `tool`, `arguments`, `allowedMcpTools`, `writeConsent`, `refresh` |
-| `list_agents` | `crawl:read` | Connected worker nodes, their capabilities (HTTP or headless browser, PDF), CPU architecture, job counts and host pins | none |
+| Tool | What it does | Scope |
+|---|---|---|
+| `agent` | Answers a question in several steps, or fills in a JSON schema, with a language model you choose | `crawl:fetch` |
+| `discover_mcps` | Looks for MCP servers in a list of 26 vendors' servers, the official MCP Registry and the directories Smithery, PulseMCP and Glama (Glama needs a key) | `crawl:read` |
+| `query_mcp` | Lists the MCP servers you connected in `/admin`, or calls one of their tools | `crawl:read`; `mcp:call` to list or call tools |
+| `list_agents` | Lists the connected nodes | `crawl:read` |
 
-## Behaviour shared by every tool
+## The same for all tools
 
-- Every result reports whether the page was **blocked** (by `robots.txt`, `Content-Signal: ai-input=no`, or a challenge), so your agent
-  can tell "no content" apart from "not allowed".
-- `visibility: "private"` keeps cached content, collections and run state to the signed-in user. Results fetched with your own API key
-  (`apiKeys`) or through a connected MCP server are always private and never enter the shared cache.
-- Arguments a tool's schema doesn't declare don't fail the call. The result carries a warning that suggests the closest valid name.
-- Fetch-backed results report queueing in `stageTimingsMs.hostQueueMs` and `stageTimingsMs.nodeQueueMs`, so a call that waited behind
-  others can be told apart from a slow site.
+- A result says when a page was refused, and why. An empty page and a forbidden page are not the same thing. The reasons
+  are in [Troubleshooting](/guides/troubleshooting/#the-result-says-blocked).
+- With `visibility: "private"`, only the signed-in user can read the stored result. Results fetched with a key you passed
+  in `apiKeys`, or through a connected MCP server, are always private.
+- A parameter that a tool does not know is ignored with a warning.
+- Scanned PDFs have no text to read. EdgeFetch returns text only if you connect an OCR service with `PDF_OCR_URL`.
 
-The same schemas back the [REST API](/reference/http-api/). For full parameter lists, see `tools/list` on your hub or
-[docs/USAGE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/USAGE.md).
+The [HTTP API](/reference/http-api/) has the same functions.

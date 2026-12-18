@@ -8,8 +8,6 @@ interface AdapterFormatter {
   function: string;
   kind: string;
   file: string;
-  line: number;
-  endLine: number;
   url: string;
 }
 
@@ -41,7 +39,7 @@ const kindLabel: Record<Adapter['kind'], string> = {
 <div class="ef-filter not-content">
   <label>
     <span class="sr-only">Search adapters</span>
-    <input id="ef-q" type="search" placeholder="Filter by site, domain, description or Go formatter" autocomplete="off" />
+    <input id="ef-q" type="search" placeholder="Filter by site, domain, or description" autocomplete="off" />
   </label>
   <label>
     <span class="sr-only">Category</span>
@@ -59,14 +57,14 @@ const kindLabel: Record<Adapter['kind'], string> = {
     </select>
   </label>
   <label>
-    <span class="sr-only">Implementation tier</span>
+    <span class="sr-only">Implementation</span>
     <select id="ef-tier">
-      <option value="">Any tier</option>
-      <option value="pure">Pure data (YAML only — {pureDataCount})</option>
-      <option value="go">Go formatter / engine ({goBackedCount})</option>
+      <option value="">Any implementation</option>
+      <option value="pure">YAML only ({pureDataCount})</option>
+      <option value="go">YAML and Go ({goBackedCount})</option>
     </select>
   </label>
-  <span id="ef-count" aria-live="polite">{adapters.length} adapters ({pureDataCount} pure data, {goBackedCount} Go-backed)</span>
+  <span id="ef-count" aria-live="polite">{adapters.length} adapters </span>
 </div>
 
 <ul class="ef-adapters not-content" id="ef-list">
@@ -84,11 +82,11 @@ const kindLabel: Record<Adapter['kind'], string> = {
           <span class="ef-badge">{a.category}</span>
           <span class={`ef-badge ef-${a.kind.replace('+', '-')}`}>{kindLabel[a.kind]}</span>
           {a.pureData ? (
-            <span class="ef-badge ef-pure" title="100% YAML DSL — runs zero adapter-specific Go code">pure data</span>
+            <span class="ef-badge ef-pure" title="Described entirely in YAML">YAML only</span>
           ) : (
-            !a.engine && <span class="ef-badge ef-go" title="Uses compiled-in Go formatter function(s)">Go formatter</span>
+            !a.engine && <span class="ef-badge ef-go" title="Part of the conversion is a Go function">YAML and Go</span>
           )}
-          {a.engine && <span class="ef-badge ef-go" title="Universal platform engine in Go">platform engine</span>}
+          {a.engine && <span class="ef-badge ef-go" title="Recognizes this platform on any domain">any domain</span>}
         </div>
         <p class="ef-desc">{a.description}</p>
         <p class="ef-meta">
@@ -108,7 +106,7 @@ const kindLabel: Record<Adapter['kind'], string> = {
               {a.formatters.map((f, idx) => (
                 <>
                   {idx > 0 && ', '}
-                  <a href={f.url} title={`${f.kind}: ${f.mode} (${f.file}:${f.line}-${f.endLine})`}>
+                  <a href={f.url} title={`${f.mode} (${f.file})`}>
                     <code>{f.function}()</code>
                   </a>
                 </>

@@ -1,68 +1,57 @@
 ---
 title: Quick start
-description: Get EdgeFetch answering your AI agent's web requests in a few minutes.
+description: Read a page from the command line, connect an AI agent, or run a hub with Docker.
 ---
 
-There are two ways to start. Pick the one that matches what you want.
-
-| You want… | Use |
-|---|---|
-| Your desktop agent (Claude Code, Claude Desktop, Cursor…) to read the web | **Local binary over `stdio`**: no server, no ports |
-| A shared hub with an admin console, worker nodes and search | **Docker hub**: one container, no cloud account |
-
-## Option 1: Local binary for your MCP client
+## Read a page
 
 ```bash
 brew install bartrumb/tap/edgefetch
-# or with Go 1.26+: go install github.com/bartrumb/edgefetch/v2/cmd/edgefetch@latest
-edgefetch init
-edgefetch doctor
-```
-
-No Go toolchain? Download a release archive for your OS from
-[GitHub Releases](https://github.com/bartrumb/edgefetch/releases/latest) instead.
-
-Then register it with your MCP client:
-
-```bash
-edgefetch install-mcp
-```
-
-This always writes a `stdio` server entry for Claude Desktop and Cursor, and also for Claude Code,
-Windsurf, Gemini CLI and Codex when it finds them installed. `edgefetch init` does the same thing.
-For other clients, see [Connect an MCP client](/start/mcp-clients/).
-
-Try a scrape from the terminal:
-
-```bash
 edgefetch scrape https://go.dev/doc/effective_go
-edgefetch scrape --json --query="concurrency" https://go.dev/doc/effective_go
 ```
 
-On the desktop, EdgeFetch uses the Chrome, Edge or Brave you already have installed to render
-JavaScript pages. It doesn't download its own browser.
-
-## Option 2: Full hub in Docker
+Without Homebrew, see [Install](/start/install/). The page is printed as Markdown. These commands cover most uses:
 
 ```bash
-git clone https://github.com/bartrumb/edgefetch.git
-cd edgefetch
-export CALLER_TOKEN="$(openssl rand -hex 24)"
-export AGENT_TOKEN="$(openssl rand -hex 24)"
+edgefetch scrape --json --query="channels" https://go.dev/doc/effective_go   # JSON, only the passages that match
+edgefetch scrape --render https://example.com                                # load the page in a browser first
+edgefetch map --search=tutorial https://go.dev                               # list a site's URLs
+edgefetch crawl --limit=20 --out=./pages https://go.dev/doc/                 # save pages as files
+edgefetch doctor                                                             # what works on this machine
+```
+
+Write flag values with `=`. `edgefetch help` lists all commands and flags.
+
+Pages that need JavaScript are rendered with the Chrome, Edge, Brave or Chromium you already have, in a temporary profile.
+
+## Connect an AI agent
+
+```bash
+edgefetch init --dry-run    # show the changes
+edgefetch init
+```
+
+This adds EdgeFetch to Claude Desktop and Cursor, and to Claude Code, Windsurf, Gemini CLI and Codex if it finds them.
+Restart the client afterwards. [Connect an MCP client](/start/mcp-clients/) covers other clients.
+
+## Run a hub
+
+A hub adds search, crawling into collections, an HTTP API, a remote MCP endpoint and an admin page. With Docker:
+
+```bash
+git clone https://github.com/bartrumb/edgefetch.git && cd edgefetch
+export CALLER_TOKEN="$(openssl rand -hex 24)" AGENT_TOKEN="$(openssl rand -hex 24)"
 docker compose up --build -d
 ```
 
-Compose refuses to start until both tokens are set. Open `http://127.0.0.1:8787/admin` and sign
-in with your `CALLER_TOKEN`. `docker-compose.yml` binds the hub to `127.0.0.1:8787` only, so it
-is not exposed to your LAN unless you put it behind a TLS reverse proxy.
+This starts a hub and two nodes with Chromium. Open `http://127.0.0.1:8787/admin` and sign in with `$CALLER_TOKEN`. The
+hub listens on this machine only.
 
-The stack is the pure-Go hub (`/admin`, `/mcp`, BM25 search collections and artifacts under
-`/data`) plus two worker containers, `local-node-1` and `local-node-2`, each with headless
-Chromium and Poppler. It needs no cloud account, no Node.js, no Redis and no Postgres.
+```bash
+curl -s http://127.0.0.1:8787/v1/scrape \
+  -H "Authorization: Bearer $CALLER_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com"}'
+```
 
-## Next steps
-
-- [Deploy a hub](/guides/deploy-hub/) on Cloudflare Workers, a VPS or a single container.
-- Run a worker on [Home Assistant OS](/start/install/#home-assistant-os) or in Docker.
-- [Add worker nodes](/guides/workers/) at home, without opening ports.
-- Read the [MCP tools reference](/reference/tools/).
+Next: [run a hub elsewhere](/guides/deploy-hub/), [add nodes](/guides/workers/), or see the
+[MCP tools](/reference/tools/).

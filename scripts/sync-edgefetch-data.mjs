@@ -1,8 +1,11 @@
-// Copies public data from an EdgeFetch checkout into src/data/ so the API-keys and adapter-directory pages render
-// from EdgeFetch's own sources (never hand-edited here):
-//   - docs/api-keys.json                          (Go: internal/mcpfed/hub_secret_info.go)
-//   - internal/extract/manifests/compiled.json    (the 491 YAML site adapters)
-//   - docs/adapters/INVENTORY.json                (Go AST audit of pure-data vs Go-backed adapters & line links)
+// Copies public data from an EdgeFetch checkout, so that pages render from EdgeFetch's own sources. Never edit the
+// output by hand. Use a checkout of the released tag: links to source files point at that tag.
+//   docs/api-keys.json                        -> src/data/api-keys.json
+//   internal/extract/manifests/compiled.json  -> src/data/adapters.json (with docs/adapters/INVENTORY.json, if present)
+//   hub/package.json, hub/src/mcp.ts, internal/hub/mcp_tools.go, cmd/edgefetch/mcp_stdio.go
+//                                             -> src/data/edgefetch.json (version, adapter and tool counts)
+//   docs/openapi.json                         -> public/openapi.json
+//   the version                               -> public/.well-known/edgefetch-bot.json
 // Usage: EDGEFETCH_REPO=../edgefetch node scripts/sync-edgefetch-data.mjs
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -11,7 +14,11 @@ const repo = resolve(process.env.EDGEFETCH_REPO || '../edgefetch');
 const out = resolve('src/data');
 mkdirSync(out, { recursive: true });
 
-const keys = JSON.parse(readFileSync(join(repo, 'docs/api-keys.json'), 'utf8'));
+const read = (path) => readFileSync(join(repo, path), 'utf8');
+const { version } = JSON.parse(read('hub/package.json'));
+const sourceUrl = `https://github.com/bartrumb/edgefetch/blob/v${version}`;
+
+const keys = JSON.parse(read('docs/api-keys.json'));
 writeFileSync(join(out, 'api-keys.json'), JSON.stringify(keys, null, 2) + '\n');
 
 const sourcePathById = new Map();
@@ -52,9 +59,7 @@ for (const ep of inventory?.entryPoints || []) {
     function: ep.function,
     kind: ep.kind,
     file: ep.file,
-    line: ep.startLine,
-    endLine: ep.endLine,
-    url: `https://github.com/bartrumb/edgefetch/blob/main/${ep.file}#L${ep.startLine}-L${ep.endLine}`,
+    url: `${sourceUrl}/${ep.file}`,
   };
   for (const ad of ep.adapters || []) {
     let list = formattersByAdapter.get(ad.adapterId);
@@ -86,23 +91,59 @@ const adapters = compiled.manifests
       kind: twin && html ? 'api+html' : twin ? 'api' : html ? 'html' : 'other',
       engine: Boolean(m.universalEngine),
       pureData,
-      source: relPath ? `https://github.com/bartrumb/edgefetch/blob/main/${relPath}` : null,
+      source: relPath ? `${sourceUrl}/${relPath}` : null,
       formatters,
     };
   })
   .sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
 
 const pureDataCount = adapters.filter((a) => a.pureData).length;
-const summary = {
-  totalAdapters: adapters.length,
-  pureDataAdapters: pureDataCount,
-  goBackedAdapters: adapters.length - pureDataCount,
-  totalRoutes: inventory?.summary?.combinedRoutes?.total ?? null,
-  pureDataRoutes: inventory?.summary?.combinedRoutes?.pureData ?? null,
-  pureDataRoutesPct: inventory?.summary?.combinedRoutes?.pureDataPct ?? null,
+writeFileSync(join(out, 'adapters.json'), JSON.stringify({ count: adapters.length, adapters }, null, 1) + '\n');
+
+const countBy = (key) => {
+  const counts = {};
+  for (const m of compiled.manifests) {
+    const k = key(m);
+    counts[k] = (counts[k] || 0) + 1;
+  }
+  return counts;
 };
 
-writeFileSync(join(out, 'adapters.json'), JSON.stringify({ count: adapters.length, summary, adapters }, null, 1) + '\n');
+// Tool names come from the code that answers tools/list. A pattern that stops matching must fail here, not publish a
+// wrong count.
+const names = (text, pattern) => [...new Set([...text.matchAll(pattern)].map((m) => m[1]))];
+const between = (text, from, to) => {
+  const start = text.indexOf(from);
+  const end = text.indexOf(to, start);
+  if (start < 0 || end < 0) throw new Error(`cannot find ${from}`);
+  return text.slice(start, end);
+};
+const tools = {
+  cloudflare: names(
+    between(read('hub/src/mcp.ts'), 'export function buildCanonicalMcpToolSchemas', '\n}\n'),
+    /^ {6}name: '([a-z_]+)',$/gm,
+  ),
+  go: names(between(read('internal/hub/mcp_tools.go'), 'var CanonicalMCPToolNames = []string{', '\n}'), /"([a-z_]+)"/g),
+  local: names(read('cmd/edgefetch/mcp_stdio.go'), /^\t+"name": +"([a-z_]+)",$/gm),
+};
+for (const [where, list] of Object.entries(tools)) {
+  if (list.length < 5 || !list.includes('scrape')) throw new Error(`unexpected ${where} tool list: ${list}`);
+}
+
+const data = {
+  version,
+  adapters: adapters.length,
+  platformAdapters: compiled.manifests.filter((m) => m.universalEngine).length,
+  categories: countBy((m) => m.category),
+  authModes: countBy((m) => m.auth_mode || 'unset'),
+  tools,
+};
+writeFileSync(join(out, 'edgefetch.json'), JSON.stringify(data, null, 2) + '\n');
+writeFileSync(resolve('public/openapi.json'), read('docs/openapi.json'));
+const botFile = resolve('public/.well-known/edgefetch-bot.json');
+writeFileSync(botFile, JSON.stringify({ ...JSON.parse(readFileSync(botFile, 'utf8')), version }, null, 2) + '\n');
+
 console.log(
-  `synced ${keys.keys.length} keys and ${adapters.length} adapters (${pureDataCount} pure-data, ${adapters.length - pureDataCount} Go-backed) from ${repo}`,
+  `synced v${version}: ${keys.keys.length} keys, ${adapters.length} adapters (${pureDataCount} pure data), ` +
+    `tools ${tools.cloudflare.length} Cloudflare / ${tools.go.length} Go / ${tools.local.length} local`,
 );
