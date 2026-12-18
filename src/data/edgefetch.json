@@ -1,0 +1,72 @@
+{
+  "version": "2.9.3",
+  "adapters": 491,
+  "platformAdapters": 160,
+  "categories": {
+    "public-records": 120,
+    "developer": 85,
+    "commerce-social": 189,
+    "research-health": 45,
+    "jobs": 28,
+    "finance": 20,
+    "genai": 4
+  },
+  "authModes": {
+    "html": 111,
+    "pub": 206,
+    "key": 69,
+    "page-key": 17,
+    "unset": 88
+  },
+  "tools": {
+    "cloudflare": [
+      "list_agents",
+      "fetch_url",
+      "fetch_batch",
+      "scrape",
+      "extract",
+      "map",
+      "crawl",
+      "search",
+      "search_collection",
+      "interact",
+      "read_artifact",
+      "search_artifact",
+      "jobs",
+      "find_extractors",
+      "company",
+      "salaries",
+      "catalog",
+      "agent",
+      "discover_mcps",
+      "query_mcp"
+    ],
+    "go": [
+      "list_agents",
+      "fetch_url",
+      "fetch_batch",
+      "scrape",
+      "extract",
+      "map",
+      "crawl",
+      "search",
+      "search_collection",
+      "interact",
+      "read_artifact",
+      "search_artifact",
+      "jobs",
+      "find_extractors",
+      "catalog",
+      "agent",
+      "discover_mcps",
+      "query_mcp"
+    ],
+    "local": [
+      "scrape",
+      "fetch_url",
+      "fetch_batch",
+      "map",
+      "doctor"
+    ]
+  }
+}

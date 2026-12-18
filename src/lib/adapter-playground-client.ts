@@ -17,7 +17,7 @@ export interface PlaygroundPreset {
 export const PLAYGROUND_PRESETS: readonly PlaygroundPreset[] = [
   {
     id: 'json-twin',
-    label: '1. JSON API Twin — Package Metadata (dsl: 2)',
+    label: '1. JSON API Twin: Package Metadata (dsl: 2)',
     badge: 'JSON Twin · DSL v2',
     summary:
       'Upgrades https://rubygems.org/gems/rails to /api/v1/gems/rails.json with formatNumber, formatDate, bullets, GFM table, and structured records[].',
@@ -156,7 +156,7 @@ dslV2:
   },
   {
     id: 'html-page',
-    label: '2. HTML Page — selectAll + htmlTable + Negative-Shell Guard (dsl: 2)',
+    label: '2. HTML Page: selectAll + htmlTable + Negative-Shell Guard (dsl: 2)',
     badge: 'HTML DOM · DSL v2',
     summary:
       'Extracts Schema.org JSON-LD, a KV <table>, and repeated SKU cards via selectAll while rejecting 404/WAF shells with guard.rejectNegativeShell.',
@@ -261,7 +261,7 @@ htmlRoutes:
     fixtureBody: `<!doctype html>
 <html lang="en">
 <head>
-  <title>Digital Torque Wrench Pro — Precision Workshop Catalog</title>
+  <title>Digital Torque Wrench Pro | Precision Workshop Catalog</title>
   <meta name="description" content="ISO 6789-calibrated digital torque wrench with +/- 1.5% clockwise accuracy and peak/track LED telemetry." />
   <script type="application/ld+json">
     {
@@ -306,7 +306,7 @@ htmlRoutes:
   },
   {
     id: 'csv-feed',
-    label: '3. CSV Advisory Feed — delimited + filter & sort (dsl: 2)',
+    label: '3. CSV Advisory Feed: delimited + filter & sort (dsl: 2)',
     badge: 'CSV Stream · DSL v2',
     summary:
       'Streams RFC 4180 CSV advisories via source.delimited, filters active entries, sorts numerically descending by CVSS, and emits structured records[].',
@@ -402,7 +402,7 @@ dslV2:
   },
   {
     id: 'xml-feed',
-    label: '4. XML Atom Release Feed — xml + filter & sort (dsl: 2)',
+    label: '4. XML Atom Release Feed: xml + filter & sort (dsl: 2)',
     badge: 'XML Feed · DSL v2',
     summary:
       'Parses Atom <entry> elements with bounded XML tag/attribute selectors, filters out pre-releases, and emits release notes + links[].',
@@ -984,7 +984,7 @@ export async function evaluateFixtureInBrowserWasm(params: {
   const totalLen = metaBytes.byteLength + bodyBytes.byteLength;
   const inPtr = exports.ef_in_ptr(totalLen) >>> 0;
   if (!inPtr && totalLen > 0) {
-    throw new Error(`WASM input buffer allocation failed (${totalLen} bytes — 4 MiB max)`);
+    throw new Error(`WASM input buffer allocation failed (${totalLen} bytes, 4 MiB max)`);
   }
   const mem = new Uint8Array(exports.memory.buffer);
   mem.set(metaBytes, inPtr);

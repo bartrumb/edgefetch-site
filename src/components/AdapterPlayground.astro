@@ -8,7 +8,7 @@ const defaultPreset = PLAYGROUND_PRESETS[0]!;
   <div class="ef-pg-security" role="note">
     <span class="ef-pg-shield" aria-hidden="true">offline sandbox</span>
     <span>
-      Runs 100% locally in your browser via Go WebAssembly against pasted or preset fixtures — never fetches external URLs.
+      Runs in your browser on the sample below. It never fetches a URL.
     </span>
   </div>
 
@@ -57,7 +57,7 @@ const defaultPreset = PLAYGROUND_PRESETS[0]!;
       <div class="ef-pg-card">
         <div class="ef-pg-req-row">
           <label class="ef-pg-url-wrap">
-            <span class="ef-pg-field-label">Sample request URL (matched locally — never fetched)</span>
+            <span class="ef-pg-field-label">Sample request URL (only matched, never fetched)</span>
             <input
               id="ef-pg-url"
               type="url"
@@ -98,25 +98,25 @@ const defaultPreset = PLAYGROUND_PRESETS[0]!;
           <span id="ef-pg-route-badge" class="ef-pg-route-badge">Initializing</span>
           <code id="ef-pg-route-detail" class="ef-pg-route-detail">Preparing Go WebAssembly runtime…</code>
         </div>
-        <span id="ef-pg-timing" class="ef-pg-timing">— ms</span>
+        <span id="ef-pg-timing" class="ef-pg-timing">0 ms</span>
       </div>
 
       <div class="ef-pg-meta-grid" aria-label="Extracted metadata">
         <div class="ef-pg-meta-item">
           <span class="ef-pg-meta-key">title</span>
-          <span id="ef-pg-meta-title" class="ef-pg-meta-val">—</span>
+          <span id="ef-pg-meta-title" class="ef-pg-meta-val">none</span>
         </div>
         <div class="ef-pg-meta-item">
           <span class="ef-pg-meta-key">author</span>
-          <span id="ef-pg-meta-author" class="ef-pg-meta-val">—</span>
+          <span id="ef-pg-meta-author" class="ef-pg-meta-val">none</span>
         </div>
         <div class="ef-pg-meta-item">
           <span class="ef-pg-meta-key">publishedTime</span>
-          <span id="ef-pg-meta-published" class="ef-pg-meta-val">—</span>
+          <span id="ef-pg-meta-published" class="ef-pg-meta-val">none</span>
         </div>
         <div class="ef-pg-meta-item ef-pg-meta-wide">
           <span class="ef-pg-meta-key">description</span>
-          <span id="ef-pg-meta-desc" class="ef-pg-meta-val">—</span>
+          <span id="ef-pg-meta-desc" class="ef-pg-meta-val">none</span>
         </div>
       </div>
 
@@ -296,10 +296,10 @@ const defaultPreset = PLAYGROUND_PRESETS[0]!;
           }
 
           const doc = response.doc;
-          metaTitle.textContent = doc.title || '—';
-          metaAuthor.textContent = doc.author || '—';
-          metaPublished.textContent = doc.publishedTime || '—';
-          metaDesc.textContent = doc.description || '—';
+          metaTitle.textContent = doc.title || 'none';
+          metaAuthor.textContent = doc.author || 'none';
+          metaPublished.textContent = doc.publishedTime || 'none';
+          metaDesc.textContent = doc.description || 'none';
 
           const md = doc.markdown || '';
           mdOut.textContent = md;
@@ -323,11 +323,11 @@ const defaultPreset = PLAYGROUND_PRESETS[0]!;
             ? `URL matched ${response.twinMatched ? `twin (${response.twin?.fetchUrl})` : 'htmlRoutes'}, but guard rejected payload (contentState: ${response.contentState || 'empty'})`
             : `URL did not match domains/routes declared in ${response.adapterId || 'adapter.yaml'}`;
 
-          metaTitle.textContent = '—';
-          metaAuthor.textContent = '—';
-          metaPublished.textContent = '—';
-          metaDesc.textContent = '—';
-          mdOut.textContent = '(No Markdown emitted — EdgeFetch safely falls back instead of returning broken or error-shell output.)';
+          metaTitle.textContent = 'none';
+          metaAuthor.textContent = 'none';
+          metaPublished.textContent = 'none';
+          metaDesc.textContent = 'none';
+          mdOut.textContent = '(No Markdown. EdgeFetch would read the ordinary page instead.)';
           mdStats.textContent = '0 chars';
           recordsCount.textContent = '0';
           recStats.textContent = '0 records';
@@ -454,6 +454,11 @@ const defaultPreset = PLAYGROUND_PRESETS[0]!;
     flex-direction: column;
     gap: 0.25rem;
     flex: 1 1 22rem;
+    min-width: 0;
+  }
+
+  .ef-pg-preset-wrap select {
+    max-width: 100%;
   }
 
   .ef-pg-field-label {

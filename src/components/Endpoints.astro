@@ -1,0 +1,27 @@
+---
+// Endpoint list, rendered from public/openapi.json, which scripts/sync-edgefetch-data.mjs copies from EdgeFetch.
+import spec from '../../public/openapi.json';
+
+interface Operation {
+	summary?: string;
+	security?: Array<Record<string, string[]>>;
+}
+const rows = Object.entries(spec.paths as Record<string, Record<string, Operation>>)
+	.filter(([path]) => path.startsWith('/v1/'))
+	.flatMap(([path, methods]) =>
+		Object.entries(methods)
+			.filter(([method]) => ['get', 'post', 'delete'].includes(method))
+			.map(([method, op]) => ({
+				call: `${method.toUpperCase()} ${path}`,
+				summary: op.summary ?? '',
+				scope: op.security?.find((s) => s.oauth2Pkce)?.oauth2Pkce.join(', ') ?? 'caller token',
+			})),
+	);
+---
+
+<table>
+	<thead><tr><th>Endpoint</th><th>What it does</th><th>Scope</th></tr></thead>
+	<tbody>
+		{rows.map((r) => <tr><td><code>{r.call}</code></td><td>{r.summary}</td><td><code>{r.scope}</code></td></tr>)}
+	</tbody>
+</table>

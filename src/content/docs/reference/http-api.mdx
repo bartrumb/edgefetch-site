@@ -1,0 +1,102 @@
+---
+title: HTTP API
+description: Call a hub over HTTP, with curl, the TypeScript or Python client, or a Firecrawl or Tavily client.
+---
+
+import Endpoints from '../../../components/Endpoints.astro';
+
+A hub has the same functions over HTTP as over [MCP](/reference/tools/). Requests and answers are JSON.
+
+```bash
+export EDGEFETCH_URL=https://hub.example.com
+export EDGEFETCH_TOKEN=...
+
+curl -s "$EDGEFETCH_URL/v1/scrape" \
+  -H "Authorization: Bearer $EDGEFETCH_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com"}'
+```
+
+## Sign in
+
+Send `Authorization: Bearer <token>` or `X-API-Key: <token>`. The token can be `CALLER_TOKEN`, `MCP_TOKEN`, a caller key
+from `/admin` (Cloudflare hub) or an OAuth access token.
+
+OAuth clients can register themselves and must use PKCE. Their tokens have scopes:
+
+| Scope | Allows |
+|---|---|
+| `crawl:read` | Reading stored results, searching, listing adapters and nodes |
+| `crawl:fetch` | Anything that fetches a page |
+| `mcp:call` | Calling tools on connected MCP servers |
+
+A refused `/v1` call on the Cloudflare hub returns `401` with a
+[reason](/guides/troubleshooting/#a-request-gets-401).
+
+## Endpoints
+
+This list comes from the OpenAPI file of the current release. Your hub serves its own copy at `/openapi.json`, and there is
+one [on this site](/openapi.json).
+
+<Endpoints />
+
+`company` and `salaries` exist only on the Cloudflare hub. `POST /mcp` is the MCP endpoint, and `GET /health` answers
+without a token.
+
+## Examples
+
+Find passages in several pages:
+
+```bash
+curl -s "$EDGEFETCH_URL/v1/extract" \
+  -H "Authorization: Bearer $EDGEFETCH_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"urls":["https://www.rfc-editor.org/rfc/rfc9309","https://www.rfc-editor.org/rfc/rfc9421"],"query":"how long may a crawler cache robots.txt"}'
+```
+
+Store part of a site in a collection, then search it. This needs the `META` and `SEARCH` databases on the Cloudflare hub.
+
+```bash
+curl -s "$EDGEFETCH_URL/v1/crawl" \
+  -H "Authorization: Bearer $EDGEFETCH_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"url":"https://edgefetch.dev","limit":25,"collectionId":"edgefetch-docs"}'
+
+curl -s "$EDGEFETCH_URL/v1/collections/edgefetch-docs/search?q=seccomp" \
+  -H "Authorization: Bearer $EDGEFETCH_TOKEN"
+```
+
+## TypeScript and Python
+
+Each client is one file without dependencies. Copy it into your project:
+[`edgefetch-client.ts`](https://github.com/bartrumb/edgefetch/blob/main/sdk/ts/edgefetch-client.ts) or
+[`edgefetch_client.py`](https://github.com/bartrumb/edgefetch/blob/main/sdk/py/edgefetch_client.py). They are not on npm or
+PyPI.
+
+```ts
+import { EdgeFetchClient } from './edgefetch-client.ts';
+
+const edgefetch = new EdgeFetchClient({
+  baseUrl: process.env.EDGEFETCH_URL,
+  token: process.env.EDGEFETCH_TOKEN,
+});
+const page = await edgefetch.scrape({ url: 'https://example.com' });
+```
+
+```python
+import os
+from edgefetch_client import EdgeFetchClient
+
+edgefetch = EdgeFetchClient(base_url=os.environ["EDGEFETCH_URL"], token=os.environ["EDGEFETCH_TOKEN"])
+page = edgefetch.scrape("https://example.com")
+```
+
+## Firecrawl and Tavily clients
+
+A hub answers requests in the format of Firecrawl's v2 API under `/v2/` and `/compat/firecrawl/v2/`, and in Tavily's format
+under `/compat/tavily/`. Point the client's base address at your hub and use your hub token as its API key. Options that
+EdgeFetch does not have are not emulated, so test the calls you use.
+
+## Browser extension
+
+The [extension](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) for Chrome and Edge sends the
+tab you are looking at to your hub and stores it in a collection. Load it unpacked from a copy of the repository. It can
+also act as a node if you turn that on. In that mode it
+[does not read robots.txt](/concepts/politeness/#who-can-skip-robotstxt).

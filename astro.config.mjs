@@ -1,18 +1,30 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
 import starlight from '@astrojs/starlight';
+import { dataTokens } from './src/lib/data-tokens.mjs';
 
 const repo = 'https://github.com/bartrumb/edgefetch';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://edgefetch.dev',
+  markdown: { processor: satteri({ mdastPlugins: [dataTokens] }) },
+  // Pages that were merged into others. Keep these: the old addresses are linked from releases and search results.
+  redirects: {
+      '/deploy/one-click/': '/guides/deploy-hub/',
+      '/deploy/roll-your-own/': '/reference/http-api/',
+      '/adapters/agent/': '/adapters/write/',
+      '/adapters/why-pure-data/': '/adapters/write/',
+      '/reference/github-docs/': '/project/',
+      '/registries/': '/site-owners/',
+  },
 
   integrations: [
       starlight({
           title: 'EdgeFetch',
           description:
-              'Self-hosted web scraping, search, and federated MCP hub for AI agents. One Go binary, zero open ports — open-source worker, SDKs, and adapters (MIT), fair-source hub (FSL-1.1, MIT after two years).',
+              'Reads web pages for AI agents and returns clean Markdown or JSON. Runs on your own machine as a command-line tool, an MCP server or a hub.',
           social: [{ icon: 'github', label: 'GitHub', href: repo }],
           logo: { src: './src/assets/edgefetch-raven-mark.png', alt: 'EdgeFetch' },
           favicon: '/favicon.png',
@@ -45,58 +57,47 @@ export default defineConfig({
                   ],
               },
               {
-                  label: 'Deploy',
-                  items: [
-                      { label: 'One-click deploys', slug: 'deploy/one-click' },
-                      { label: 'Deploy a hub', slug: 'guides/deploy-hub' },
-                      { label: 'Add worker nodes', slug: 'guides/workers' },
-                      { label: 'Roll your own', slug: 'deploy/roll-your-own' },
-                  ],
-              },
-              {
                   label: 'Guides',
                   items: [
+                      { label: 'Run a hub', slug: 'guides/deploy-hub' },
+                      { label: 'Run nodes', slug: 'guides/workers' },
                       { label: 'Home Assistant', slug: 'guides/home-assistant' },
                       { label: 'Verify a release', slug: 'guides/verify-release' },
-                      { label: 'Troubleshooting & OTel traces', slug: 'guides/troubleshooting' },
+                      { label: 'Troubleshooting', slug: 'guides/troubleshooting' },
                   ],
               },
               {
                   label: 'Adapters',
                   items: [
                       { label: 'Site adapters', slug: 'adapters' },
-                      { label: 'Why pure-data adapters', slug: 'adapters/why-pure-data' },
-                      { label: 'Adapter directory', slug: 'adapters/directory' },
-                      { label: 'Live WASM playground', slug: 'adapters/playground' },
+                      { label: 'Directory', slug: 'adapters/directory' },
                       { label: 'Write an adapter', slug: 'adapters/write' },
-                      { label: 'Write one with an AI agent', slug: 'adapters/agent' },
+                      { label: 'Playground', slug: 'adapters/playground' },
                   ],
               },
               {
                   label: 'How it works',
                   items: [
                       { label: 'Architecture', slug: 'concepts/architecture' },
-                      { label: 'Politeness rules', slug: 'concepts/politeness' },
-                      { label: 'How search works', slug: 'concepts/search' },
-                      { label: 'Security model', slug: 'concepts/security' },
+                      { label: 'robots.txt and politeness', slug: 'concepts/politeness' },
+                      { label: 'Search', slug: 'concepts/search' },
+                      { label: 'Security', slug: 'concepts/security' },
                   ],
               },
               {
                   label: 'Reference',
                   items: [
                       { label: 'MCP tools', slug: 'reference/tools' },
-                      { label: 'API keys & secrets', slug: 'reference/api-keys' },
-                      { label: 'REST API & OpenAPI 3.1', slug: 'reference/http-api' },
-                      { label: 'Docs on GitHub', slug: 'reference/github-docs' },
+                      { label: 'HTTP API', slug: 'reference/http-api' },
+                      { label: 'Keys and secrets', slug: 'reference/api-keys' },
                   ],
               },
               {
                   label: 'Project',
                   items: [
-                      { label: 'Contributing', slug: 'contributing' },
-                      { label: 'Registries and bot lists', slug: 'registries' },
                       { label: 'For website owners', slug: 'site-owners' },
-                      { label: 'Status and contact', slug: 'project' },
+                      { label: 'Contributing', slug: 'contributing' },
+                      { label: 'Status, license, contact', slug: 'project' },
                       { label: 'Sponsor on GitHub', link: 'https://github.com/sponsors/bartrumb', attrs: { target: '_blank', rel: 'noopener' } },
                       { label: 'Raven merch shop', link: 'https://merch.edgefetch.dev', attrs: { target: '_blank', rel: 'noopener' } },
                   ],

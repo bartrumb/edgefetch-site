@@ -1,36 +1,15 @@
 ---
 title: For website owners
-description: What the EdgeFetch user agent is, what it does, and how to block or contact it.
+description: What EdgeFetch is, how to block it, and who to contact about its traffic.
 ---
 
-If you saw `EdgeFetch` (for example `EdgeFetch/2.7 (bot@edgefetch.dev)`) in your logs, here's what it is.
+You probably found `EdgeFetch (bot@edgefetch.dev)`, or an older `EdgeFetch/2.x`, in your logs.
 
-## What it is
+EdgeFetch is software that people run on their own machines so that an AI assistant can read a web page when they ask
+for it. It is not a search engine's crawler and it does not collect training data. There is no central EdgeFetch
+service: the traffic you see comes from whoever runs that copy.
 
-EdgeFetch is self-hosted software (**open-source MIT worker, SDKs, and adapters**, **fair-source FSL-1.1 hub, MIT after two years**) that people run themselves to let their AI assistant read a web
-page **when they ask it to**. It is not a search-engine crawler, and it isn't used to train AI
-models. Because anyone can self-host it, traffic comes from many operators, not from one company.
-
-## What it always does
-
-- Prefers `text/markdown` in its `Accept` header so sites using Cloudflare Markdown for Agents can
-  serve lightweight Markdown instead of full HTML.
-- Reads and obeys your `robots.txt` and `Content-Signal: ai-input=no` directives, including on every redirect.
-- Honours `Retry-After` on `429` and `503` responses, and `Crawl-delay` (up to 30 s).
-- Limits how fast it hits each host: across one operator's fleet, at most 5 requests to your site
-  are in flight at once and they start at least 1 s apart; each worker waits at least 1 s (plus
-  random jitter) between its own requests to your site. A site stays on one worker, and so one IP,
-  for 30 minutes at a time.
-- Treats `402 Payment Required` (`x402`) as a price quote reported back to the user, never an error to retry.
-- Stops when it sees a CAPTCHA or bot challenge. It doesn't try to get past it.
-
-Requests normally come from the operator's own worker machines. When an operator runs the hub on
-Cloudflare and no worker is available (or workers were rate-limited), the request can come from
-Cloudflare's network instead, under the same rules.
-
-See [Politeness rules](/concepts/politeness/) for the details.
-
-## How to block it
+## Block it
 
 Add this to your `robots.txt`:
 
@@ -39,7 +18,7 @@ User-agent: EdgeFetch
 Disallow: /
 ```
 
-To allow it on part of your site only:
+To allow one part of the site:
 
 ```
 User-agent: EdgeFetch
@@ -47,18 +26,33 @@ Allow: /docs/
 Disallow: /
 ```
 
-## Verifying a request
+`Content-Signal: ai-input=no` works too. Nodes cache `robots.txt` for up to 24 hours, so a change can take a day.
 
-Operators can sign requests with RFC 9421 HTTP Message Signatures (Ed25519). A signed request
-includes `Signature`, `Signature-Input` and `Signature-Agent` headers. `Signature-Agent` points to
-the operator's key directory at `/.well-known/http-message-signatures-directory`. An operator's hub
-also publishes its bot policy and active signing key ids at `/.well-known/edgefetch-bot.json`. An
-unsigned request that only *claims* to be EdgeFetch could come from anyone.
+## What it does
+
+- Checks `robots.txt` before each page and on each redirect.
+- Waits at least a second between requests from one node, and longer if you set `Crawl-delay` (up to 30 seconds) or send
+  `Retry-After`.
+- Stops at a CAPTCHA or bot challenge. It does not try to get past it.
+- Asks for `text/markdown` first, so a site that offers Markdown can send less.
+- Reports `402 Payment Required` to the user and never pays.
+
+There are two cases where `robots.txt` is not applied. Someone who runs EdgeFetch can exempt hosts, which is meant for
+sites they own or have permission to crawl. And the optional browser extension, when its user turns on node mode, does
+not read `robots.txt`. Operators can also change the User-Agent or the code, so if you need a hard limit, use your
+firewall.
+
+[robots.txt and politeness](/concepts/politeness/) has the details.
+
+## Check who sent a request
+
+Anyone can copy a User-Agent. Operators can sign their requests with
+[HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421) (Web Bot Auth). A signed request has the headers
+`Signature`, `Signature-Input` and `Signature-Agent`. The last one names the operator's hub, which publishes its public
+key at `/.well-known/http-message-signatures-directory`. An unsigned request could come from anyone.
 
 ## Contact
 
-- About the software, or to report abusive use of it:
-  [bot@edgefetch.dev](mailto:bot@edgefetch.dev) or a
-  [GitHub issue](https://github.com/bartrumb/edgefetch/issues).
-- About traffic from a particular operator: they are encouraged to put their own contact
-  details in the User-Agent, so check the header first.
+For the software, or to report abuse of it, write to [bot@edgefetch.dev](mailto:bot@edgefetch.dev) or open a
+[GitHub issue](https://github.com/bartrumb/edgefetch/issues). The project cannot see or stop traffic from someone else's
+copy. For that, use the contact in the User-Agent if the operator set their own, or the owner of the address.
