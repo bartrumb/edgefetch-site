@@ -31,3 +31,13 @@ export const dataTokens = {
   code: visit('value'),
   link: visit('url'),
 };
+
+// In MDX, {{version}} would be read as code, so the numbers go in before the page is parsed.
+/** @type {import('vite').Plugin} */
+export const dataTokensInMdx = {
+  name: 'edgefetch-data-tokens-mdx',
+  enforce: 'pre',
+  transform(code, id) {
+    if (id.split('?')[0].endsWith('.mdx') && code.includes('{{')) return { code: fill(code), map: null };
+  },
+};

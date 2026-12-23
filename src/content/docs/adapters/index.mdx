@@ -3,6 +3,8 @@ title: Site adapters
 description: What site adapters do, how they get their data, and how to turn one off.
 ---
 
+import Lanes from '../../../components/visuals/Lanes.astro';
+
 Many sites offer the same content in a cleaner form than their web page: a JSON API, a feed, or structured data inside
 the page. An adapter is a small YAML file that tells EdgeFetch where that is and how to turn it into Markdown.
 
@@ -15,6 +17,32 @@ JavaScript. To see which adapter handles an address:
 ```bash
 edgefetch adapter-where https://crates.io/crates/serde
 ```
+
+<Lanes
+  caption="Reading a page with an adapter, and without one"
+  lanes={[
+    {
+      title: 'With an adapter',
+      steps: [
+        { icon: 'page', title: 'A page address', text: 'crates.io/crates/serde' },
+        { icon: 'recipe', title: 'The adapter', text: 'knows the site’s API' },
+        { icon: 'store', title: 'Clean data', text: 'from crates.io itself' },
+        { icon: 'text', title: 'Markdown', text: 'and JSON records' },
+      ],
+    },
+    {
+      title: 'Without one',
+      steps: [
+        { icon: 'page', title: 'A page address', text: 'any website' },
+        { icon: 'browser', title: 'The web page', text: 'menus, ads and scripts too' },
+        { icon: 'search', title: 'Clean-up', text: 'keeps the main content' },
+        { icon: 'text', title: 'Markdown', text: 'the text of the page' },
+      ],
+    },
+  ]}
+/>
+
+To watch one work, open the [playground](/adapters/playground/).
 
 ## What to expect
 

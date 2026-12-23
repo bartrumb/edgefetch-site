@@ -1,0 +1,147 @@
+---
+// Replays a command and its output once, when it comes into view. The output must come from a real run; the caption
+// names the version and the date.
+interface Props {
+  runs: { command: string; out: string[] }[];
+  caption: string;
+}
+const { runs, caption } = Astro.props;
+---
+
+<figure class="ef-term not-content" data-terminal>
+  <div class="screen" tabindex="0" role="group" aria-label="Terminal">
+    {runs.map((r) => (
+      <>
+        <p class="cmd"><span aria-hidden="true">$ </span><code>{r.command}</code></p>
+        <div class="out">{r.out.map((l) => <p>{l || '\u00a0'}</p>)}</div>
+      </>
+    ))}
+  </div>
+  <figcaption>
+    <span>{caption}</span>
+    <button type="button" hidden>Replay</button>
+  </figcaption>
+</figure>
+
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+
+  document.querySelectorAll<HTMLElement>('figure[data-terminal]').forEach((figure) => {
+    const button = figure.querySelector('button')!;
+    const lines = Array.from(figure.querySelectorAll<HTMLElement>('.cmd, .out p'));
+    const codes = new Map(lines.filter((l) => l.matches('.cmd')).map((l) => [l, l.querySelector('code')!]));
+    let run = 0;
+
+    // Everything keeps its place while it is hidden, so the page does not move, and screen readers can read it all.
+    async function replay() {
+      if (calm.matches) return;
+      const mine = ++run;
+      button.hidden = false;
+      lines.forEach((l) => l.classList.add('later'));
+      for (const line of lines) {
+        const code = codes.get(line);
+        if (code) await wait(350);
+        if (mine !== run) return;
+        line.classList.remove('later');
+        if (code) {
+          const steps = Math.min(40, code.textContent!.length);
+          code.style.setProperty('--steps', String(steps));
+          code.classList.add('typing');
+          await wait(steps * 28 + 350);
+          code.classList.remove('typing');
+        } else await wait(70);
+        if (mine !== run) return;
+      }
+    }
+    button.addEventListener('click', () => void replay());
+    const seen = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        seen.disconnect();
+        void replay();
+      },
+      { threshold: 0.4 },
+    );
+    seen.observe(figure);
+  });
+</script>
+
+<style>
+  .ef-term {
+    margin: 1.5rem 0 2rem;
+    overflow: hidden;
+    border: 1px solid #22384f;
+    border-radius: 0.65rem;
+    background: #0b1522;
+    color-scheme: dark;
+    color: #c9d6e3;
+  }
+  .screen {
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    font-family: var(--sl-font-mono);
+    font-size: 0.825rem;
+    line-height: 1.6;
+  }
+  .screen p {
+    margin: 0;
+    white-space: pre;
+  }
+  .screen .cmd {
+    color: #fff;
+  }
+  .out + .cmd {
+    margin-top: 1rem;
+  }
+  .cmd span {
+    color: #3fc6e0;
+  }
+  .cmd code {
+    display: inline-block;
+    vertical-align: bottom;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  .later {
+    opacity: 0;
+  }
+  .typing {
+    animation: type calc(var(--steps) * 28ms) steps(var(--steps)) both;
+  }
+  @keyframes type {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.4rem;
+    padding: 0.6rem 1.1rem;
+    border-top: 1px solid #1c2f44;
+    color: #9fb0c4;
+    font-size: var(--sl-text-sm);
+  }
+  button {
+    flex: none;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid #556780;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: #e6edf5;
+    font: inherit;
+    font-size: var(--sl-text-xs);
+    cursor: pointer;
+  }
+  button[hidden] {
+    display: none;
+  }
+</style>

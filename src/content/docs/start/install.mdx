@@ -3,6 +3,8 @@ title: Install
 description: Homebrew, release archives, go install, container images and the Home Assistant add-on.
 ---
 
+import Downloads from '../../../components/visuals/Downloads.astro';
+
 The current version is {{version}}.
 
 ## Homebrew
@@ -18,12 +20,10 @@ brew install bartrumb/tap/edgefetch
 Download one from the [latest release](https://github.com/bartrumb/edgefetch/releases/latest), unpack it and put
 `edgefetch` on your `PATH`. The binaries are static and need nothing else.
 
-| System | Architectures |
-|---|---|
-| Linux | `amd64`, `arm64`, `arm`, `mipsle` |
-| macOS | `amd64`, `arm64` |
-| Windows | `amd64`, `arm64` |
-| FreeBSD | `amd64`, `arm64` |
+<Downloads />
+
+EdgeFetch needs a 64-bit system, except on Raspberry Pi and other small Arm or MIPS devices. There is no build for 32-bit
+Intel and AMD PCs.
 
 [Verify a release](/guides/verify-release/) shows how to check the signature.
 
@@ -37,7 +37,7 @@ go install github.com/bartrumb/edgefetch/v2/cmd/edgefetch@latest
 
 ## Container images
 
-The images are for `linux/amd64` and `linux/arm64` and need no login.
+The images run on 64-bit x86 (Intel and AMD, `linux/amd64`) and 64-bit Arm (`linux/arm64`), and need no login.
 
 | Image | Contents |
 |---|---|

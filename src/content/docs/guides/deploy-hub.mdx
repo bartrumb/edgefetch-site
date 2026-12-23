@@ -3,8 +3,34 @@ title: Run a hub
 description: Run an EdgeFetch hub with Docker, the Go binary, Home Assistant or Cloudflare Workers.
 ---
 
+import Lanes from '../../../components/visuals/Lanes.astro';
+
 A hub takes requests over HTTP and MCP and hands them to nodes, which fetch the pages. There are two hubs: one is part of
 the Go binary, the other runs on Cloudflare Workers.
+
+<Lanes
+  caption="Which hub to choose"
+  lanes={[
+    {
+      title: 'Go hub', note: 'on your own server, in Docker or in Home Assistant',
+      steps: [
+        { icon: 'agent', title: 'Your apps' },
+        { icon: 'hub', title: 'Hub', text: 'can fetch pages itself' },
+        { icon: 'node', title: 'Nodes', text: 'optional' },
+        { icon: 'globe', title: 'Websites' },
+      ],
+    },
+    {
+      title: 'Cloudflare hub', note: 'no server to look after, $5 a month',
+      steps: [
+        { icon: 'agent', title: 'Your apps' },
+        { icon: 'hub', title: 'Hub', text: 'never fetches pages' },
+        { icon: 'node', title: 'Nodes', text: 'at least one is needed' },
+        { icon: 'globe', title: 'Websites' },
+      ],
+    },
+  ]}
+/>
 
 | | Go hub | Cloudflare hub |
 |---|---|---|

@@ -1,6 +1,7 @@
 ---
 // Homepage body for edgefetch.dev. Rendered below the custom Hero on the splash page.
 import edgefetch from '../data/edgefetch.json';
+import HubMap from './visuals/HubMap.astro';
 
 // Real output of `edgefetch scrape https://crates.io/crates/serde`, shortened where it says "...".
 // Run the command again and update this, the version and the date together.
@@ -103,61 +104,10 @@ const rules = [
 			</p>
 		</div>
 
-		<svg class="ef-arch" id="ef-arch" viewBox="0 0 800 250" role="img" aria-labelledby="ef-arch-desc">
-			<desc id="ef-arch-desc">
-				AI agents connect to the hub over MCP. Three nodes at home open outbound
-				WebSocket connections to the hub. No inbound connections reach the home network.
-			</desc>
-			<defs>
-				<marker id="ef-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-					<path d="M0 0L10 5L0 10z" fill="currentColor"></path>
-				</marker>
-				<filter id="ef-pglow" x="-150%" y="-150%" width="400%" height="400%">
-					<feGaussianBlur stdDeviation="3.5" result="b"></feGaussianBlur>
-					<feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
-				</filter>
-			</defs>
-			<g class="ef-arch__box" id="ef-agents">
-				<rect x="10" y="95" width="170" height="60" rx="8"></rect>
-				<text x="95" y="122">Claude Code, Cursor</text>
-				<text x="95" y="141" class="ef-arch__sub">your agents</text>
-			</g>
-			<g class="ef-arch__box ef-arch__box--hub" id="ef-hub">
-				<rect x="295" y="80" width="170" height="90" rx="8"></rect>
-				<text x="380" y="118">Hub</text>
-				<text x="380" y="139" class="ef-arch__sub">queue and storage</text>
-			</g>
-			<path class="ef-arch__line" id="ef-mcp" d="M180 125H291" marker-end="url(#ef-arrow)"></path>
-			<text x="236" y="114" class="ef-arch__label">MCP</text>
-
-			<rect class="ef-arch__home" x="560" y="10" width="190" height="230" rx="10"></rect>
-			<text x="655" y="34" class="ef-arch__label">your network</text>
-			{
-				[
-					{ y: 50, t: 'Raspberry Pi' },
-					{ y: 110, t: 'Home Assistant' },
-					{ y: 170, t: 'Docker on a NAS' },
-				].map((n, i) => (
-					<g class="ef-arch__box ef-arch__node" id={`ef-node${i}`}>
-						<rect x="580" y={n.y} width="150" height="44" rx="7" />
-						<text x="655" y={n.y + 27}>{n.t}</text>
-					</g>
-				))
-			}
-			<path class="ef-arch__line ef-arch__line--out" id="ef-sock0" d="M580 72C520 72 520 110 469 115" marker-end="url(#ef-arrow)"></path>
-			<path class="ef-arch__line ef-arch__line--out" id="ef-sock1" d="M580 132H469" marker-end="url(#ef-arrow)"></path>
-			<path class="ef-arch__line ef-arch__line--out" id="ef-sock2" d="M580 192C520 192 520 150 469 145" marker-end="url(#ef-arrow)"></path>
-			<text x="655" y="232" class="ef-arch__label">outbound only</text>
-
-			<!-- moving parts (hidden until the diagram is on screen; absent with reduced motion) -->
-			<g class="ef-arch__fx" aria-hidden="true">
-				<circle class="ef-pk" id="ef-pk-req" r="6.5" opacity="0"></circle>
-				<circle class="ef-pk" id="ef-pk-job" r="6.5" opacity="0"></circle>
-				<circle class="ef-pk ef-pk--res" id="ef-pk-res" r="8" opacity="0"></circle>
-				<circle class="ef-pk ef-pk--in" id="ef-pk-in" r="6.5" opacity="0"></circle>
-				<circle class="ef-pk-ring" id="ef-pk-ring" cx="752" cy="150" r="6" opacity="0"></circle>
-			</g>
-		</svg>
+		<HubMap
+			caption="Nodes connect out to the hub. Nothing on the internet connects in to your network."
+			nodes={['Raspberry Pi', 'Home Assistant', 'Docker, NAS']}
+		/>
 		<p class="ef-more"><a href="/concepts/architecture/">How the hub and nodes work together</a></p>
 	</section>
 
@@ -193,90 +143,6 @@ const rules = [
 		</ul>
 	</section>
 </div>
-
-<script>
-	// Diagram motion. Opt-in: without JavaScript, or with reduced motion, the diagrams stay static and complete.
-	const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const arch = document.getElementById('ef-arch') as SVGSVGElement | null;
-
-	if (!calm && arch) {
-		const $ = <T extends Element>(id: string) => arch.querySelector<T>('#' + id)!;
-		const mcp = $<SVGPathElement>('ef-mcp');
-		const socks = [0, 1, 2].map((i) => $<SVGPathElement>('ef-sock' + i));
-		const nodes = [0, 1, 2].map((i) => $<SVGGElement>('ef-node' + i));
-		const hub = $<SVGGElement>('ef-hub');
-		const req = $<SVGCircleElement>('ef-pk-req');
-		const job = $<SVGCircleElement>('ef-pk-job');
-		const res = $<SVGCircleElement>('ef-pk-res');
-		const inb = $<SVGCircleElement>('ef-pk-in');
-		const ring = $<SVGCircleElement>('ef-pk-ring');
-		const clamp = (v: number) => Math.min(1, Math.max(0, v));
-		const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
-		const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
-		const at = (p: SVGPathElement, u: number) => p.getPointAtLength(p.getTotalLength() * u);
-		const place = (c: SVGCircleElement, pt: DOMPoint | null, o: number) => {
-			if (pt) {
-				c.setAttribute('cx', pt.x.toFixed(1));
-				c.setAttribute('cy', pt.y.toFixed(1));
-			}
-			c.setAttribute('opacity', o.toFixed(2));
-		};
-
-		const CYCLE = 5200; // ms for one request's round trip, including a short rest
-		let start = 0;
-		let raf = 0;
-
-		function frame(now: number) {
-			if (!start) start = now;
-			const elapsed = now - start;
-			const loop = Math.floor(elapsed / CYCLE);
-			const t = (elapsed % CYCLE) / CYCLE;
-			const k = loop % 3; // a different home node each loop
-
-			// 1. agent -> hub over MCP
-			const a = ease(seg(t, 0.02, 0.16));
-			place(req, at(mcp, a), t > 0.02 && t < 0.17 ? 1 : 0);
-			// 2. hub -> node, down the socket that node opened (path runs node -> hub, so walk it backwards)
-			const b = ease(seg(t, 0.2, 0.36));
-			place(job, at(socks[k], 1 - b), t > 0.2 && t < 0.37 ? 1 : 0);
-			// 3. node -> hub with the page, then hub -> agent
-			const c = ease(seg(t, 0.52, 0.68));
-			const d = ease(seg(t, 0.7, 0.84));
-			if (t < 0.69) place(res, at(socks[k], c), t > 0.52 ? 1 : 0);
-			else place(res, at(mcp, 1 - d), t < 0.85 ? 1 : 0);
-
-			hub.classList.toggle('is-hot', (t > 0.15 && t < 0.22) || (t > 0.66 && t < 0.72));
-			nodes.forEach((n, i) => n.classList.toggle('is-hot', i === k && t > 0.35 && t < 0.54));
-
-			// every other loop: something from the internet tries to get in, and stops at the edge
-			if (loop % 2 === 1) {
-				const e = ease(seg(t, 0.3, 0.46));
-				place(inb, new DOMPoint(796 - e * 40, 150), t > 0.3 && t < 0.5 ? 1 - seg(t, 0.46, 0.5) : 0);
-				const r = seg(t, 0.46, 0.62);
-				ring.setAttribute('r', (6 + r * 22).toFixed(1));
-				ring.setAttribute('opacity', r > 0 && r < 1 ? (1 - r).toFixed(2) : '0');
-			} else {
-				inb.setAttribute('opacity', '0');
-				ring.setAttribute('opacity', '0');
-			}
-			raf = requestAnimationFrame(frame);
-		}
-
-		arch.classList.add('ef-anim');
-		new IntersectionObserver(
-			(entries) => {
-				const on = entries.some((e) => e.isIntersecting);
-				arch.classList.toggle('is-live', on);
-				if (on && !raf) raf = requestAnimationFrame(frame);
-				if (!on && raf) {
-					cancelAnimationFrame(raf);
-					raf = 0;
-				}
-			},
-			{ threshold: 0.2 },
-		).observe(arch);
-	}
-</script>
 
 <style>
 	.ef-home {
@@ -385,99 +251,6 @@ const rules = [
 		line-height: 1.55;
 	}
 
-	/* Architecture */
-	.ef-arch {
-		margin-top: 2rem;
-		width: 100%;
-		max-width: 52rem;
-		height: auto;
-		color: var(--sl-color-gray-3);
-		font-family: var(--sl-font);
-	}
-	.ef-arch text {
-		text-anchor: middle;
-		font-size: 15px;
-		font-weight: 600;
-		fill: var(--sl-color-white);
-	}
-	.ef-arch .ef-arch__sub {
-		font-size: 12.5px;
-		font-weight: 400;
-		fill: var(--sl-color-gray-3);
-	}
-	.ef-arch .ef-arch__label {
-		font-size: 12.5px;
-		font-weight: 500;
-		fill: var(--sl-color-gray-3);
-	}
-	.ef-arch__box rect {
-		fill: var(--sl-color-gray-6);
-		stroke: var(--sl-color-gray-5);
-	}
-	.ef-arch__box--hub rect {
-		stroke: #3fc6e0;
-		stroke-width: 1.5;
-	}
-	.ef-arch__home {
-		fill: none;
-		stroke: var(--sl-color-gray-4);
-		stroke-dasharray: 5 5;
-	}
-	.ef-arch__line {
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.5;
-	}
-	.ef-arch__line--out {
-		stroke: #3fc6e0;
-		color: #3fc6e0;
-	}
-
-	/* Architecture motion */
-	.ef-arch__fx {
-		display: none;
-	}
-	.ef-arch.ef-anim .ef-arch__fx {
-		display: inline;
-	}
-	.ef-arch.ef-anim .ef-arch__line--out {
-		/* the sockets read as held open: a slow dash drifting outward, node to hub */
-		stroke-dasharray: 7 5;
-		animation: ef-flow 1.6s linear infinite;
-		animation-play-state: paused;
-	}
-	.ef-arch.ef-anim.is-live .ef-arch__line--out {
-		animation-play-state: running;
-	}
-	@keyframes ef-flow {
-		to {
-			stroke-dashoffset: -24;
-		}
-	}
-	/* no CSS opacity here: in SVG it would override the attribute the script animates */
-	.ef-pk {
-		fill: #3fc6e0;
-		filter: url(#ef-pglow);
-	}
-	.ef-pk--res {
-		fill: #a8ecf8;
-	}
-	.ef-pk--in {
-		fill: #f2a93b;
-	}
-	.ef-pk-ring {
-		fill: none;
-		stroke: #f2a93b;
-		stroke-width: 2;
-	}
-	.ef-arch__box rect {
-		transition: stroke 0.3s ease, fill 0.3s ease;
-	}
-	.ef-arch__box.is-hot rect {
-		stroke: #3fc6e0;
-		stroke-width: 2;
-		fill: color-mix(in srgb, #3fc6e0 14%, var(--sl-color-gray-6));
-	}
 	.ef-more {
 		margin-top: 1rem;
 	}

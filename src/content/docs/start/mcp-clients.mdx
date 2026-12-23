@@ -3,8 +3,33 @@ title: Connect an MCP client
 description: Use EdgeFetch from Claude Code, Claude Desktop, Cursor, Codex and other MCP clients.
 ---
 
+import Lanes from '../../../components/visuals/Lanes.astro';
+
 There are two ways to connect. A local server runs on your machine, needs no account and has five tools. A hub serves
 the full set over HTTP.
+
+<Lanes
+  caption="Two ways to connect"
+  lanes={[
+    {
+      title: 'Local server', href: '#local-server', note: 'one person, no account, five tools',
+      steps: [
+        { icon: 'agent', title: 'Your AI app', text: 'on your machine' },
+        { icon: 'terminal', title: 'edgefetch mcp', text: 'started by the app' },
+        { icon: 'globe', title: 'Websites' },
+      ],
+    },
+    {
+      title: 'Hub', href: '#hub', note: 'all tools, for several people and apps',
+      steps: [
+        { icon: 'agent', title: 'Your AI app', text: 'anywhere' },
+        { icon: 'hub', title: 'Your hub', text: 'you sign in once' },
+        { icon: 'node', title: 'Nodes', text: 'at home or on a server' },
+        { icon: 'globe', title: 'Websites' },
+      ],
+    },
+  ]}
+/>
 
 ## Local server
 

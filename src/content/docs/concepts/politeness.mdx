@@ -3,8 +3,21 @@ title: robots.txt and politeness
 description: What EdgeFetch checks before and after each request, how fast it goes, and who can make exceptions.
 ---
 
+import StepFlow from '../../../components/visuals/StepFlow.astro';
+
 EdgeFetch fetches a page because a person or their agent asked for it. It does not crawl the web on its own, and it does
 not collect training data.
+
+<StepFlow
+  caption="What a node does for each request, and when it stops."
+  steps={[
+    { icon: 'robot', title: 'Read robots.txt', text: 'Again on every redirect.', exit: { when: 'The site says no', then: 'Blocked' } },
+    { icon: 'clock', title: 'Wait', text: 'At least 1 second between requests to one host, longer if the site asks.' },
+    { icon: 'globe', title: 'Ask for the page', text: 'With a User-Agent that names EdgeFetch.', exit: { when: 'The site says slow down (429)', then: 'Waits, or tells the caller' } },
+    { icon: 'shield', title: 'Is it a CAPTCHA or bot check?', text: 'EdgeFetch does not try to get past one.', exit: { when: 'Yes', then: 'Stops and says so' } },
+    { icon: 'text', title: 'Return the text', text: 'Cleaned and converted to Markdown.' },
+  ]}
+/>
 
 ## Who can skip robots.txt
 

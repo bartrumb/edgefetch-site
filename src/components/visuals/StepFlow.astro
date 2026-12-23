@@ -1,0 +1,121 @@
+---
+// A numbered path from top to bottom. A step can have a way out, such as "Refused", shown at its side.
+import Figure from './Figure.astro';
+import Icon, { type IconName } from './Icon.astro';
+
+interface Step {
+  icon: IconName;
+  title: string;
+  text: string;
+  exit?: { when: string; then: string; good?: boolean };
+}
+interface Props {
+  caption: string;
+  steps: Step[];
+}
+const { caption, steps } = Astro.props;
+---
+
+<Figure caption={caption}>
+  <ol role="list">
+    {steps.map((s) => (
+      <li data-step>
+        <span class="icon"><Icon name={s.icon} /></span>
+        <div class="body">
+          <strong>{s.title}</strong>
+          <span>{s.text}</span>
+        </div>
+        {s.exit && (
+          <div class:list={['exit', { good: s.exit.good }]}>
+            <span>{s.exit.when}</span>
+            <strong>{s.exit.then}</strong>
+          </div>
+        )}
+      </li>
+    ))}
+  </ol>
+</Figure>
+
+<style>
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) minmax(0, 13rem);
+    gap: 0 0.9rem;
+    align-items: center;
+    margin: 0;
+    padding-block: 0.5rem;
+  }
+  /* the rail between two icons */
+  li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(1.375rem - 1px);
+    top: calc(50% + 1.375rem);
+    height: calc(100% - 2.75rem);
+    border-left: 2px solid var(--sl-color-gray-4);
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid var(--sl-color-gray-4);
+    border-radius: 50%;
+    background: var(--sl-color-black);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .body strong,
+  .body span,
+  .exit strong,
+  .exit span {
+    display: block;
+  }
+  .body strong {
+    color: var(--sl-color-white);
+    line-height: 1.35;
+  }
+  .body span {
+    font-size: var(--sl-text-sm);
+    line-height: 1.45;
+    color: var(--sl-color-gray-2);
+  }
+  .exit {
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--ef-amber);
+    border-left-width: 4px;
+    border-radius: 0.4rem;
+    font-size: var(--sl-text-xs);
+    line-height: 1.4;
+    color: var(--sl-color-gray-2);
+  }
+  .exit.good {
+    border-color: var(--sl-color-accent);
+  }
+  .exit strong {
+    color: var(--sl-color-white);
+  }
+  li.is-on .icon {
+    border-color: var(--ef-cyan);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ef-cyan) 25%, transparent);
+  }
+  @container (max-width: 31rem) {
+    li {
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+      align-items: start;
+    }
+    li:not(:last-child)::after {
+      top: 3.4rem;
+      height: calc(100% - 3.1rem);
+    }
+    .exit {
+      grid-column: 2;
+      margin-top: 0.4rem;
+    }
+  }
+</style>

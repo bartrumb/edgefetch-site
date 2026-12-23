@@ -1,0 +1,111 @@
+---
+// Which release archive fits which machine. Keep it in step with .goreleaser.yaml in the EdgeFetch repository.
+import data from '../../data/edgefetch.json';
+
+const file = (name: string) =>
+  `https://github.com/bartrumb/edgefetch/releases/download/v${data.version}/edgefetch_${data.version}_${name}.${name.startsWith('windows') ? 'zip' : 'tar.gz'}`;
+const systems = [
+  { name: 'Windows', chips: [
+    { title: 'Intel or AMD', sub: 'x86, 64-bit. Most PCs.', file: 'windows_amd64' },
+    { title: 'Arm', sub: 'Snapdragon laptops', file: 'windows_arm64' },
+  ] },
+  { name: 'Mac', chips: [
+    { title: 'Apple silicon', sub: 'M1 and later', file: 'darwin_arm64' },
+    { title: 'Intel', sub: 'x86, 64-bit. Older Macs.', file: 'darwin_amd64' },
+  ] },
+  { name: 'Linux', chips: [
+    { title: 'Intel or AMD', sub: 'x86, 64-bit. Most servers and PCs.', file: 'linux_amd64' },
+    { title: 'Arm, 64-bit', sub: 'Raspberry Pi 3 or later with a 64-bit system', file: 'linux_arm64' },
+    { title: 'Arm, 32-bit', sub: 'ARMv7, such as a Raspberry Pi with a 32-bit system', file: 'linux_arm' },
+    { title: 'MIPS', sub: 'some routers (mipsle)', file: 'linux_mipsle' },
+  ] },
+  { name: 'FreeBSD', chips: [
+    { title: 'Intel or AMD', sub: 'x86, 64-bit', file: 'freebsd_amd64' },
+    { title: 'Arm, 64-bit', sub: '', file: 'freebsd_arm64' },
+  ] },
+];
+---
+
+<div class="downloads not-content">
+  {systems.map((s) => (
+    <section aria-label={s.name}>
+      <p>{s.name}</p>
+      <ul role="list">
+        {s.chips.map((c) => (
+          <li>
+            <a href={file(c.file)}>
+              <strong>{c.title}</strong>
+              {c.sub && <span>{c.sub}</span>}
+              <code>{c.file}</code>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .downloads {
+    display: grid;
+    gap: 1rem;
+    margin-block: 1.25rem;
+  }
+  section {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+  }
+  p {
+    margin: 0;
+    padding-top: 0.6rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    margin: 0;
+  }
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    height: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.5rem;
+    background: var(--sl-color-gray-6);
+    text-decoration: none;
+    line-height: 1.4;
+  }
+  a:hover {
+    border-color: var(--sl-color-accent);
+  }
+  strong {
+    color: var(--sl-color-white);
+  }
+  span {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  code {
+    margin-top: auto;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  @media (max-width: 40rem) {
+    section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    p {
+      padding: 0;
+    }
+  }
+</style>
