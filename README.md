@@ -20,12 +20,12 @@ The version, the adapter list, the tool counts and the OpenAPI file come from an
 tag, because links to adapter sources point at it:
 
 ```bash
-git clone --depth 1 --branch v2.9.7 https://github.com/bartrumb/edgefetch.git ../edgefetch-release
+git clone --depth 1 --branch v2.9.8 https://github.com/bartrumb/edgefetch.git ../edgefetch-release
 EDGEFETCH_REPO=../edgefetch-release node scripts/sync-edgefetch-data.mjs
 ```
 
 In Markdown pages, write `{{version}}`, `{{adapters}}`, `{{cloudflareTools}}` or `{{goTools}}` instead of a number. All
-names are in `src/lib/data-tokens.mjs`. In MDX, import `src/data/edgefetch.json`.
+names are in `src/lib/data-tokens.mjs`. They work in `.md` and `.mdx` pages.
 
 The script also writes `public/playground/`: the recipe and sample responses of each adapter.
 

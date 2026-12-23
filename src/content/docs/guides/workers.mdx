@@ -43,6 +43,9 @@ docker run -d --name edgefetch-lite --restart unless-stopped --read-only \
   ghcr.io/bartrumb/edgefetch-agent:{{version}}-lite --mode=agent
 ```
 
+Connect at least one node with a browser too. The Cloudflare hub sends a page that needs JavaScript to such a node, when you
+scrape one page at a time.
+
 ## The binary
 
 ```bash
