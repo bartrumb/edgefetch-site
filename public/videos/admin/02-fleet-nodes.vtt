@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:03.450
+The Fleet tab lists every connected node.
+
+00:00:03.600 --> 00:00:07.060
+IP addresses are partly
+hidden until you ask for them.
+
+00:00:07.060 --> 00:00:11.070
+To add a node, choose Connect
+Edge Node and give it a name.
+
+00:00:11.600 --> 00:00:16.350
+Pick Docker, Compose, or the Go
+command line, then copy the command.

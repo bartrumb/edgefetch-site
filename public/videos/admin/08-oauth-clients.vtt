@@ -1,0 +1,12 @@
+WEBVTT
+
+00:00:00.200 --> 00:00:05.830
+When an MCP client asks to connect, check
+its callback address and what it wants to do.
+
+00:00:05.900 --> 00:00:08.930
+Approve it, and it appears
+in your list of grants.
+
+00:00:10.200 --> 00:00:12.710
+Revoke it here when you no longer need it.
