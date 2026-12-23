@@ -20,7 +20,7 @@ The version, the adapter list, the tool counts and the OpenAPI file come from an
 tag, because links to adapter sources point at it:
 
 ```bash
-git clone --depth 1 --branch v2.9.5 https://github.com/bartrumb/edgefetch.git ../edgefetch-release
+git clone --depth 1 --branch v2.9.6 https://github.com/bartrumb/edgefetch.git ../edgefetch-release
 EDGEFETCH_REPO=../edgefetch-release node scripts/sync-edgefetch-data.mjs
 ```
 
