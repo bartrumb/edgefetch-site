@@ -59,9 +59,12 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
       <span>Sample page</span>
       <select id="ef-pg-sample"></select>
     </label>
+    <button type="button" id="ef-pg-live" class="ef-pg-btn ef-pg-main">Fetch live</button>
     <button type="button" id="ef-pg-neg" class="ef-pg-btn">Send an error page</button>
     <button type="button" id="ef-pg-reset" class="ef-pg-btn">Start over</button>
   </div>
+
+  <p id="ef-pg-live-note" class="ef-pg-note" role="status" hidden></p>
 
   <div id="ef-pg-status" class="ef-pg-status" data-state="loading" role="status">
     <strong id="ef-pg-status-head">Loading the engine…</strong>
@@ -70,7 +73,7 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
 
   <div class="ef-pg-grid">
     <section class="ef-pg-card" aria-labelledby="ef-pg-h1">
-      <h2 id="ef-pg-h1"><span class="ef-pg-num">1</span> What the website sent</h2>
+      <h2 id="ef-pg-h1"><span class="ef-pg-num">1</span> What the website sent <span id="ef-pg-source" class="ef-pg-source">Saved sample</span></h2>
       <textarea
         id="ef-pg-body"
         class="ef-pg-code"
@@ -109,6 +112,8 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
     adaptersForHost,
     asAddress,
     evaluateFixtureInBrowserWasm,
+    fetchLive,
+    LiveError,
     loadAdapterFile,
     loadPlaygroundWasmReactor,
     parseRecipe,
@@ -131,6 +136,9 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
     const sampleField = byId('ef-pg-sample-field');
     const samplePick = byId<HTMLSelectElement>('ef-pg-sample');
     const negBtn = byId<HTMLButtonElement>('ef-pg-neg');
+    const liveBtn = byId<HTMLButtonElement>('ef-pg-live');
+    const liveNote = byId('ef-pg-live-note');
+    const sourceTag = byId('ef-pg-source');
     const status = byId('ef-pg-status');
     const statusHead = byId('ef-pg-status-head');
     const statusText = byId('ef-pg-status-text');
@@ -143,6 +151,9 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
 
     let current: { entry: PlaygroundAdapterEntry; file: PlaygroundAdapterFile } | undefined;
     let pageUrl = '';
+    let asked = ''; // the address that the reader gave, when this adapter reads it
+    let source: 'sample' | 'live' | 'error' | 'edited' = 'sample';
+    let fetching: AbortController | undefined;
     let view = 'markdown';
     let views: Record<string, string> = {};
     let runId = 0;
@@ -162,6 +173,21 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
     const noResult = (text: string) => {
       views = { markdown: text, records: text, details: text };
       showView();
+    };
+    const setSource = (next: typeof source, text: string) => {
+      source = next;
+      sourceTag.dataset.source = next;
+      sourceTag.textContent = text;
+    };
+    const note = (text: string) => {
+      liveNote.textContent = text;
+      liveNote.hidden = !text;
+    };
+    const stopFetching = () => {
+      fetching?.abort();
+      fetching = undefined;
+      liveBtn.disabled = false;
+      liveBtn.textContent = 'Fetch live';
     };
     const recipeMistake = (text: string) => {
       setStatus('error', 'The recipe has a mistake.', text);
@@ -207,7 +233,8 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
         }
         const doc = response.doc;
         if (response.extracted && doc) {
-          setStatus('ok', 'It worked.', `Converted in ${Math.max(1, Math.round(wasmMs))} ms.`);
+          const what = { sample: 'the saved sample', live: 'the live response', error: 'the error page', edited: 'your edited response' }[source];
+          setStatus('ok', 'It worked.', `Converted ${what} in ${Math.max(1, Math.round(wasmMs))} ms.`);
           const links = doc.links ?? [];
           views = {
             markdown: doc.markdown || '',
@@ -244,7 +271,7 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
 
     // Indents JSON, unless it holds a number too long for JavaScript to keep exactly.
     const readable = (text: string) => {
-      if (!/^\s*[{[]/.test(text) || /\d{16}/.test(text)) return text;
+      if (text.length > 500_000 || !/^\s*[{[]/.test(text) || /\d{16}/.test(text)) return text;
       try {
         return JSON.stringify(JSON.parse(text), null, 2);
       } catch {
@@ -257,7 +284,10 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
 
     function showSample(i: number) {
       if (!current) return;
+      stopFetching();
+      note('');
       const sample = current.file.samples[i];
+      setSource('sample', 'Saved sample');
       samplePick.value = String(i);
       pageUrl = sample?.url || current.entry.example || '';
       body.value = readable(sample?.body ?? '');
@@ -265,8 +295,65 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
       void run();
     }
 
-    async function open(entry: PlaygroundAdapterEntry, text: string, sample = 0, address = '') {
+    // Asks the website from this browser: the data feed that the engine names for the address, or the page itself.
+    async function goLive() {
+      if (!current) return;
+      stopFetching();
+      const mine = (fetching = new AbortController());
+      // Some samples have a made-up address, so the adapter's own example is the second choice.
+      const sampleUrl = current.file.samples[Number(samplePick.value)]?.url;
+      const urls = asked ? [asked] : [...new Set([sampleUrl, current.entry.example])].filter((u) => u !== undefined);
+      liveBtn.disabled = true;
+      liveBtn.textContent = 'Fetching…';
+      const kept = source === 'sample' ? ' Below is a saved sample, not the live page.' : ' The boxes below have not changed.';
+      try {
+        let last: unknown = new LiveError('This adapter has no example address. Paste the address of a page.');
+        for (const url of urls) {
+          try {
+            if (await tryLive(url, mine.signal)) return;
+          } catch (err) {
+            last = err;
+          }
+          if (mine.signal.aborted) return;
+        }
+        throw last;
+      } catch (err) {
+        if (mine.signal.aborted) return;
+        note((err instanceof LiveError ? err.message : `That did not work: ${err instanceof Error ? err.message : String(err)}.`) + kept);
+      } finally {
+        if (fetching === mine) stopFetching();
+      }
+    }
+
+    // True when this address is answered and shown, or when a newer action took over.
+    async function tryLive(url: string, signal: AbortSignal): Promise<boolean> {
+      const plan = await ask({ yaml: yaml.value, samples: [] }, url);
+      if (signal.aborted) return true;
+      if (!plan) throw new LiveError(`This recipe does not read ${url}.`);
+      const twin = plan.twinMatched ? plan.twin : undefined;
+      if (twin && ((twin.method || 'GET') !== 'GET' || twin.authMode === 'key' || twin.authMode === 'page-key')) {
+        throw new LiveError('This adapter needs a key or a special request, which this page cannot send.');
+      }
+      const target = twin?.fetchUrl || url;
+      const host = new URL(target).hostname;
+      note(`Asking ${host}…`);
+      const text = await fetchLive(target, twin?.accept, signal);
+      const { json } = parseRecipe(yaml.value);
+      const { response } = await evaluateFixtureInBrowserWasm({ manifestJson: json!, url, body: text });
+      if (signal.aborted) return true;
+      if (!response.extracted) throw new LiveError(`${host} answered, but the adapter found no usable content at ${url}.`);
+      pageUrl = url;
+      body.value = readable(text);
+      body.scrollTop = 0;
+      setSource('live', `Live, ${new Date().toLocaleTimeString()}`);
+      note(`Your browser fetched ${target}`);
+      void run();
+      return true;
+    }
+
+    async function open(entry: PlaygroundAdapterEntry, text: string, sample = 0, address = '', isRead = false) {
       const id = ++pickId;
+      stopFetching();
       let file: PlaygroundAdapterFile;
       try {
         file = await loadAdapterFile(entry.id);
@@ -295,7 +382,9 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
       const here = new URL(location.href);
       here.searchParams.set('adapter', entry.id);
       history.replaceState(history.state, '', here);
+      asked = isRead ? address : '';
       showSample(sample);
+      if (asked) await goLive();
     }
 
     function failed(err: unknown) {
@@ -354,15 +443,16 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
           }
           if (id !== pickId) return;
           const how = api === url ? 'This adapter reads your address.' : `For your address, EdgeFetch reads ${api} instead of the web page.`;
-          await open(entry, `${how} This page cannot fetch websites, so the result below is from a saved sample.`, sample, url);
+          await open(entry, `${how}`, sample, url, true);
         } else if (pageOnly) {
           const { entry, file } = pageOnly;
           const sample = Math.max(0, file.samples.findIndex((s) => s.url === url));
           await open(
             entry,
-            'This adapter reads the web page at your address. This page cannot fetch websites, so the result below is from a saved sample.',
+            'This adapter reads the web page at your address.',
             sample,
             url,
+            true,
           );
         } else if (candidates[0]) {
           await open(
@@ -375,7 +465,7 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
           // The last adapter stays open below, so say whose it is.
           name.textContent = `No adapter is made just for ${host}.`;
           about.textContent =
-            'EdgeFetch still reads the page. It looks at the page itself for a platform it knows, such as Shopify, and otherwise converts it as it is. This page cannot fetch websites, so it cannot tell which.' +
+            'EdgeFetch still reads the page. It looks at the page itself for a platform it knows, such as Shopify, and otherwise converts it as it is.' +
             (current ? ` Below is still ${current.entry.name}.` : '');
           command.textContent = scrapeCommand(url);
           real.hidden = false;
@@ -489,8 +579,15 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
     for (const b of popular) {
       b.addEventListener('click', () => choose(index.find((a) => a.id === b.dataset.id)!));
     }
-    samplePick.addEventListener('change', () => showSample(Number(samplePick.value)));
+    samplePick.addEventListener('change', () => {
+      asked = '';
+      showSample(Number(samplePick.value));
+    });
+    liveBtn.addEventListener('click', () => void goLive());
     negBtn.addEventListener('click', () => {
+      stopFetching();
+      note('');
+      setSource('error', 'Error page');
       body.value = readable(current?.file.errorBody ?? '');
       body.scrollTop = 0;
       void run();
@@ -504,7 +601,13 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
       window.clearTimeout(timer);
       timer = window.setTimeout(() => void run(), 220);
     };
-    for (const el of [yaml, body]) el.addEventListener('input', runSoon);
+    yaml.addEventListener('input', runSoon);
+    body.addEventListener('input', () => {
+      stopFetching();
+      note('');
+      setSource('edited', 'Edited by you');
+      runSoon();
+    });
 
     const selectTab = (tab: HTMLButtonElement) => {
       view = tab.dataset.view || 'markdown';
@@ -528,8 +631,8 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
     });
 
     function start() {
-      const asked = new URLSearchParams(location.search).get('adapter');
-      const entry = index.find((a) => a.id === asked) ?? index.find((a) => a.id === popular[0]!.dataset.id)!;
+      const wanted = new URLSearchParams(location.search).get('adapter');
+      const entry = index.find((a) => a.id === wanted) ?? index.find((a) => a.id === popular[0]!.dataset.id)!;
       void open(entry, describe(entry));
     }
     start();
@@ -669,6 +772,35 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
     background: var(--sl-color-gray-6);
     color: var(--sl-color-white);
     cursor: pointer;
+  }
+
+  .ef-pg-main {
+    border-color: var(--sl-color-accent);
+    font-weight: 600;
+  }
+
+  .ef-pg-btn:disabled {
+    opacity: 0.65;
+    cursor: progress;
+  }
+
+  .ef-pg-note {
+    overflow-wrap: anywhere;
+  }
+
+  .ef-pg-source {
+    margin-inline-start: auto;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 1rem;
+    font-size: var(--sl-text-xs);
+    font-weight: 400;
+    color: var(--sl-color-gray-2);
+  }
+
+  .ef-pg-source[data-source='live'] {
+    border-color: var(--sl-color-green);
+    color: var(--sl-color-white);
   }
 
   .ef-pg-btn:hover,

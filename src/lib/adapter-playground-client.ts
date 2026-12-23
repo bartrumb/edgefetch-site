@@ -85,6 +85,49 @@ export function adaptersForHost(index: readonly PlaygroundAdapterEntry[], host: 
   return index.filter((a) => a.domains.some(fits)).sort((a, b) => exact(b) - exact(a));
 }
 
+const LIVE_MAX_BYTES = 3_000_000; // the engine takes 4 MiB, and the text box needs some room too
+const LIVE_TIMEOUT_MS = 15_000;
+
+/** Fetches a public address from this browser, without cookies. Throws an Error with a message for the reader. */
+export async function fetchLive(address: string, accept: string | undefined, cancel: AbortSignal): Promise<string> {
+  const url = new URL(address);
+  if (url.protocol !== 'https:') throw new Error('Only https addresses can be fetched here.');
+  const signal = AbortSignal.any([cancel, AbortSignal.timeout(LIVE_TIMEOUT_MS)]);
+  try {
+    const res = await window.fetch(url, {
+      mode: 'cors',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      cache: 'no-store',
+      headers: accept ? { Accept: accept } : {},
+      signal,
+    });
+    if (!res.ok) throw new LiveError(`${url.hostname} answered with error ${res.status}.`);
+    const reader = res.body?.getReader();
+    const decoder = new TextDecoder();
+    let text = '';
+    let size = 0;
+    for (let part = await reader?.read(); part && !part.done; part = await reader?.read()) {
+      size += part.value.byteLength;
+      if (size > LIVE_MAX_BYTES) {
+        void reader?.cancel();
+        throw new LiveError(`The answer from ${url.hostname} is too large for this page.`);
+      }
+      text += decoder.decode(part.value, { stream: true });
+    }
+    text += decoder.decode();
+    if (!text.trim()) throw new LiveError(`${url.hostname} sent an empty answer.`);
+    return text;
+  } catch (err) {
+    if (err instanceof LiveError || cancel.aborted) throw err;
+    if (signal.aborted) throw new LiveError(`${url.hostname} took too long to answer.`);
+    // The browser does not tell a page why: a site that does not allow it looks the same as a lost connection.
+    throw new LiveError(`Your browser could not read ${url.hostname}. Most likely that site does not let other web pages read it.`);
+  }
+}
+
+export class LiveError extends Error {}
+
 function guessContentType(body: string): string {
   const t = body.trimStart();
   if (/^[{[]/.test(t)) return 'application/json';
@@ -92,7 +135,7 @@ function guessContentType(body: string): string {
   return t.startsWith('<') ? 'text/html' : 'text/plain';
 }
 
-// ── Lazy Same-Origin Gzip WASI Reactor Loader (Zero External Network Calls) ─────────────────────
+// ── Lazy Same-Origin Gzip WASI Reactor Loader (Same Origin Only) ─────────────────────
 
 interface CoreWasmExports extends WebAssembly.Exports {
   memory: WebAssembly.Memory;
@@ -193,7 +236,7 @@ export async function loadPlaygroundWasmReactor(): Promise<{ exports: CoreWasmEx
 
   reactorPromise = (async () => {
     const t0 = performance.now();
-    // Strict Security Invariant: ONLY fetch the fixed same-origin static WASM bundle; never fetch user URLs.
+    // Strict Security Invariant: ONLY fetch the fixed same-origin static WASM bundle; fetchLive is the only function that asks other sites.
     const assetUrl: string = SAME_ORIGIN_WASM_ASSET_PATH;
     if (assetUrl !== '/wasm/edgefetch-core.wasm.gz') {
       throw new Error('Security invariant violation: unexpected asset path');
