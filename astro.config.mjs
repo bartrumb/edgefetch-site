@@ -61,6 +61,7 @@ export default defineConfig({
                   items: [
                       { label: 'Run a hub', slug: 'guides/deploy-hub' },
                       { label: 'Run nodes', slug: 'guides/workers' },
+                      { label: 'Admin console', slug: 'guides/admin-console' },
                       { label: 'Home Assistant', slug: 'guides/home-assistant' },
                       { label: 'Verify a release', slug: 'guides/verify-release' },
                       { label: 'Troubleshooting', slug: 'guides/troubleshooting' },
