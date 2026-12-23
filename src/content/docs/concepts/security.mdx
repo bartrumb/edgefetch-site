@@ -3,6 +3,8 @@ title: Security
 description: What EdgeFetch protects against when an agent picks the URLs, and what it leaves to you.
 ---
 
+import Lanes from '../../../components/visuals/Lanes.astro';
+
 An agent or a web page chooses the addresses EdgeFetch fetches, and strangers write the pages. EdgeFetch treats both as
 hostile.
 
@@ -15,6 +17,28 @@ through.
 
 A page in the browser is held to the same rule: Chromium has no DNS of its own, and all its traffic goes through a local
 proxy that checks the address.
+
+<Lanes
+  caption="The address is checked when EdgeFetch connects, not only when it reads the name."
+  lanes={[
+    {
+      title: 'A public website',
+      steps: [
+        { icon: 'page', title: 'example.com', text: 'an ordinary link' },
+        { icon: 'search', title: 'Look up the address', text: 'it is public' },
+        { icon: 'globe', title: 'Connected', text: 'the page is read' },
+      ],
+    },
+    {
+      title: 'A name that points into your network', tone: 'stop',
+      steps: [
+        { icon: 'page', title: 'A bad link', text: 'written by a stranger' },
+        { icon: 'search', title: 'Look up the address', text: 'it is your router, 192.168.1.1' },
+        { icon: 'stop', title: 'Refused', text: 'nothing is sent' },
+      ],
+    },
+  ]}
+/>
 
 Two settings weaken this, and both are off. `--allow-private` opens your local network for a node you run.
 With a `socks5h://` proxy, the proxy looks up the names, so EdgeFetch cannot check the address.

@@ -3,6 +3,9 @@ title: Architecture
 description: What the command line, the hub and the nodes do, and what happens to one request.
 ---
 
+import HubMap from '../../../components/visuals/HubMap.astro';
+import StepFlow from '../../../components/visuals/StepFlow.astro';
+
 EdgeFetch is one Go program with several roles.
 
 - On its own it is a command-line tool and a local MCP server. It needs no hub.
@@ -10,10 +13,7 @@ EdgeFetch is one Go program with several roles.
 - A node fetches pages, renders them when needed, and turns them into Markdown or JSON. It connects out to the hub over a
   WebSocket, so it needs no open port.
 
-```
- Claude Code, Cursor, scripts ── HTTP or MCP ──▶  hub  ◀── WebSocket, outbound ── node at home
-                                                       ◀── WebSocket, outbound ── node on a server
-```
+<HubMap caption="One request goes out through a node, and the answer comes back the same way." services />
 
 There is a second hub for Cloudflare Workers. It is a thin TypeScript layer around the same Go code, compiled to
 WebAssembly, so both hubs convert a page the same way. It does not fetch pages. Only nodes do that. The Cloudflare hub
@@ -21,6 +21,21 @@ itself calls the services you connect: search providers, language models, MCP se
 `company` and `catalog`.
 
 ## One request
+
+<StepFlow
+  caption="From a URL to clean text. The boxes at the side show where a request can end early."
+  steps={[
+    { icon: 'agent', title: 'Your AI asks for a page', text: 'It calls scrape with a URL.' },
+    { icon: 'store', title: 'Is there a fresh copy?', text: 'The hub looks in its storage first.', exit: { when: 'Yes', then: 'Answered from storage', good: true } },
+    { icon: 'recipe', title: 'Does an adapter know the site?', text: 'If so, it points to the site’s API or feed.' },
+    { icon: 'node', title: 'The hub picks a node', text: 'One site stays with one node for a while.', exit: { when: 'No node (Cloudflare hub)', then: '503 no_agents' } },
+    { icon: 'robot', title: 'The node checks and waits', text: 'robots.txt, its turn, and a public address.', exit: { when: 'Not allowed', then: 'Blocked, with the reason' } },
+    { icon: 'browser', title: 'The page is read', text: 'In Chromium if it needs JavaScript.' },
+    { icon: 'text', title: 'Clean Markdown comes back', text: 'A long result is stored, to read in parts.', exit: { when: 'Done', then: 'Your AI has the text', good: true } },
+  ]}
+/>
+
+The same steps in more detail:
 
 1. An agent calls `scrape` with a URL.
 2. The hub returns a stored copy if it has a fresh one.

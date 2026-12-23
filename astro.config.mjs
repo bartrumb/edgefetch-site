@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import starlight from '@astrojs/starlight';
-import { dataTokens } from './src/lib/data-tokens.mjs';
+import { dataTokens, dataTokensInMdx } from './src/lib/data-tokens.mjs';
 
 const repo = 'https://github.com/bartrumb/edgefetch';
 
@@ -10,6 +10,7 @@ const repo = 'https://github.com/bartrumb/edgefetch';
 export default defineConfig({
   site: 'https://edgefetch.dev',
   markdown: { processor: satteri({ mdastPlugins: [dataTokens] }) },
+  vite: { plugins: [dataTokensInMdx] },
   // Pages that were merged into others. Keep these: the old addresses are linked from releases and search results.
   redirects: {
       '/deploy/one-click/': '/guides/deploy-hub/',

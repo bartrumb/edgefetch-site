@@ -3,8 +3,12 @@ title: Run nodes
 description: Connect nodes to your hub with Docker, the binary, Home Assistant or Kubernetes, and sign their requests.
 ---
 
+import HubMap from '../../../components/visuals/HubMap.astro';
+
 Nodes fetch and render pages. A node connects out to the hub over TLS and waits for work, so it needs no open port and
 works behind a home router or carrier-grade NAT.
+
+<HubMap caption="Each node connects out to the hub. Nothing on the internet connects in to the node." nodes={['Raspberry Pi', 'Home Assistant', 'Server']} />
 
 Every node needs three settings:
 

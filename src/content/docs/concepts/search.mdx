@@ -3,6 +3,8 @@ title: Search
 description: Which search providers EdgeFetch can use, how results are merged and reranked, and what a search costs.
 ---
 
+import SearchMerge from '../../../components/visuals/SearchMerge.astro';
+
 `search` and `POST /v1/search` send a query to the search providers your hub has keys for, merge the results and return
 titles, addresses and snippets. EdgeFetch has no search index of its own. Without a provider, only searches within one
 site, Wikipedia and your own collections work.
@@ -19,6 +21,8 @@ site, Wikipedia and your own collections work.
 | Ceramic | `CERAMIC_API_KEY` | Only when a request names it |
 
 ## How a search runs
+
+<SearchMerge />
 
 1. The query is sorted into news, documentation, academic, reference or general. News goes to the providers with the
    freshest index first.

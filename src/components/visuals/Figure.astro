@@ -1,0 +1,63 @@
+---
+// The frame around each moving picture: a caption, and a pause button that src/lib/motion.ts turns on.
+interface Props {
+  caption: string;
+  label?: string;
+}
+const { caption, label } = Astro.props;
+---
+
+<figure class="ef-fig not-content" data-motion aria-label={label}>
+  <div class="room"><slot /></div>
+  <figcaption>
+    <span>{caption}</span>
+    <button type="button" class="ef-motion-btn" aria-label="Pause or play the animation" hidden>Pause</button>
+  </figcaption>
+</figure>
+
+<script>
+  import '../../lib/motion';
+</script>
+
+<style>
+  .ef-fig {
+    margin: 1.5rem 0 2rem;
+    padding: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.65rem;
+    background: color-mix(in srgb, var(--sl-color-gray-6) 45%, transparent);
+  }
+  /* The pictures lay themselves out by the room they get here, because the sidebar takes some of the screen. */
+  .room {
+    container-type: inline-size;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 1.9rem;
+    margin-top: 0.85rem;
+    font-size: var(--sl-text-sm);
+    line-height: 1.5;
+    color: var(--sl-color-gray-3);
+  }
+  button {
+    flex: none;
+    min-width: 4rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    font: inherit;
+    font-size: var(--sl-text-xs);
+    cursor: pointer;
+  }
+  button:hover {
+    border-color: var(--sl-color-accent);
+  }
+  button[hidden] {
+    display: none;
+  }
+</style>
