@@ -1,6 +1,6 @@
 ---
 title: Run a hub
-description: Run an EdgeFetch hub with Docker, the Go binary, Render, Fly.io, Home Assistant or Cloudflare Workers.
+description: Run an EdgeFetch hub with Docker, the Go binary, Home Assistant or Cloudflare Workers.
 ---
 
 A hub takes requests over HTTP and MCP and hands them to nodes, which fetch the pages. There are two hubs: one is part of
@@ -10,9 +10,9 @@ the Go binary, the other runs on Cloudflare Workers.
 |---|---|---|
 | Runs on | Your server, a container, Home Assistant | Cloudflare Workers, on the paid plan ($5 a month) |
 | Fetches pages itself | Yes, when no node is available. You can turn that off. | No. Without a node, it answers `503 no_agents`. |
-| Storage | A data directory | Durable Object; R2 and D1 are optional |
-| MCP tools | {{goTools}} | {{cloudflareTools}} (adds `company` and `salaries`) |
-| Separate keys per caller | No | Yes |
+| Storage | Pure-Go data directory (file store + BM25, no SQLite) | Durable Object; R2 and D1 are optional |
+| MCP tools | {{goTools}} | {{cloudflareTools}} |
+| Separate keys per caller, dashboard node tokens, `/admin` provider secrets & connector sharing UI | No (configured via env vars) | Yes |
 
 Both need two secrets of at least 24 characters. `openssl rand -hex 24` makes a good one.
 
@@ -50,28 +50,15 @@ CALLER_TOKEN=... AGENT_TOKEN=... EDGEFETCH_DATA_DIR=./data edgefetch --mode=hub 
 Without `EDGEFETCH_DATA_DIR`, nothing survives a restart. `--mode=hub,agent` also connects the same process to another
 hub as a node.
 
-## Render and Fly.io
-
-[Deploy to Render](https://render.com/deploy?repo=https://github.com/bartrumb/edgefetch) creates both tokens and a disk.
-Afterwards, change `EDGEFETCH_PUBLIC_ORIGIN` to the address of your service. It contains a placeholder, and OAuth sign-in
-fails until you do.
-
-For Fly.io, the repository has a `fly.toml`. Set the tokens as secrets before the first deploy:
-
-```bash
-fly launch --copy-config --no-deploy
-fly secrets set CALLER_TOKEN="$(openssl rand -hex 24)" AGENT_TOKEN="$(openssl rand -hex 24)"
-fly deploy
-```
-
 ## Home Assistant
 
 The add-on can be the hub. See [Home Assistant](/guides/home-assistant/).
 
 ## Cloudflare Workers
 
-You need a Cloudflare account on the Workers Paid plan and a current Node.js. The free plan allows 10 ms of CPU time per
-request, which is too little for many pages.
+You need a Cloudflare account on the Workers Paid plan ($5 a month) and a current Node.js. The free plan allows 10 ms of CPU
+time per request, which is too little for the WebAssembly engine. Nodes connected to the Cloudflare hub must run version
+`2.9.4` or later; without a connected node, requests return `503 no_agents`.
 
 ```bash
 curl -LO https://github.com/bartrumb/edgefetch/releases/latest/download/edgefetch-hub.tar.gz
@@ -82,8 +69,9 @@ npm run deploy
 npx wrangler secret put CALLER_TOKEN
 ```
 
-`npm run deploy` downloads the matching WebAssembly engine from the release and checks its signature first. Wrangler
-prints the hub's address. Until you set the caller token, the hub refuses requests.
+`npm run deploy` downloads the matching WebAssembly engine from the release, verifies its signature, and deploys the default
+environment in `wrangler.toml` (`npm run deploy:production` deploys `-e production`). Wrangler prints the hub's address.
+Until you set the caller token, the hub refuses requests.
 
 Open `/admin` on that address, sign in, and create a token for your first node under **Fleet > Node Tokens**. Then
 [start a node](/guides/workers/).
@@ -111,9 +99,10 @@ Scraping needs no third-party key. `search` needs at least one provider: `SERPER
 
 ## More than one user
 
-Create a GitHub OAuth app and set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Set `GITHUB_OWNER_ID` to your numeric
-GitHub user ID, and list others in `GITHUB_ALLOWED_USERS`, for example `alice,@my-org`. Nobody else gets in unless you set
-`SIGNUP_MODE=open`, which admits anyone with a GitHub account. `CALLER_TOKEN` keeps working.
+Create a GitHub OAuth app and set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and a `SESSION_SECRET` of at least 24
+characters. Set `GITHUB_OWNER_ID` to your numeric GitHub user ID, and list others in `GITHUB_ALLOWED_USERS`, for example
+`alice,@my-org`. `SIGNUP_MODE=closed` admits only the owner even when `GITHUB_ALLOWED_USERS` is set; `SIGNUP_MODE=open`
+admits anyone with a GitHub account. `CALLER_TOKEN` keeps working.
 
 ## Traces
 

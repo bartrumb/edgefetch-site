@@ -1,13 +1,13 @@
 ---
 title: Home Assistant
-description: Run an EdgeFetch node or hub as a Home Assistant add-on, and the state of the EdgeFetch integration.
+description: Run an EdgeFetch node or hub as a Home Assistant add-on, and connect the EdgeFetch custom integration.
 ---
 
 There are two separate parts:
 
 - The add-on runs EdgeFetch on your Home Assistant machine, as a node for another hub or as a hub of its own.
 - The integration lets Home Assistant use a hub: web tools for a conversation agent, actions for automations, and
-  sensors that watch a page. It cannot be installed yet, see [below](#the-integration).
+  sensors that watch a page. See [below](#the-integration).
 
 ## The add-on
 
@@ -35,7 +35,8 @@ caller_key: <at least 24 characters>
 ```
 
 The add-on does not start in this mode without a `caller_key`. The hub listens on port 8080 of Home Assistant's internal
-network, and no port is opened on your home network. Its data is in `/data/hub` and is part of Home Assistant backups.
+network, and no port is opened on your home network. Its pure-Go file store and search index live in `/data/hub` (no SQLite)
+and are part of Home Assistant backups.
 
 ### Options
 
@@ -58,15 +59,15 @@ not use the host network. It cannot fetch addresses in your home network.
 
 ## The integration
 
-:::note
-The integration needs the Python package `edgefetch`, which is not published on PyPI yet. Until it is, Home Assistant
-cannot set the integration up. This section describes version 0.1.0 of the
-[source](https://github.com/bartrumb/edgefetch-homeassistant).
-:::
+Install the custom integration from [bartrumb/edgefetch-homeassistant](https://github.com/bartrumb/edgefetch-homeassistant)
+via the Home Assistant Marketplace (or add `https://github.com/bartrumb/edgefetch-homeassistant` as a custom integration
+repository). The async HTTP client is bundled directly in the integration with no external package requirements.
 
-It needs Home Assistant 2026.11 or later and a hub. You enter the hub's address and a caller key. On the Cloudflare hub,
-create a key in `/admin` under **Access** with the scope `fetch`. Add `admin-read` if you want a sensor with the number of
-connected nodes. A hub that runs as an add-on is found automatically and asks only for its `caller_key`.
+It needs Home Assistant 2026.11 or later and a hub. You enter the hub's address and a caller key:
+- On the **Cloudflare hub**, create a named caller key (`ef_<prefix>_<secret>`) in `/admin` under **Access** with the
+  scope `fetch` (add `admin-read` if you want a sensor with the number of connected nodes).
+- On the **Home Assistant add-on (`mode: hub`)** or **self-hosted Go hub**, enter your `caller_key` / `CALLER_TOKEN`. A hub
+  running as an add-on is discovered automatically via Supervisor discovery and asks only for its `caller_key`.
 
 ### Tools for a conversation agent
 

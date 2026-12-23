@@ -18,9 +18,10 @@ the person who runs the software:
   can act as a node. It does not read `robots.txt` at all. This mode is off until the user turns it on.
 
 To list your own sites, set `ROBOTS_BYPASS_HOSTS` on the hub or add them under **Settings** in `/admin`. The node needs
-the same hosts in `EDGEFETCH_ROBOTS_BYPASS_HOSTS` (the Home Assistant add-on calls it `robots_bypass_hosts`). For any
-other host, `respectRobots: false` gets `400 robots_required`. The list accepts public host names only, and the
-private-network checks still apply. Adapters marked `strict_robots` ignore the list.
+the same hosts in `EDGEFETCH_ROBOTS_BYPASS_HOSTS` (the Home Assistant add-on calls it `robots_bypass_hosts`). Both accept
+exact public host names, `*.example.com` wildcards, or `*` for all external public domains, and explicit entries or `*` also
+override `strict_robots` adapters when a caller passes `respectRobots: false`. For any other host, `respectRobots: false`
+gets `400 robots_required`. Private-network SSRF checks and per-host pacing always remain enforced.
 
 ## robots.txt
 
@@ -33,7 +34,8 @@ adapter uses, and for each page a browser opens.
 | 2xx | Parsed, up to 1 MiB, and cached for up to 24 hours |
 | 4xx other than 429 | Everything is allowed |
 | More than five redirects | Everything is allowed |
-| 429, 5xx, timeout or network error | Everything is disallowed for 60 seconds |
+| 429 or 5xx | Everything is disallowed for 60 seconds |
+| Timeout or network error | Allowed (only rules that arrived apply) |
 
 `Content-Signal: ai-input=no` is treated as a refusal for the user agents it applies to.
 
@@ -45,11 +47,10 @@ handed to another node or an outside service.
 - Each node waits at least 1 second between requests to one host, plus up to 0.4 seconds at random. The owner can make
   this longer, not shorter. A longer `Crawl-delay` wins, up to 30 seconds.
 - On the Cloudflare hub, at most 5 calls to one host run at once across all nodes, and they start at least 1 second apart.
-- A hub keeps sending one host to the same node, so the site sees one address: for 30 minutes on the Cloudflare hub, for
-  10 minutes on the Go hub.
+- Both hubs keep sending one host to the same node for 30 minutes, so the site sees one address.
 - After a `429`, a node tries again only when the wait is 30 seconds or less, and at most three times in total.
-  Otherwise the caller gets the `429`. The Cloudflare hub waits out the delay before it uses another node for that host.
-  A node respects `Retry-After` up to 5 minutes.
+  Otherwise the caller gets the `429`. Both hubs wait out `Retry-After` before trying another node for that host and keep
+  the first node away from it for five minutes. A node respects `Retry-After` up to 5 minutes.
 - Five failures in a row within a minute stop requests to that host for 30 seconds.
 
 ## CAPTCHAs, bot checks and payment
@@ -65,7 +66,7 @@ A `402 Payment Required` is reported with its price and terms. EdgeFetch never p
 Wikimedia's `robots.txt` allows articles and disallows the search page and most API paths, so EdgeFetch reads articles
 only. To find one, use `search` with `site:en.wikipedia.org`.
 
-On the Cloudflare hub, a caller can fetch 200 articles per Wikimedia host in an hour. After that the answer is
+On both hubs, a caller can fetch 200 articles per Wikimedia host in an hour. After that the answer is
 `use_bulk_channel`, with links to [Wikimedia Enterprise](https://enterprise.wikimedia.com/) and the
 [dumps](https://dumps.wikimedia.org/).
 

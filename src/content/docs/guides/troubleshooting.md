@@ -16,7 +16,7 @@ that has no sandbox unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1`.
 | Reason | Meaning |
 |---|---|
 | `robots` | `robots.txt` disallows the path |
-| `robots_unreachable` | `robots.txt` could not be read. EdgeFetch tries again after a minute. |
+| `robots_unreachable` | `/robots.txt` returned HTTP `429` or `5xx`. EdgeFetch caches the refusal for 60 seconds (timeouts and network errors allow the page). |
 | `content-signal` | The site sends `Content-Signal: ai-input=no` |
 | `challenge` | The site showed a CAPTCHA or bot check |
 
@@ -25,8 +25,8 @@ EdgeFetch stops there by design. Look for an API or a feed, or ask the site. If 
 
 ## 503 no_agents
 
-The Cloudflare hub has no connected node, and it does not fetch pages itself. Look for `agent_startup` in the node's log.
-The hub address must start with `https://` or `wss://`.
+The Cloudflare hub has no connected node on version `2.9.4` or later, and it does not fetch pages itself. Look for
+`agent_startup` in the node's log. The hub address must start with `https://` or `wss://`.
 
 ## A node gets 401
 

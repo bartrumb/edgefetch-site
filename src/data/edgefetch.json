@@ -1,5 +1,5 @@
 {
-  "version": "2.9.3",
+  "version": "2.9.5",
   "adapters": 491,
   "platformAdapters": 160,
   "categories": {
@@ -56,6 +56,8 @@
       "search_artifact",
       "jobs",
       "find_extractors",
+      "company",
+      "salaries",
       "catalog",
       "agent",
       "discover_mcps",

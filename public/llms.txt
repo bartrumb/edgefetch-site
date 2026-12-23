@@ -10,9 +10,9 @@
 
 ## Guides
 
-- [Run a hub](https://edgefetch.dev/guides/deploy-hub/): Docker, binary, Render, Fly.io, Home Assistant, Cloudflare Workers
+- [Run a hub](https://edgefetch.dev/guides/deploy-hub/): Docker, binary, Home Assistant, Cloudflare Workers
 - [Run nodes](https://edgefetch.dev/guides/workers/): Docker, binary, Kubernetes, settings, signed requests
-- [Home Assistant](https://edgefetch.dev/guides/home-assistant/): The add-on, and the state of the integration
+- [Home Assistant](https://edgefetch.dev/guides/home-assistant/): The add-on and custom integration
 - [Verify a release](https://edgefetch.dev/guides/verify-release/): Signature, checksum and build attestation
 - [Troubleshooting](https://edgefetch.dev/guides/troubleshooting/): Common problems, traces, bug reports
 

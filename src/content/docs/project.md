@@ -5,18 +5,19 @@ description: Where the project stands, what the licenses allow, where the docume
 
 ## Status
 
-EdgeFetch started in November 2026. One person maintains it, and most of the code was written with AI coding agents. The
-current version is {{version}}. Releases are frequent; the
+EdgeFetch started in November 2026. One person maintains it, and most changes were written and merged by AI coding agents
+under the maintainer's CI gates; `main` now requires maintainer review of pull requests from an unprivileged agent account,
+and releases require human approval before they are signed. The current version is {{version}}. Releases are frequent; the
 [changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md) lists them.
 
 ## License
 
-The command line, nodes, SDKs and adapters are [MIT](https://github.com/bartrumb/edgefetch/blob/main/LICENSE).
+The command line, self-hosted Go hub (`internal/hub/`), nodes, SDKs and site adapters (`internal/extract/adapters/`) are
+[MIT](https://github.com/bartrumb/edgefetch/blob/main/LICENSE).
 
-The Cloudflare hub, in `hub/`, is [FSL-1.1-MIT](https://github.com/bartrumb/edgefetch/blob/main/hub/LICENSE), except for
-`hub/src/extractors/`, which is MIT. You can read, change and run it yourself or inside your organization, but not sell it
-as a competing service. Each release becomes MIT two years after it ships. This is not an open source license by the OSI's
-definition.
+The Cloudflare Workers hub (`hub/`) is [FSL-1.1-MIT](https://github.com/bartrumb/edgefetch/blob/main/hub/LICENSE). You can
+read, change and run it yourself or inside your organization, but not sell it as a competing service. Each release becomes
+MIT two years after it ships. This is not an open source license by the OSI's definition.
 
 EdgeFetch and its raven logo are trademarks of Brett Bartrum. The licenses do not cover the name or the logo.
 

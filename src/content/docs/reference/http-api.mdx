@@ -39,8 +39,8 @@ one [on this site](/openapi.json).
 
 <Endpoints />
 
-`company` and `salaries` exist only on the Cloudflare hub. `POST /mcp` is the MCP endpoint, and `GET /health` answers
-without a token.
+All endpoints above work on both the self-hosted Go hub and the Cloudflare hub. `POST /mcp` is the MCP endpoint, and
+`GET /health` answers without a token.
 
 ## Examples
 
@@ -67,8 +67,8 @@ curl -s "$EDGEFETCH_URL/v1/collections/edgefetch-docs/search?q=seccomp" \
 
 Each client is one file without dependencies. Copy it into your project:
 [`edgefetch-client.ts`](https://github.com/bartrumb/edgefetch/blob/main/sdk/ts/edgefetch-client.ts) or
-[`edgefetch_client.py`](https://github.com/bartrumb/edgefetch/blob/main/sdk/py/edgefetch_client.py). They are not on npm or
-PyPI.
+[`edgefetch_client.py`](https://github.com/bartrumb/edgefetch/blob/main/sdk/py/edgefetch_client.py). For an async `aiohttp`
+Python client, install directly from GitHub (`pip install "git+https://github.com/bartrumb/edgefetch-python.git"`).
 
 ```ts
 import { EdgeFetchClient } from './edgefetch-client.ts';

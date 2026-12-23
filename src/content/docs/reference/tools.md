@@ -7,7 +7,7 @@ How many tools you get depends on what you connect to:
 
 - The Cloudflare hub has {{cloudflareTools}}, listed below. A tool appears only if the hub has what it needs. For example,
   `search_collection` needs the `SEARCH` database.
-- The Go hub (`edgefetch --mode=hub`) has {{goTools}}: all of them except `company` and `salaries`.
+- The Go hub (`edgefetch --mode=hub`) has all {{goTools}} tools, the same set as the Cloudflare hub.
 - The local server (`edgefetch mcp`) has five: `scrape`, `fetch_url`, `fetch_batch`, `map` and `doctor`.
 
 Your client shows every parameter with a description. The tables here say what each tool is for and where its limits are.
@@ -16,7 +16,7 @@ Your client shows every parameter with a description. The tables here say what e
 
 | Tool | What it does | Limits | Scope |
 |---|---|---|---|
-| `scrape` | Reads a page, PDF, feed, OpenAPI file or Jupyter notebook as Markdown with title, links and metadata | 1 URL | `crawl:fetch` |
+| `scrape` | Reads a page, PDF, feed, OpenAPI file or Jupyter notebook as Markdown with title, links, source provenance and freshness headers | 1 to 15 URLs (`url` or `urls`) | `crawl:fetch` |
 | `extract` | Returns the passages that match a question | 1 to 20 URLs, up to 10 passages each | `crawl:fetch` |
 | `interact` | Clicks, types and scrolls in a browser, then returns the page or a screenshot | 25 actions per call | `crawl:fetch` |
 | `fetch_url` | Returns the raw response, for APIs and files | 1 URL | `crawl:fetch` |
@@ -44,8 +44,8 @@ With only `crawl:read`, `search` skips the options that fetch pages, such as `in
 | Tool | What it does | Scope |
 |---|---|---|
 | `jobs` | Searches companies' official job boards, or checks whether saved job links are still open | `crawl:fetch` |
-| `salaries` | Summarizes the pay ranges that employers published for a job title. Cloudflare hub only. | `crawl:fetch` |
-| `company` | Builds a company profile from its website, Wikidata, SEC filings, GitHub and its job board. Each field names its source. Cloudflare hub only. | `crawl:fetch` |
+| `salaries` | Summarizes the pay ranges that employers published for a job title | `crawl:fetch` |
+| `company` | Builds a company profile from its website, Wikidata, SEC filings, GitHub and its job board. Each field names its source. | `crawl:fetch` |
 | `catalog` | Reads the product list of a public Shopify or WooCommerce shop | `crawl:fetch` |
 | `find_extractors` | Finds the [adapter](/adapters/) for a site or topic | `crawl:read` |
 

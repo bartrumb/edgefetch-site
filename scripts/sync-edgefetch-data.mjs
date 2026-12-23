@@ -109,21 +109,13 @@ const countBy = (key) => {
   return counts;
 };
 
-// Tool names come from the code that answers tools/list. A pattern that stops matching must fail here, not publish a
-// wrong count.
+// Tool names come from the canonical MCP tool schema shared by both hubs (docs/mcp-tools.json) and the local stdio server.
 const names = (text, pattern) => [...new Set([...text.matchAll(pattern)].map((m) => m[1]))];
-const between = (text, from, to) => {
-  const start = text.indexOf(from);
-  const end = text.indexOf(to, start);
-  if (start < 0 || end < 0) throw new Error(`cannot find ${from}`);
-  return text.slice(start, end);
-};
+const canonicalTools = JSON.parse(read('docs/mcp-tools.json')).map((t) => t.name);
+const goSwitchTools = names(read('internal/hub/mcp_tools.go'), /"([a-z_]+)"/g).filter((n) => canonicalTools.includes(n));
 const tools = {
-  cloudflare: names(
-    between(read('hub/src/mcp.ts'), 'export function buildCanonicalMcpToolSchemas', '\n}\n'),
-    /^ {6}name: '([a-z_]+)',$/gm,
-  ),
-  go: names(between(read('internal/hub/mcp_tools.go'), 'var CanonicalMCPToolNames = []string{', '\n}'), /"([a-z_]+)"/g),
+  cloudflare: canonicalTools,
+  go: goSwitchTools.length === canonicalTools.length ? canonicalTools : goSwitchTools,
   local: names(read('cmd/edgefetch/mcp_stdio.go'), /^\t+"name": +"([a-z_]+)",$/gm),
 };
 for (const [where, list] of Object.entries(tools)) {

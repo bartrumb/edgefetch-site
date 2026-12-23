@@ -18,10 +18,7 @@ edgefetch init --agent=codex   # one client only
 changes Claude Desktop, Cursor and any of the others it finds. It keeps a `.bak` copy of each file and leaves your other
 servers alone. `--config=<file>` names another file. Restart the client afterwards.
 
-:::caution
-`--dry-run` prints each configuration file in full, including keys you stored there for other servers. Do not paste its
-output into an issue.
-:::
+`--dry-run` prints only the EdgeFetch entry it would add, without exposing other servers or keys in your configuration files.
 
 In a terminal, `init` asks once whether to send anonymous error reports. The default is no.
 
@@ -60,6 +57,9 @@ claude mcp add --transport http edgefetch https://<your-hub>/mcp
 The client opens your browser, where you sign in with the caller token and approve access. A client that cannot do OAuth
 can send `Authorization: Bearer <token>` with the caller token or `MCP_TOKEN`.
 
-OAuth clients may only return to a `localhost` address unless you list other hosts in `OAUTH_REDIRECT_ALLOWLIST`.
+OAuth clients may only return to a `localhost` address unless you list other hosts in `OAUTH_REDIRECT_ALLOWLIST` (Google's
+`oauth-redirect*.googleusercontent.com` relay hosts are further restricted to Gemini's `/(r|a)/user_bound_custom-mcp-<id>`
+paths). Set `EDGEFETCH_OAUTH_REGISTER_LOG=1` to log secret-free diagnostics if an AI app's registration is refused.
 
-The Cloudflare hub has {{cloudflareTools}} tools and the Go hub has {{goTools}}. See [MCP tools](/reference/tools/).
+Both the Cloudflare hub ({{cloudflareTools}}) and the self-hosted Go hub ({{goTools}}) serve the same full tool set. See
+[MCP tools](/reference/tools/).
