@@ -1,0 +1,14 @@
+WEBVTT
+
+00:00:00.200 --> 00:00:03.380
+Access rules control what people can use.
+
+00:00:03.380 --> 00:00:08.330
+Here, we block the agent tool for
+everyone, then block the crawl routes.
+
+00:00:08.600 --> 00:00:10.970
+Rules never lock out the hub's owner.
+
+00:00:10.970 --> 00:00:12.920
+Delete a rule to lift the block.
