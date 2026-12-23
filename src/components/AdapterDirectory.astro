@@ -94,6 +94,7 @@ const kindLabel: Record<Adapter['kind'], string> = {
             <code>{a.domains.slice(0, 4).join(', ')}</code>
             {a.domains.length > 4 && ` +${a.domains.length - 4} more`}
           </span>
+          <a href={`/adapters/playground/?adapter=${a.id}`}>try it</a>
           {a.examples[0] && (
             <a href={a.examples[0]} rel="nofollow noopener noreferrer">
               example

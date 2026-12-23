@@ -1,31 +1,64 @@
 ---
-import { PLAYGROUND_PRESETS } from '../lib/adapter-playground-client';
+// Rendered from src/data/adapters.json. The recipes and samples are in public/playground/, one file per adapter.
+// scripts/sync-edgefetch-data.mjs writes both. Do not hand-edit them.
+import data from '../data/adapters.json';
+import type { PlaygroundAdapterEntry } from '../lib/adapter-playground-client';
 
-const first = PLAYGROUND_PRESETS[0]!;
-const contentTypes = [
-  ['application/json', 'JSON'],
-  ['text/html', 'HTML'],
-  ['text/csv', 'CSV'],
-  ['application/xml', 'XML'],
+const index: PlaygroundAdapterEntry[] = data.adapters
+  .map((a) => ({ id: a.id, name: a.name, category: a.category, domains: a.domains, example: a.examples[0] }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+const popular = [
+  ['steam-store', 'Steam'],
+  ['reddit-thread', 'Reddit'],
+  ['npm-registry', 'npm'],
+  ['arxiv', 'arXiv'],
+  ['hackernews', 'Hacker News'],
+  ['stackexchange-qa', 'Stack Overflow'],
+  ['weather-gov', 'Weather.gov'],
+  ['sec-edgar', 'SEC filings'],
 ];
+for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error(`playground: no adapter ${id}`);
 ---
 
 <div class="ef-playground-root not-content" id="ef-playground">
   <noscript><p class="ef-pg-note">This page needs JavaScript to run the engine.</p></noscript>
+  <script is:inline type="application/json" id="ef-pg-index" set:html={JSON.stringify(index).replace(/</g, '\\u003c')} />
 
-  <div class="ef-pg-row" role="group" aria-label="Example">
-    <span class="ef-pg-label">Example</span>
-    {PLAYGROUND_PRESETS.map((p, i) => (
-      <button type="button" class="ef-pg-btn ef-pg-example" data-preset={p.id} aria-pressed={String(i === 0)}>
-        {p.label}
-      </button>
-    ))}
+  <div class="ef-pg-find">
+    <label for="ef-pg-q">Paste a web address, or search {index.length} adapters by name</label>
+    <div class="ef-pg-combo">
+      <input
+        id="ef-pg-q"
+        type="text"
+        role="combobox"
+        aria-expanded="false"
+        aria-controls="ef-pg-list"
+        aria-autocomplete="list"
+        placeholder="https://www.reddit.com/r/… or Shopify"
+        spellcheck="false"
+        autocomplete="off"
+        autocapitalize="off"
+      />
+      <ul id="ef-pg-list" role="listbox" aria-label="Adapters" hidden></ul>
+    </div>
+    <div class="ef-pg-row" role="group" aria-label="Popular adapters">
+      {popular.map(([id, label]) => (
+        <button type="button" class="ef-pg-btn ef-pg-popular" data-id={id} aria-pressed="false">{label}</button>
+      ))}
+    </div>
   </div>
-  <p id="ef-pg-summary" class="ef-pg-note">{first.summary}</p>
 
-  <div class="ef-pg-row" role="group" aria-label="Things to try">
-    <span class="ef-pg-label">Try it</span>
-    <button type="button" id="ef-pg-try" class="ef-pg-btn">{first.tryIt.button}</button>
+  <div id="ef-pg-found" class="ef-pg-found" role="status">
+    <h2 id="ef-pg-name">Loading…</h2>
+    <p id="ef-pg-about"></p>
+    <p id="ef-pg-real" hidden>To read the real page, run <code id="ef-pg-cmd"></code></p>
+  </div>
+
+  <div class="ef-pg-row">
+    <label class="ef-pg-field ef-pg-grow" id="ef-pg-sample-field">
+      <span>Sample page</span>
+      <select id="ef-pg-sample"></select>
+    </label>
     <button type="button" id="ef-pg-neg" class="ef-pg-btn">Send an error page</button>
     <button type="button" id="ef-pg-reset" class="ef-pg-btn">Start over</button>
   </div>
@@ -38,44 +71,17 @@ const contentTypes = [
   <div class="ef-pg-grid">
     <section class="ef-pg-card" aria-labelledby="ef-pg-h1">
       <h2 id="ef-pg-h1"><span class="ef-pg-num">1</span> What the website sent</h2>
-      <div class="ef-pg-request">
-        <label class="ef-pg-field ef-pg-grow">
-          <span>Address you asked for</span>
-          <input id="ef-pg-url" type="url" value={first.url} spellcheck="false" autocomplete="off" />
-        </label>
-        <label class="ef-pg-field">
-          <span>Format</span>
-          <select id="ef-pg-ct">
-            {contentTypes.map(([v, l]) => (
-              <option value={v} selected={v === first.contentType}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
       <textarea
         id="ef-pg-body"
         class="ef-pg-code"
-        aria-label="Sample response from the website"
+        aria-label="Sample response from the website. You can paste your own."
         spellcheck="false"
         autocomplete="off"
-        autocapitalize="off">{first.fixtureBody}</textarea>
+        autocapitalize="off"></textarea>
     </section>
 
-    <section class="ef-pg-card" aria-labelledby="ef-pg-h2">
-      <h2 id="ef-pg-h2"><span class="ef-pg-num">2</span> The adapter (you can edit it)</h2>
-      <textarea
-        id="ef-pg-yaml"
-        class="ef-pg-code"
-        aria-label="Adapter recipe in YAML"
-        spellcheck="false"
-        autocomplete="off"
-        autocapitalize="off">{first.yaml}</textarea>
-    </section>
-
-    <section class="ef-pg-card ef-pg-result" aria-labelledby="ef-pg-h3">
-      <h2 id="ef-pg-h3"><span class="ef-pg-num">3</span> What your AI agent gets</h2>
+    <section class="ef-pg-card" aria-labelledby="ef-pg-h3">
+      <h2 id="ef-pg-h3"><span class="ef-pg-num">2</span> What your AI agent gets</h2>
       <div class="ef-pg-tabs" role="tablist" aria-label="Result">
         <button type="button" role="tab" id="ef-pg-tab-md" aria-controls="ef-pg-out" aria-selected="true" data-view="markdown">Text (Markdown)</button>
         <button type="button" role="tab" id="ef-pg-tab-records" aria-controls="ef-pg-out" aria-selected="false" tabindex="-1" data-view="records">Data (JSON)</button>
@@ -84,37 +90,63 @@ const contentTypes = [
       <pre id="ef-pg-out" class="ef-pg-code" role="tabpanel" aria-labelledby="ef-pg-tab-md" tabindex="0"></pre>
     </section>
   </div>
+
+  <details class="ef-pg-card" id="ef-pg-recipe">
+    <summary>See or edit the recipe (YAML)</summary>
+    <p class="ef-pg-note">Change it and the result above updates as you type.</p>
+    <textarea
+      id="ef-pg-yaml"
+      class="ef-pg-code"
+      aria-label="Adapter recipe in YAML"
+      spellcheck="false"
+      autocomplete="off"
+      autocapitalize="off"></textarea>
+  </details>
 </div>
 
 <script>
   import {
+    adaptersForHost,
+    asAddress,
     evaluateFixtureInBrowserWasm,
+    loadAdapterFile,
     loadPlaygroundWasmReactor,
-    PLAYGROUND_PRESETS,
-    validatePlaygroundManifestYaml,
+    parseRecipe,
+    withLineNumber,
+    type PlaygroundAdapterEntry,
+    type PlaygroundAdapterFile,
+    type WasmFixtureEvalResponse,
   } from '../lib/adapter-playground-client';
 
   const root = document.getElementById('ef-playground');
   if (root) {
     const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-    const summary = byId('ef-pg-summary');
-    const tryBtn = byId<HTMLButtonElement>('ef-pg-try');
+    const index = JSON.parse(byId('ef-pg-index').textContent || '[]') as PlaygroundAdapterEntry[];
+    const query = byId<HTMLInputElement>('ef-pg-q');
+    const list = byId('ef-pg-list');
+    const name = byId('ef-pg-name');
+    const about = byId('ef-pg-about');
+    const real = byId('ef-pg-real');
+    const command = byId('ef-pg-cmd');
+    const sampleField = byId('ef-pg-sample-field');
+    const samplePick = byId<HTMLSelectElement>('ef-pg-sample');
     const negBtn = byId<HTMLButtonElement>('ef-pg-neg');
     const status = byId('ef-pg-status');
     const statusHead = byId('ef-pg-status-head');
     const statusText = byId('ef-pg-status-text');
     const yaml = byId<HTMLTextAreaElement>('ef-pg-yaml');
-    const url = byId<HTMLInputElement>('ef-pg-url');
-    const format = byId<HTMLSelectElement>('ef-pg-ct');
+    const recipe = byId<HTMLDetailsElement>('ef-pg-recipe');
     const body = byId<HTMLTextAreaElement>('ef-pg-body');
     const out = byId('ef-pg-out');
-    const examples = Array.from(root.querySelectorAll<HTMLButtonElement>('.ef-pg-example'));
+    const popular = Array.from(root.querySelectorAll<HTMLButtonElement>('.ef-pg-popular'));
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
 
-    let preset = PLAYGROUND_PRESETS[0]!;
+    let current: { entry: PlaygroundAdapterEntry; file: PlaygroundAdapterFile } | undefined;
+    let pageUrl = '';
     let view = 'markdown';
     let views: Record<string, string> = {};
     let runId = 0;
+    let pickId = 0;
     let timer: number | undefined;
 
     const setStatus = (state: 'loading' | 'ok' | 'refused' | 'error', head: string, text: string) => {
@@ -124,29 +156,33 @@ const contentTypes = [
     };
     const showView = () => {
       out.textContent = views[view] ?? '';
+      out.scrollTop = 0;
     };
     // Without a result, every view says so. An old result must not look like the answer to the new input.
     const noResult = (text: string) => {
       views = { markdown: text, records: text, details: text };
       showView();
     };
+    const recipeMistake = (text: string) => {
+      setStatus('error', 'The recipe has a mistake.', text);
+      noResult('No result until the recipe is fixed.');
+    };
 
-    async function run(note = '') {
+    // ── Run the sample ──────────────────────────────────────────────────────────────────────────
+
+    async function run() {
       window.clearTimeout(timer);
       const id = ++runId;
-
-      const checked = validatePlaygroundManifestYaml(yaml.value);
-      if (!checked.ok || !checked.manifestJson) {
-        setStatus('error', 'The adapter has a mistake.', checked.error || 'The YAML is not valid.');
-        noResult('No result until the adapter is fixed.');
+      if (!body.value.trim()) {
+        setStatus('refused', 'There is no sample for this adapter.', 'Paste what the website sends into box 1.');
+        noResult('Nothing yet.');
         return;
       }
-      if (!url.value.trim().startsWith('https://')) {
-        setStatus('error', 'The address is not valid.', 'It must start with https://.');
-        noResult('No result until the address is fixed.');
+      const parsed = parseRecipe(yaml.value);
+      if (!parsed.json) {
+        recipeMistake(parsed.error || 'The YAML is not valid.');
         return;
       }
-
       try {
         await loadPlaygroundWasmReactor();
       } catch (err) {
@@ -160,25 +196,18 @@ const contentTypes = [
 
       try {
         const { response, wasmMs } = await evaluateFixtureInBrowserWasm({
-          manifestJson: checked.manifestJson,
-          url: url.value,
-          contentType: format.value,
+          manifestJson: parsed.json,
+          url: pageUrl,
           body: body.value,
         });
         if (id !== runId) return;
-
         if (!response.ok) {
-          setStatus('error', 'The adapter has a mistake.', response.validationError || 'The engine did not accept it.');
-          noResult('No result until the adapter is fixed.');
+          recipeMistake(withLineNumber(response.validationError || 'The engine did not accept it.', yaml.value));
           return;
         }
-
         const doc = response.doc;
         if (response.extracted && doc) {
-          const api = response.matchedRoute === 'twin' ? response.twin?.fetchUrl : undefined;
-          const how =
-            api && api !== url.value.trim() ? `EdgeFetch would read ${api} instead of the web page. ` : '';
-          setStatus('ok', 'It worked.', `${note || how}Converted in ${Math.max(1, Math.round(wasmMs))} ms.`);
+          setStatus('ok', 'It worked.', `Converted in ${Math.max(1, Math.round(wasmMs))} ms.`);
           const links = doc.links ?? [];
           views = {
             markdown: doc.markdown || '',
@@ -201,12 +230,8 @@ const contentTypes = [
           );
           noResult('Nothing. The adapter found no usable content.');
         } else {
-          setStatus(
-            'refused',
-            'This adapter is not for that address.',
-            'EdgeFetch would look for another adapter, or convert the page without one.',
-          );
-          noResult('Nothing. The address does not match this adapter.');
+          setStatus('refused', 'The recipe no longer matches the sample page.', pageUrl);
+          noResult('Nothing. The address does not match this recipe.');
         }
       } catch (err) {
         if (id !== runId) return;
@@ -215,60 +240,271 @@ const contentTypes = [
       }
     }
 
-    function load(next = preset) {
-      preset = next;
-      for (const b of examples) b.setAttribute('aria-pressed', String(b.dataset.preset === next.id));
-      summary.textContent = next.summary;
-      tryBtn.textContent = next.tryIt.button;
-      negBtn.hidden = !next.negativeBody;
-      yaml.value = next.yaml;
-      yaml.scrollTop = 0;
-      url.value = next.url;
-      format.value = next.contentType;
-      body.value = next.fixtureBody;
-      body.scrollTop = 0;
-      void run();
-    }
+    // ── Choose an adapter ───────────────────────────────────────────────────────────────────────
 
-    // Selects the changed words and scrolls the recipe to them.
-    function reveal(at: number, length: number) {
-      // Focus would open the keyboard on a phone and hide the result.
-      if (window.matchMedia('(pointer: fine)').matches) {
-        yaml.focus({ preventScroll: true });
-        yaml.setSelectionRange(at, at + length);
+    // Indents JSON, unless it holds a number too long for JavaScript to keep exactly.
+    const readable = (text: string) => {
+      if (!/^\s*[{[]/.test(text) || /\d{16}/.test(text)) return text;
+      try {
+        return JSON.stringify(JSON.parse(text), null, 2);
+      } catch {
+        return text;
       }
-      const lines = yaml.value.split('\n').length;
-      const line = yaml.value.slice(0, at).split('\n').length;
-      yaml.scrollTop = Math.max(0, (yaml.scrollHeight * line) / lines - yaml.clientHeight / 2);
+    };
+    // Encodes the characters that a terminal reads inside double quotes.
+    const scrapeCommand = (url: string) => `edgefetch scrape "${url.replace(/[$`"\\]/g, encodeURIComponent)}"`;
+    const short = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
+
+    function showSample(i: number) {
+      if (!current) return;
+      const sample = current.file.samples[i];
+      samplePick.value = String(i);
+      pageUrl = sample?.url || current.entry.example || '';
+      body.value = readable(sample?.body ?? '');
+      body.scrollTop = 0;
+      void run();
     }
 
-    for (const b of examples) {
-      b.addEventListener('click', () => load(PLAYGROUND_PRESETS.find((p) => p.id === b.dataset.preset)));
+    async function open(entry: PlaygroundAdapterEntry, text: string, sample = 0, address = '') {
+      const id = ++pickId;
+      let file: PlaygroundAdapterFile;
+      try {
+        file = await loadAdapterFile(entry.id);
+      } catch (err) {
+        if (id === pickId) failed(err);
+        return;
+      }
+      if (id !== pickId) return;
+      current = { entry, file };
+      name.textContent = entry.name;
+      about.textContent = text;
+      real.hidden = !address;
+      command.textContent = scrapeCommand(address);
+      for (const b of popular) b.setAttribute('aria-pressed', String(b.dataset.id === entry.id));
+      const urls = file.samples.map((s) => s.url);
+      samplePick.replaceChildren(
+        ...file.samples.map((s, i) => {
+          const twice = urls.indexOf(s.url) !== urls.lastIndexOf(s.url);
+          return new Option(short(s.url) + (twice ? ` (${s.name})` : ''), String(i));
+        }),
+      );
+      sampleField.hidden = file.samples.length === 0;
+      negBtn.hidden = !file.errorBody;
+      yaml.value = file.yaml;
+      yaml.scrollTop = 0;
+      const here = new URL(location.href);
+      here.searchParams.set('adapter', entry.id);
+      history.replaceState(history.state, '', here);
+      showSample(sample);
     }
-    byId('ef-pg-reset').addEventListener('click', () => load());
 
-    tryBtn.addEventListener('click', () => {
-      const { find, replace, result } = preset.tryIt;
-      yaml.value = preset.yaml.replace(find, replace);
-      url.value = preset.url;
-      format.value = preset.contentType;
-      body.value = preset.fixtureBody;
-      reveal(yaml.value.indexOf(replace), replace.length);
-      void run(`${result} `);
+    function failed(err: unknown) {
+      name.textContent = 'That did not load.';
+      about.textContent = `${err instanceof Error ? err.message : String(err)}. Check your connection and try again.`;
+      real.hidden = true;
+    }
+
+    const describe = (entry: PlaygroundAdapterEntry) => {
+      const sites = entry.domains.slice(0, 3).join(', ');
+      const more = entry.domains.length > 3 ? ` and ${entry.domains.length - 3} more` : '';
+      return sites ? `Reads pages on ${sites}${more}.` : 'Recognizes this kind of page on any site.';
+    };
+
+    // Asks the engine whether an adapter reads an address, and which of its routes.
+    async function ask(file: PlaygroundAdapterFile, url: string): Promise<WasmFixtureEvalResponse | undefined> {
+      const { json } = parseRecipe(file.yaml);
+      if (!json) return undefined;
+      const { response } = await evaluateFixtureInBrowserWasm({ manifestJson: json, url, body: '' });
+      return response.twinMatched || response.htmlRouteMatch ? response : undefined;
+    }
+
+    async function openAddress(address: URL) {
+      const id = ++pickId;
+      const url = address.href;
+      const host = address.hostname;
+      name.textContent = `Looking for an adapter for ${host}…`;
+      about.textContent = '';
+      real.hidden = true;
+      const candidates = adaptersForHost(index, host);
+      try {
+        let pageOnly: { entry: PlaygroundAdapterEntry; file: PlaygroundAdapterFile } | undefined;
+        let found: { entry: PlaygroundAdapterEntry; file: PlaygroundAdapterFile; answer: WasmFixtureEvalResponse } | undefined;
+        for (const entry of candidates) {
+          const file = await loadAdapterFile(entry.id);
+          const answer = await ask(file, url);
+          if (id !== pickId) return;
+          if (!answer) continue;
+          // EdgeFetch prefers a data feed to the web page.
+          if (answer.twinMatched) {
+            found = { entry, file, answer };
+            break;
+          }
+          pageOnly ??= { entry, file };
+        }
+        if (found) {
+          const { entry, file, answer } = found;
+          const api = answer.twin!.fetchUrl;
+          let sample = 0;
+          for (let i = 0; i < file.samples.length; i++) {
+            const same = file.samples[i]!.url === url || (await ask(file, file.samples[i]!.url))?.twin?.id === answer.twin!.id;
+            if (same) {
+              sample = i;
+              break;
+            }
+          }
+          if (id !== pickId) return;
+          const how = api === url ? 'This adapter reads your address.' : `For your address, EdgeFetch reads ${api} instead of the web page.`;
+          await open(entry, `${how} This page cannot fetch websites, so the result below is from a saved sample.`, sample, url);
+        } else if (pageOnly) {
+          const { entry, file } = pageOnly;
+          const sample = Math.max(0, file.samples.findIndex((s) => s.url === url));
+          await open(
+            entry,
+            'This adapter reads the web page at your address. This page cannot fetch websites, so the result below is from a saved sample.',
+            sample,
+            url,
+          );
+        } else if (candidates[0]) {
+          await open(
+            candidates[0],
+            `This adapter covers ${host}, but not this address. EdgeFetch would look at the page itself, and may still recognize its platform, such as Shopify. Below is a page this adapter does read.`,
+            0,
+            url,
+          );
+        } else {
+          // The last adapter stays open below, so say whose it is.
+          name.textContent = `No adapter is made just for ${host}.`;
+          about.textContent =
+            'EdgeFetch still reads the page. It looks at the page itself for a platform it knows, such as Shopify, and otherwise converts it as it is. This page cannot fetch websites, so it cannot tell which.' +
+            (current ? ` Below is still ${current.entry.name}.` : '');
+          command.textContent = scrapeCommand(url);
+          real.hidden = false;
+        }
+      } catch (err) {
+        if (id === pickId) failed(err);
+      }
+    }
+
+    // ── Search box ──────────────────────────────────────────────────────────────────────────────
+
+    let shown: PlaygroundAdapterEntry[] = [];
+    let active = -1;
+
+    const closeList = () => {
+      list.hidden = true;
+      active = -1;
+      query.setAttribute('aria-expanded', 'false');
+      query.removeAttribute('aria-activedescendant');
+    };
+    const setActive = (i: number) => {
+      active = i;
+      Array.from(list.children).forEach((li, n) => li.setAttribute('aria-selected', String(n === i)));
+      const li = list.children[i];
+      if (li) {
+        query.setAttribute('aria-activedescendant', li.id);
+        li.scrollIntoView({ block: 'nearest' });
+      } else {
+        query.removeAttribute('aria-activedescendant');
+      }
+    };
+    const search = (text: string) => {
+      const terms = text.toLowerCase().split(/\s+/).filter(Boolean);
+      const rank = (a: PlaygroundAdapterEntry) => {
+        const n = a.name.toLowerCase();
+        return n.startsWith(terms[0] ?? '') ? 0 : terms.every((t) => n.includes(t)) ? 1 : 2;
+      };
+      return index
+        .filter((a) => {
+          const all = `${a.name} ${a.id} ${a.category} ${a.domains.join(' ')}`.toLowerCase();
+          return terms.every((t) => all.includes(t));
+        })
+        .sort((a, b) => rank(a) - rank(b));
+    };
+    function showList() {
+      const address = asAddress(query.value);
+      shown = address ? adaptersForHost(index, address.hostname) : search(query.value);
+      list.replaceChildren(
+        ...shown.map((a, i) => {
+          const li = document.createElement('li');
+          li.id = `ef-pg-opt-${i}`;
+          li.setAttribute('role', 'option');
+          li.setAttribute('aria-selected', 'false');
+          li.dataset.i = String(i);
+          const site = document.createElement('span');
+          site.textContent = a.domains[0] || a.category;
+          li.append(a.name, site);
+          return li;
+        }),
+      );
+      active = -1;
+      query.removeAttribute('aria-activedescendant');
+      list.hidden = shown.length === 0;
+      query.setAttribute('aria-expanded', String(!list.hidden));
+    }
+    const choose = (entry: PlaygroundAdapterEntry) => {
+      query.value = '';
+      closeList();
+      void open(entry, describe(entry));
+    };
+    function submit() {
+      const address = asAddress(query.value);
+      if (active >= 0 && shown[active]) choose(shown[active]!);
+      else if (address) {
+        closeList();
+        void openAddress(address);
+      } else if (query.value.trim() && shown[0]) choose(shown[0]);
+      else if (query.value.trim()) {
+        pickId++;
+        name.textContent = `No adapter matches "${query.value.trim()}".`;
+        about.textContent = 'Try a shorter name, or paste the address of a page.';
+        real.hidden = true;
+      }
+    }
+
+    query.addEventListener('focus', showList);
+    query.addEventListener('click', showList);
+    query.addEventListener('input', showList);
+    query.addEventListener('blur', closeList);
+    query.addEventListener('paste', () => window.setTimeout(() => asAddress(query.value) && submit()));
+    query.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (list.hidden) showList();
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        if (shown.length) setActive(active < 0 && step < 0 ? shown.length - 1 : (active + step + shown.length) % shown.length);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        submit();
+      } else if (e.key === 'Escape') closeList();
+    });
+    // Keeps the focus in the box, so that the list is still open when the click arrives.
+    list.addEventListener('mousedown', (e) => e.preventDefault());
+    list.addEventListener('click', (e) => {
+      const li = (e.target as HTMLElement).closest('li');
+      if (li) choose(shown[Number(li.dataset.i)]!);
     });
 
+    // ── Other controls ──────────────────────────────────────────────────────────────────────────
+
+    for (const b of popular) {
+      b.addEventListener('click', () => choose(index.find((a) => a.id === b.dataset.id)!));
+    }
+    samplePick.addEventListener('change', () => showSample(Number(samplePick.value)));
     negBtn.addEventListener('click', () => {
-      body.value = preset.negativeBody ?? '';
+      body.value = readable(current?.file.errorBody ?? '');
       body.scrollTop = 0;
       void run();
     });
-
+    byId('ef-pg-reset').addEventListener('click', () => {
+      if (!current) return start();
+      yaml.value = current.file.yaml;
+      showSample(Number(samplePick.value) || 0);
+    });
     const runSoon = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => void run(), 220);
     };
-    for (const el of [yaml, url, body]) el.addEventListener('input', runSoon);
-    format.addEventListener('change', () => void run());
+    for (const el of [yaml, body]) el.addEventListener('input', runSoon);
 
     const selectTab = (tab: HTMLButtonElement) => {
       view = tab.dataset.view || 'markdown';
@@ -277,7 +513,6 @@ const contentTypes = [
         t.tabIndex = t === tab ? 0 : -1;
       }
       out.setAttribute('aria-labelledby', tab.id);
-      out.scrollTop = 0;
       showView();
     };
     tabs.forEach((tab, i) => {
@@ -292,7 +527,12 @@ const contentTypes = [
       });
     });
 
-    load();
+    function start() {
+      const asked = new URLSearchParams(location.search).get('adapter');
+      const entry = index.find((a) => a.id === asked) ?? index.find((a) => a.id === popular[0]!.dataset.id)!;
+      void open(entry, describe(entry));
+    }
+    start();
   }
 </script>
 
@@ -318,11 +558,100 @@ const contentTypes = [
     gap: 0.5rem;
   }
 
-  .ef-pg-label {
-    flex: 0 0 4.5rem;
-    font-size: var(--sl-text-sm);
+  .ef-pg-find {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .ef-pg-find > label {
     font-weight: 600;
     color: var(--sl-color-white);
+  }
+
+  .ef-pg-combo {
+    position: relative;
+  }
+
+  #ef-pg-q {
+    width: 100%;
+    font: inherit;
+    font-size: var(--sl-text-base);
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--sl-color-gray-3);
+    background: var(--sl-color-black);
+    color: var(--sl-color-white);
+  }
+
+  #ef-pg-list {
+    position: absolute;
+    z-index: 5;
+    inset-inline: 0;
+    top: calc(100% + 0.25rem);
+    max-height: 20rem;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0.25rem;
+    list-style: none;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.5rem;
+    background: var(--sl-color-black);
+    box-shadow: var(--sl-shadow-md);
+  }
+
+  /* The options are made in the browser, so scoped styles do not reach them. */
+  #ef-pg-list :global(li) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.35rem;
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+
+  #ef-pg-list :global(li span) {
+    color: var(--sl-color-gray-3);
+  }
+
+  #ef-pg-list :global(li:hover),
+  #ef-pg-list :global(li[aria-selected='true']) {
+    background: var(--sl-color-accent-low);
+  }
+
+  .ef-pg-found h2 {
+    margin: 0;
+    font-size: var(--sl-text-xl);
+    color: var(--sl-color-white);
+  }
+
+  .ef-pg-found p {
+    margin: 0.25rem 0 0;
+    color: var(--sl-color-gray-2);
+    overflow-wrap: anywhere;
+  }
+
+  .ef-pg-row > .ef-pg-btn {
+    align-self: flex-end;
+  }
+
+  #ef-pg-recipe summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+
+  #ef-pg-recipe .ef-pg-note {
+    margin-block: 0.5rem;
+    font-size: var(--sl-text-sm);
+  }
+
+  #ef-pg-recipe .ef-pg-code {
+    height: 26rem;
   }
 
   .ef-pg-note {
@@ -354,7 +683,8 @@ const contentTypes = [
     font-weight: 600;
   }
 
-  .ef-pg-btn[hidden] {
+  .ef-pg-btn[hidden],
+  .ef-pg-field[hidden] {
     display: none;
   }
 
@@ -392,11 +722,6 @@ const contentTypes = [
     gap: 1rem;
   }
 
-  .ef-pg-result {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
   .ef-pg-card {
     display: flex;
     flex-direction: column;
@@ -430,7 +755,6 @@ const contentTypes = [
     font-size: var(--sl-text-sm);
   }
 
-  .ef-pg-request,
   .ef-pg-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -450,7 +774,6 @@ const contentTypes = [
     flex: 1 1 14rem;
   }
 
-  .ef-pg-field input,
   .ef-pg-field select {
     width: 100%;
     font: inherit;
@@ -481,9 +804,9 @@ const contentTypes = [
     tab-size: 2;
   }
 
-  .ef-pg-result .ef-pg-code {
-    flex: 1 1 24rem;
-    min-height: 24rem;
+  .ef-pg-grid .ef-pg-code {
+    flex: 1 1 26rem;
+    min-height: 26rem;
     resize: none;
   }
 
@@ -492,13 +815,9 @@ const contentTypes = [
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .ef-pg-result {
-      grid-column: auto;
-      grid-row: auto;
-    }
-
-    .ef-pg-label {
-      flex-basis: 100%;
+    .ef-pg-grid .ef-pg-code {
+      flex-basis: 18rem;
+      min-height: 18rem;
     }
   }
 </style>

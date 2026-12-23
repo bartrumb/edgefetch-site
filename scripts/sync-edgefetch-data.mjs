@@ -5,9 +5,10 @@
 //   hub/package.json, hub/src/mcp.ts, internal/hub/mcp_tools.go, cmd/edgefetch/mcp_stdio.go
 //                                             -> src/data/edgefetch.json (version, adapter and tool counts)
 //   docs/openapi.json                         -> public/openapi.json
+//   internal/extract/adapters/*/*/{adapter.yaml,fixtures/} -> public/playground/<id>.json (recipe and sample responses)
 //   the version                               -> public/.well-known/edgefetch-bot.json
 // Usage: EDGEFETCH_REPO=../edgefetch node scripts/sync-edgefetch-data.mjs
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const repo = resolve(process.env.EDGEFETCH_REPO || '../edgefetch');
@@ -112,6 +113,32 @@ const adapters = compiled.manifests
 const pureDataCount = adapters.filter((a) => a.pureData).length;
 writeFileSync(join(out, 'adapters.json'), JSON.stringify({ count: adapters.length, adapters }, null, 1) + '\n');
 
+// The playground loads one file per adapter: its recipe, up to four sample responses, and one error response. The samples
+// are the adapter's own test fixtures.
+const playgroundDir = resolve('public/playground');
+const maxSampleBytes = 150_000;
+rmSync(playgroundDir, { recursive: true, force: true });
+mkdirSync(playgroundDir, { recursive: true });
+let withSamples = 0;
+for (const { id } of adapters) {
+  const relPath = sourcePathById.get(id);
+  if (!relPath) continue;
+  const fixtureDir = join(repo, relPath, '..', 'fixtures');
+  const files = existsSync(fixtureDir) ? readdirSync(fixtureDir).filter((f) => f.endsWith('.json')) : [];
+  files.sort((a, b) => Number(b === 'default.json') - Number(a === 'default.json') || a.localeCompare(b));
+  const samples = [];
+  let errorBody;
+  for (const f of files) {
+    const fx = JSON.parse(readFileSync(join(fixtureDir, f), 'utf8'));
+    if (typeof fx.mockPayload !== 'string' || !fx.inputUrl) continue;
+    errorBody ??= (fx.negativeCases || []).find((c) => (c.status ?? 200) === 200 && !c.finalUrl && c.payload?.trim())?.payload;
+    if (samples.length === 4 || (samples.length && fx.mockPayload.length > maxSampleBytes)) continue;
+    samples.push({ name: f.replace(/\.json$/, ''), url: fx.inputUrl, mode: fx.mode, body: fx.mockPayload });
+  }
+  if (samples.length) withSamples++;
+  writeFileSync(join(playgroundDir, `${id}.json`), JSON.stringify({ yaml: read(relPath), samples, errorBody }) + '\n');
+}
+
 const countBy = (key) => {
   const counts = {};
   for (const m of compiled.manifests) {
@@ -148,6 +175,6 @@ const botFile = resolve('public/.well-known/edgefetch-bot.json');
 writeFileSync(botFile, JSON.stringify({ ...JSON.parse(readFileSync(botFile, 'utf8')), version }, null, 2) + '\n');
 
 console.log(
-  `synced v${version}: ${keys.keys.length} keys, ${adapters.length} adapters (${pureDataCount} pure data), ` +
+  `synced v${version}: ${keys.keys.length} keys, ${adapters.length} adapters (${pureDataCount} pure data, ${withSamples} with samples), ` +
     `tools ${tools.cloudflare.length} Cloudflare / ${tools.go.length} Go / ${tools.local.length} local`,
 );

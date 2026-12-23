@@ -27,6 +27,8 @@ EDGEFETCH_REPO=../edgefetch-release node scripts/sync-edgefetch-data.mjs
 In Markdown pages, write `{{version}}`, `{{adapters}}`, `{{cloudflareTools}}` or `{{goTools}}` instead of a number. All
 names are in `src/lib/data-tokens.mjs`. In MDX, import `src/data/edgefetch.json`.
 
+The script also writes `public/playground/`: the recipe and sample responses of each adapter.
+
 The playground has its own copy of the engine. Build it from the same checkout:
 
 ```bash

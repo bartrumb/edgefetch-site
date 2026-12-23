@@ -6,13 +6,14 @@ tableOfContents: false
 
 import AdapterPlayground from '../../../components/AdapterPlayground.astro';
 
-An adapter is a short recipe that tells EdgeFetch how to read one website. Pick an example, press a button or edit the
-recipe, and watch the result change.
+An adapter is a short recipe that tells EdgeFetch how to read one website. Paste the address of a page to see which
+adapter reads it, or pick one, and compare what the website sends with what your AI agent gets.
 
 <AdapterPlayground />
 
 This page runs the real EdgeFetch engine, written in Go, inside your browser. It is about 7 MB and loads when you open the
-page. The websites are samples: nothing is fetched from them, and what you type stays in your browser.
+page. It fetches nothing from the websites: the samples are the short test responses that come with each adapter, and some
+of their content is made up. What you type stays in your browser.
 
 Ready to make one? [Write an adapter](/adapters/write/) has the steps. To read a real page, start with the
 [quick start](/start/quick-start/).
