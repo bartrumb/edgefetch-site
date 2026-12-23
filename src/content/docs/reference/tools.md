@@ -45,7 +45,7 @@ With only `crawl:read`, `search` skips the options that fetch pages, such as `in
 |---|---|---|
 | `jobs` | Searches companies' official job boards, or checks whether saved job links are still open | `crawl:fetch` |
 | `salaries` | Summarizes the pay ranges that employers published for a job title | `crawl:fetch` |
-| `company` | Builds a company profile from its website, Wikidata, SEC filings, GitHub and its job board. Each field names its source. | `crawl:fetch` |
+| `company` | Builds a company profile from its website, Wikidata, SEC filings, GitHub, its job board and, if the hub has a key, Google Maps. Each field names its source. | `crawl:fetch` |
 | `catalog` | Reads the product list of a public Shopify or WooCommerce shop | `crawl:fetch` |
 | `find_extractors` | Finds the [adapter](/adapters/) for a site or topic | `crawl:read` |
 
@@ -65,6 +65,7 @@ With only `crawl:read`, `search` skips the options that fetch pages, such as `in
 - With `visibility: "private"`, only the signed-in user can read the stored result. Results fetched with a key you passed
   in `apiKeys`, or through a connected MCP server, are always private.
 - A parameter that a tool does not know is ignored with a warning.
-- Scanned PDFs have no text to read. EdgeFetch returns text only if you connect an OCR service with `PDF_OCR_URL`.
+- Scanned PDFs have no text to read. EdgeFetch returns text only if you connect an OCR service with `PDF_OCR_URL` and
+  `PDF_OCR_TOKEN`: on a Go hub, set them on the hub; with a Cloudflare hub, set them on your nodes.
 
 The [HTTP API](/reference/http-api/) has the same functions.

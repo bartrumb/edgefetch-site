@@ -20,9 +20,10 @@ edgefetch crawl --limit=20 --out=./pages https://go.dev/doc/                 # s
 edgefetch doctor                                                             # what works on this machine
 ```
 
-Write flag values with `=`. `edgefetch help` lists all commands and flags.
+A flag's value goes after `=` or a space. `edgefetch help` lists all commands and flags.
 
 Pages that need JavaScript are rendered with the Chrome, Edge, Brave or Chromium you already have, in a temporary profile.
+`--browser=` picks another one, such as Opera or Vivaldi.
 
 ## Connect an AI agent
 

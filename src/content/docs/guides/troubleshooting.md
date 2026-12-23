@@ -26,7 +26,10 @@ EdgeFetch stops there by design. Look for an API or a feed, or ask the site. If 
 ## 503 no_agents
 
 The Cloudflare hub has no connected node on version `2.9.4` or later, and it does not fetch pages itself. Look for
-`agent_startup` in the node's log. The hub address must start with `https://` or `wss://`.
+`agent_startup` in the node's log. The hub address must start with `https://` or `wss://`. For a hub on the same machine, `EDGEFETCH_ALLOW_INSECURE_HUB=1`
+allows `http://localhost`; on a Docker network,
+`EDGEFETCH_ALLOW_INSECURE_DOCKER_HUB=1` allows `http://` to `hub`, `edgefetch-hub`, `edgefetch`, `host.docker.internal` or
+the name in `EDGEFETCH_INSECURE_HUB_HOST`.
 
 ## A node gets 401
 

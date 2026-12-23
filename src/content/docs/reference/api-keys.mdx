@@ -1,6 +1,6 @@
 ---
 title: Keys and secrets
-description: Every key and secret a hub reads, what it is for, and where to get it.
+description: The keys and secrets you can set on a hub, what each is for, and where to get it.
 ---
 
 import ApiKeys from '../../../components/ApiKeys.astro';
@@ -9,5 +9,9 @@ Scraping, crawling and most site adapters need no third-party key. Each key belo
 provider or a language model. EdgeFetch comes with no shared keys: you use your own account, and the provider bills you.
 
 The **i** button next to each key in `/admin` shows the same text.
+
+A few other settings are plain environment variables, not listed here: `SEC_CONTACT` (a contact the `company` tool sends
+to SEC EDGAR, which requires one), and the OCR and outside-renderer settings, which
+[belong on your nodes](/guides/workers/#settings-you-may-want).
 
 <ApiKeys />

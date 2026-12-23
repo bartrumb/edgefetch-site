@@ -71,6 +71,11 @@ needs the shared `AGENT_TOKEN`.
 | `EDGEFETCH_USER_AGENT` | `EdgeFetch (bot@edgefetch.dev)` | How the node names itself. Put your own contact address here. |
 | `EDGEFETCH_PROXY_URL` | none | A SOCKS5 proxy for site traffic |
 | `EDGEFETCH_HUB_URLS` | none | Several hubs, separated by commas. They share the node's delays. |
+| `PDF_OCR_URL`, `PDF_OCR_TOKEN` | none | An OCR service for scanned PDFs |
+| `FIRECRAWL_API_URL`, `FIRECRAWL_API_KEY`, `CRAWL4AI_API_URL`, `CRAWL4AI_API_TOKEN` | none | An outside renderer for pages that came back without content |
+| `EDGEFETCH_ALLOW_PAGE_KEY_TWINS` | on | `0` stops using the API key some sites put in their public pages |
+
+A node uses these last settings when it answers for a hub. For a Cloudflare hub, the node's settings are the only ones.
 
 All settings are in [docs/USAGE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/USAGE.md).
 

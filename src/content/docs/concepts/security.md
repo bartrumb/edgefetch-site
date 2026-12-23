@@ -35,7 +35,8 @@ web the power to do something you cannot undo.
 
 ## Hubs and tokens
 
-- A hub on any address other than loopback does not start without a token.
+- A hub on any address other than loopback does not start without a token, unless you pass `--allow-unauthenticated`
+  (`EDGEFETCH_ALLOW_UNAUTHENTICATED=1`). Use that only inside an isolated container network.
 - Each node can have its own token, bound to its name. A hub accepts a result only for a job that node holds.
 - Private results, collections and connected services are stored per user.
 - Credentials for connected MCP servers and provider keys are encrypted with `VAULT_MASTER_KEY`. `/admin` shows only a

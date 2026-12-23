@@ -6,8 +6,8 @@ description: Where the project stands, what the licenses allow, where the docume
 ## Status
 
 EdgeFetch started in November 2026. One person maintains it, and most changes were written and merged by AI coding agents
-under the maintainer's CI gates; `main` now requires maintainer review of pull requests from an unprivileged agent account,
-and releases require human approval before they are signed. The current version is {{version}}. Releases are frequent; the
+under the maintainer's CI gates; changes reach `main` only through pull requests that pass CI, and releases require human
+approval before they are signed. The current version is {{version}}. Releases are frequent; the
 [changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md) lists them.
 
 ## License

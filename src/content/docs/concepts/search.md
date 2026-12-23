@@ -31,7 +31,8 @@ site, Wikipedia and your own collections work.
 5. Each provider's answer is cached: 1 hour for news, 7 days for reference questions, 24 hours for the rest. `noCache`
    skips the cache.
 
-A provider that fails five times within a minute is left out for a minute.
+A provider that fails five times in a row is left out for a minute. An answer that takes more than 8 seconds counts as a
+failure.
 
 ## Costs
 

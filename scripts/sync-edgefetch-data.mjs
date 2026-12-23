@@ -1,7 +1,7 @@
 // Copies public data from an EdgeFetch checkout, so that pages render from EdgeFetch's own sources. Never edit the
 // output by hand. Use a checkout of the released tag: links to source files point at that tag.
 //   docs/api-keys.json                        -> src/data/api-keys.json
-//   internal/extract/manifests/compiled.json  -> src/data/adapters.json (with docs/adapters/INVENTORY.json, if present)
+//   internal/extract/manifests/compiled.json  -> src/data/adapters.json (Go functions from internal/extract/go_formatters.go)
 //   hub/package.json, hub/src/mcp.ts, internal/hub/mcp_tools.go, cmd/edgefetch/mcp_stdio.go
 //                                             -> src/data/edgefetch.json (version, adapter and tool counts)
 //   docs/openapi.json                         -> public/openapi.json
@@ -47,29 +47,43 @@ if (existsSync(manifestDir)) {
   }
 }
 
-const inventoryPath = join(repo, 'docs/adapters/INVENTORY.json');
-const inventory = existsSync(inventoryPath) ? JSON.parse(readFileSync(inventoryPath, 'utf8')) : null;
-const pureDataIds = new Set((inventory?.pureDataAdapters || []).map((a) => a.adapterId));
-const formattersByAdapter = new Map();
-
-for (const ep of inventory?.entryPoints || []) {
-  const formatter = {
-    id: ep.id,
-    mode: ep.mode,
-    function: ep.function,
-    kind: ep.kind,
-    file: ep.file,
-    url: `${sourceUrl}/${ep.file}`,
-  };
-  for (const ad of ep.adapters || []) {
-    let list = formattersByAdapter.get(ad.adapterId);
-    if (!list) {
-      list = new Map();
-      formattersByAdapter.set(ad.adapterId, list);
+// A route that the adapter language cannot describe names a vetted Go function with `uses: legacy/<name>`;
+// internal/extract/go_formatters.go maps each name to its function. Every other adapter is described in YAML only.
+const goFormattersFile = 'internal/extract/go_formatters.go';
+const goFormatters = new Map(); // legacy name -> { mode, function }
+{
+  let mode = '';
+  for (const line of read(goFormattersFile).split('\n')) {
+    if (/^func goTwinFormatter\(/.test(line)) mode = 'API answer';
+    else if (/^func goPageReader\(/.test(line)) mode = 'page';
+    const c = /^\s*case "([a-z0-9_]+)":/.exec(line);
+    if (c && mode) goFormatters.set(c[1], { mode, name: c[1] });
+    const r = /^\s*return ([A-Za-z0-9_]+)$/.exec(line);
+    if (r && mode) {
+      for (const f of goFormatters.values()) if (f.mode === mode && !f.function) f.function = r[1];
     }
-    list.set(ep.id, formatter);
+    if (/^}/.test(line)) mode = '';
   }
 }
+const funcLocation = new Map(); // Go function name -> { file, line }
+const extractDir = join(repo, 'internal/extract');
+for (const f of readdirSync(extractDir).filter((f) => f.endsWith('.go') && !f.endsWith('_test.go'))) {
+  read(`internal/extract/${f}`)
+    .split('\n')
+    .forEach((line, i) => {
+      const m = /^func ([A-Za-z0-9_]+)\(/.exec(line);
+      if (m && !funcLocation.has(m[1])) funcLocation.set(m[1], { file: `internal/extract/${f}`, line: i + 1 });
+    });
+}
+const formattersFor = (manifest) => {
+  const names = [...new Set([...JSON.stringify(manifest).matchAll(/"uses":"legacy\/([a-z0-9_]+)"/g)].map((m) => m[1]))];
+  return names.map((n) => {
+    const f = goFormatters.get(n);
+    const loc = f && funcLocation.get(f.function);
+    if (!f || !f.function || !loc) throw new Error(`${manifest.id}: uses legacy/${n}, which ${goFormattersFile} does not map to a function`);
+    return { mode: f.mode, function: f.function, kind: n, file: loc.file, url: `${sourceUrl}/${loc.file}#L${loc.line}` };
+  });
+};
 
 const compiled = JSON.parse(readFileSync(join(manifestDir, 'compiled.json'), 'utf8'));
 const adapters = compiled.manifests
@@ -77,10 +91,8 @@ const adapters = compiled.manifests
     const twin = Boolean((m.routes && m.routes.length) || m.twin);
     const html = Boolean(m.htmlRoutes && m.htmlRoutes.length);
     const relPath = sourcePathById.get(m.id);
-    const formatters = Array.from((formattersByAdapter.get(m.id) || new Map()).values())
-      .map(({ id: _id, ...rest }) => rest)
-      .sort((a, b) => a.kind.localeCompare(b.kind) || a.mode.localeCompare(b.mode) || a.function.localeCompare(b.function));
-    const pureData = inventory ? pureDataIds.has(m.id) : formatters.length === 0 && !m.universalEngine;
+    const formatters = formattersFor(m).sort((a, b) => a.mode.localeCompare(b.mode) || a.function.localeCompare(b.function));
+    const pureData = formatters.length === 0;
     return {
       id: m.id,
       name: m.name || m.id,
