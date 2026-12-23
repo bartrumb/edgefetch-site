@@ -12,8 +12,12 @@ adapter reads it, or pick one, and compare what the website sends with what your
 <AdapterPlayground />
 
 This page runs the real EdgeFetch engine, written in Go, inside your browser. It is about 7 MB and loads when you open the
-page. It fetches nothing from the websites: the samples are the short test responses that come with each adapter, and some
-of their content is made up. What you type stays in your browser.
+page.
+
+**Live or saved.** Paste an address, or press **Fetch live**, and your own browser asks the website for its current data,
+without cookies. Many websites do not let other web pages read them. For those you see a saved sample: a short test
+response that comes with the adapter, with some of its content made up. Box 1 always says which one you are looking at.
+Your request goes from your browser to that website and to nobody else.
 
 Ready to make one? [Write an adapter](/adapters/write/) has the steps. To read a real page, start with the
 [quick start](/start/quick-start/).
