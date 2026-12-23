@@ -1,35 +1,49 @@
 ---
 // Homepage body for edgefetch.dev. Rendered below the custom Hero on the splash page.
-import adaptersData from '../data/adapters.json';
+import edgefetch from '../data/edgefetch.json';
 
-const adapterCount = adaptersData.count;
+// Real output of `edgefetch scrape https://crates.io/crates/serde`, shortened where it says "...".
+// Run the command again and update this, the version and the date together.
+const sample = {
+	command: 'edgefetch scrape https://crates.io/crates/serde',
+	version: '2.9.5',
+	date: 'December 23, 2026',
+	lines: [
+		'# serde v1.0.230 (Rust Crate)',
+		'',
+		'A generic serialization/deserialization framework',
+		'',
+		'- **Cargo**: `cargo add serde`',
+		'- **Version**: `1.0.230`',
+		'- **MSRV**: Rust `1.71`',
+		'- **License**: MIT OR Apache-2.0',
+		'...',
+		'## Recent Releases',
+		'',
+		'| Version | Published | MSRV |',
+		'| --- | --- | --- |',
+		'| `1.0.230` | 2026-12-08 | 1.71 |',
+		'| `1.0.229` | 2026-07-18 | 1.56 |',
+		'...',
+	],
+};
 
-const trace = [
-	{ step: 'robots.txt', detail: 'path allowed for EdgeFetch', time: '' },
-	{ step: 'dial check', detail: 'resolved IP is public, connect allowed', time: '' },
-	{ step: 'dns', detail: 'resolved', time: '12 ms' },
-	{ step: 'connect', detail: 'TCP to port 443', time: '9 ms' },
-	{ step: 'tls', detail: 'TLS 1.3, HTTP/2', time: '21 ms' },
-	{ step: 'first byte', detail: '200 OK', time: '64 ms' },
-	{ step: 'markdown', detail: 'navigation and footer removed, code blocks kept', time: '' },
-];
-
-const refusals = [
+const rules = [
 	{
-		title: 'It reads robots.txt first, every time',
-		body: 'Checked before the first request and again on every redirect hop, using the RFC 9309 rules.',
+		title: 'It checks robots.txt',
+		body: 'Before every page and on every redirect. The agent or app that asks for a page cannot turn this off.',
+	},
+	{
+		title: 'You can exempt your own sites',
+		body: 'The owner of a hub can list hosts they run or have permission to crawl. Each such fetch is recorded.',
 	},
 	{
 		title: 'It stops at CAPTCHAs',
-		body: 'Cloudflare, Akamai, DataDome and other challenge pages end the fetch with blocked: true. No stealth plugins, no solvers.',
+		body: 'A CAPTCHA or bot check ends the fetch, and the result says so. EdgeFetch does not try to get past it.',
 	},
 	{
-		title: 'It backs off when asked',
-		body: 'A 429 or 503 with Retry-After puts that host on cooldown across your whole fleet.',
-	},
-	{
-		title: 'It never touches your LAN',
-		body: 'Resolved IPs are checked inside the dialer, right before connect, so DNS rebinding can’t reach your router or Home Assistant.',
+		title: 'It waits',
+		body: 'At least a second between requests from one node to the same host, and longer when the site asks for it.',
 	},
 ];
 ---
@@ -37,49 +51,35 @@ const refusals = [
 <div class="ef-home not-content">
 	<section class="ef-section" aria-labelledby="ef-trace-title">
 		<div class="ef-section__head">
-			<h2 id="ef-trace-title">One request, start to finish</h2>
+			<h2 id="ef-trace-title">From a URL to Markdown</h2>
 			<p>
-				Your agent asks for a page. Before anything leaves your network, EdgeFetch checks
-				whether it’s allowed and where it’s going. Every fetch records the same timing fields,
-				and you can send them to any OpenTelemetry collector.
+				Menus, ads and scripts are removed, and code and tables are kept. For many sites an{' '}
+				<a href="/adapters/">adapter</a> knows a better source than the page. Here it is the crates.io API.
 			</p>
 		</div>
 
 		<figure class="ef-trace" id="ef-trace">
 			<div class="ef-trace__cmd">
 				<span class="ef-prompt" aria-hidden="true">$</span>
-				<code>edgefetch scrape https://go.dev/doc/effective_go</code>
+				<code>{sample.command}</code>
 			</div>
-			<ol class="ef-trace__steps">
-				{
-					trace.map((t, i) => (
-						<li style={`--i:${i}`}>
-							<span class="ef-trace__step">{t.step}</span>
-							<span class="ef-trace__detail">{t.detail}</span>
-							<span class="ef-trace__time">
-								{t.time && <span class="ef-trace__bar" style={`--f:${(parseInt(t.time) / 64).toFixed(3)}`} aria-hidden="true"></span>}
-								{t.time}
-							</span>
-						</li>
-					))
-				}
-			</ol>
-			<figcaption>An example trace. Timings vary with your network.</figcaption>
+			<pre class="ef-trace__out" tabindex="0" aria-label="Output of the command">{sample.lines.join('\n')}</pre>
+			<figcaption>Output of version {sample.version} on {sample.date}, shortened.</figcaption>
 		</figure>
 	</section>
 
 	<section class="ef-section ef-section--split" aria-labelledby="ef-rules-title">
 		<div class="ef-section__head">
-			<h2 id="ef-rules-title">Polite by default, and you can’t turn that off</h2>
+			<h2 id="ef-rules-title">Polite to the sites it reads</h2>
 			<p>
-				Site owners see a clear user agent and get their rules respected. These aren’t settings.
-				They’re how the fetcher is built.
+				Sites see a clear user agent and can block it. The optional browser extension is the exception: it
+				does not read robots.txt when it runs as a node.
 			</p>
-			<p><a href="/concepts/politeness/">Read the politeness rules</a></p>
+			<p><a href="/concepts/politeness/">All the rules, and who can make exceptions</a></p>
 		</div>
 		<dl class="ef-rules">
 			{
-				refusals.map((r) => (
+				rules.map((r) => (
 					<div>
 						<dt>{r.title}</dt>
 						<dd>{r.body}</dd>
@@ -91,22 +91,21 @@ const refusals = [
 
 	<section class="ef-section" aria-labelledby="ef-arch-title">
 		<div class="ef-section__head">
-			<h2 id="ef-arch-title">Nothing at home faces the internet</h2>
+			<h2 id="ef-arch-title">Run it on one machine or several</h2>
 			<p>
-				A hub on Cloudflare Workers, a small VPS or one container takes requests from your
-				agents. Worker nodes on a Raspberry Pi, NAS or Home Assistant box connect out to it over
-				TLS WebSockets, so they work behind CGNAT without port forwarding.
+				On its own, EdgeFetch is a command-line tool and a local MCP server. A hub adds search, crawls, an HTTP
+				API and users. Nodes connect out to the hub, so a Raspberry Pi or NAS at home can fetch pages without an
+				open port.
 			</p>
 			<p>
-				The hub paces every site: at most 5 calls in flight per origin across all nodes, with
-				dispatches to one origin at least 1 s apart. Each node also waits 1 s, plus up to 0.4 s
-				of random jitter, between its own requests to the same site.
+				EdgeFetch does not fetch addresses in your own network. It checks the address when it connects, so a
+				changed DNS record cannot get around that.
 			</p>
 		</div>
 
 		<svg class="ef-arch" id="ef-arch" viewBox="0 0 800 250" role="img" aria-labelledby="ef-arch-desc">
 			<desc id="ef-arch-desc">
-				AI agents connect to the hub over MCP. Three worker nodes at home open outbound
+				AI agents connect to the hub over MCP. Three nodes at home open outbound
 				WebSocket connections to the hub. No inbound connections reach the home network.
 			</desc>
 			<defs>
@@ -126,7 +125,7 @@ const refusals = [
 			<g class="ef-arch__box ef-arch__box--hub" id="ef-hub">
 				<rect x="295" y="80" width="170" height="90" rx="8"></rect>
 				<text x="380" y="118">Hub</text>
-				<text x="380" y="139" class="ef-arch__sub">MCP, queue and cache</text>
+				<text x="380" y="139" class="ef-arch__sub">queue and storage</text>
 			</g>
 			<path class="ef-arch__line" id="ef-mcp" d="M180 125H291" marker-end="url(#ef-arrow)"></path>
 			<text x="236" y="114" class="ef-arch__label">MCP</text>
@@ -148,7 +147,7 @@ const refusals = [
 			<path class="ef-arch__line ef-arch__line--out" id="ef-sock0" d="M580 72C520 72 520 110 469 115" marker-end="url(#ef-arrow)"></path>
 			<path class="ef-arch__line ef-arch__line--out" id="ef-sock1" d="M580 132H469" marker-end="url(#ef-arrow)"></path>
 			<path class="ef-arch__line ef-arch__line--out" id="ef-sock2" d="M580 192C520 192 520 150 469 145" marker-end="url(#ef-arrow)"></path>
-			<text x="655" y="232" class="ef-arch__label">outbound WSS only</text>
+			<text x="655" y="232" class="ef-arch__label">outbound only</text>
 
 			<!-- moving parts (hidden until the diagram is on screen; absent with reduced motion) -->
 			<g class="ef-arch__fx" aria-hidden="true">
@@ -159,65 +158,38 @@ const refusals = [
 				<circle class="ef-pk-ring" id="ef-pk-ring" cx="752" cy="150" r="6" opacity="0"></circle>
 			</g>
 		</svg>
-		<p class="ef-more"><a href="/concepts/architecture/">How the hub and workers fit together</a></p>
+		<p class="ef-more"><a href="/concepts/architecture/">How the hub and nodes work together</a></p>
 	</section>
 
-	<section class="ef-section ef-section--split" aria-labelledby="ef-fed-title">
+	<section class="ef-section ef-section--split" aria-labelledby="ef-more-title">
 		<div class="ef-section__head">
-			<h2 id="ef-fed-title">Federate MCP servers before scraping HTML</h2>
-			<p>
-				Sign in to <code>/admin</code> with GitHub OAuth (invite-only by default), search the
-				Official MCP Registry, Smithery, PulseMCP and Glama, or pick from a curated catalog of
-				26 official vendor remote MCP servers, and connect them over OAuth 2.1 PKCE or
-				write-only secret headers. When a domain matches a connected MCP server, EdgeFetch
-				queries it first and keeps private results isolated per user.
-			</p>
-			<p><a href="/reference/tools/">Explore all 19 MCP tools</a></p>
+			<h2 id="ef-more-title">What it can read</h2>
+			<p>Web pages, PDFs with text, feeds, OpenAPI files and Jupyter notebooks.</p>
+			<p><a href="/reference/tools/">All MCP tools</a></p>
 		</div>
 		<dl class="ef-rules">
 			<div>
-				<dt>Per-user AES-256-GCM credential vault</dt>
-				<dd>Derived with WebCrypto HKDF-SHA256 and origin-bound AAD so stored tokens never leave the hub and never cross user or host boundaries.</dd>
+				<dt>{edgefetch.adapters} site adapters</dt>
+				<dd>Package registries, public records, research databases, job boards and online shops. Most need no key.</dd>
 			</div>
 			<div>
-				<dt>{adapterCount} declarative YAML site adapters</dt>
-				<dd>Public registries, ATS job boards, research APIs and storefronts compile to one checked IR with zero executable adapter code.</dd>
+				<dt>Pages that need JavaScript</dt>
+				<dd>Rendered with the Chrome, Edge, Brave or Chromium on your machine, in a temporary profile without your logins.</dd>
 			</div>
 			<div>
-				<dt>Multi-user GitHub OAuth + headless API tokens</dt>
-				<dd>Invite teammates or allow a GitHub org while keeping <code>CALLER_TOKEN</code> working unchanged for CLI scripts and CI. Global and per-user allow and deny rules cover MCP tools and <code>/v1</code> routes, and a connected MCP server can be shared without members seeing its URL or keys.</dd>
+				<dt>Web search, with your own key</dt>
+				<dd>A hub can use Serper, Brave, Tavily or your own SearXNG. The provider bills you directly.</dd>
 			</div>
 		</dl>
 	</section>
 
-	<section class="ef-section ef-section--split" aria-labelledby="ef-verify-title">
-		<div class="ef-section__head">
-			<h2 id="ef-verify-title">Check or update the release yourself</h2>
-			<p>
-				Every release ships SHA-256 checksums signed with Ed25519 and GitHub SLSA build
-				provenance for each archive and container image. <code>edgefetch update</code> verifies
-				the Ed25519 signature in pure Go before replacing the binary. The Go worker keeps
-				strictly one external dependency.
-			</p>
-			<p><a href="/guides/verify-release/">Verify a release step by step</a></p>
-		</div>
-		<pre class="ef-code"><code><span class="c"># built-in Ed25519 + SHA-256 verified self-update</span>
-edgefetch update
-
-<span class="c"># or verify manually with OpenSSL + GitHub SLSA provenance</span>
-openssl pkeyutl -verify -pubin -inkey keys/release-signing-pub.pem \
-  -rawin -in checksums.txt -sigfile checksums.txt.sig
-gh attestation verify edgefetch_2.8.30_linux_amd64.tar.gz \
-  --repo bartrumb/edgefetch</code></pre>
-	</section>
-
 	<section class="ef-start" aria-labelledby="ef-start-title">
-		<h2 id="ef-start-title">Pick where to start</h2>
+		<h2 id="ef-start-title">Where to start</h2>
 		<ul>
-			<li><a href="/start/mcp-clients/"><strong>Use it from your editor</strong><span>Run locally over stdio or connect to a multi-user OAuth 2.1 hub from Claude Code, Claude Desktop or Cursor.</span></a></li>
-			<li><a href="/deploy/one-click/"><strong>Run a federated hub</strong><span>One-click deploys to Cloudflare, Render, Railway or Home Assistant with built-in MCP Registry search.</span></a></li>
-			<li><a href="/adapters/"><strong>Browse {adapterCount} YAML adapters</strong><span>Job boards, package registries, storefronts, public records and open data. Most need no API key.</span></a></li>
-			<li><a href="/site-owners/"><strong>Saw us in your logs?</strong><span>What EdgeFetch is, and how to block or contact it.</span></a></li>
+			<li><a href="/start/mcp-clients/"><strong>Connect your AI agent</strong><span>Claude Code, Claude Desktop, Cursor, Codex and others.</span></a></li>
+			<li><a href="/guides/deploy-hub/"><strong>Run a hub</strong><span>With Docker, on Cloudflare Workers, or in Home Assistant.</span></a></li>
+			<li><a href="/adapters/directory/"><strong>Is my site covered?</strong><span>Search the list of adapters.</span></a></li>
+			<li><a href="/site-owners/"><strong>Saw EdgeFetch in your logs?</strong><span>What it is and how to block it.</span></a></li>
 		</ul>
 	</section>
 </div>
@@ -225,22 +197,7 @@ gh attestation verify edgefetch_2.8.30_linux_amd64.tar.gz \
 <script>
 	// Diagram motion. Opt-in: without JavaScript, or with reduced motion, the diagrams stay static and complete.
 	const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const trace = document.getElementById('ef-trace');
 	const arch = document.getElementById('ef-arch') as SVGSVGElement | null;
-
-	if (!calm && trace) {
-		// The trace replays once, when you scroll to it.
-		trace.classList.add('ef-anim');
-		new IntersectionObserver(
-			(entries, io) => {
-				if (entries.some((e) => e.isIntersecting)) {
-					trace.classList.add('is-live');
-					io.disconnect();
-				}
-			},
-			{ threshold: 0.45 },
-		).observe(trace);
-	}
 
 	if (!calm && arch) {
 		const $ = <T extends Element>(id: string) => arch.querySelector<T>('#' + id)!;
@@ -390,107 +347,21 @@ gh attestation verify edgefetch_2.8.30_linux_amd64.tar.gz \
 		color: #3fc6e0;
 		margin-right: 0.6rem;
 	}
-	.ef-trace__steps {
-		list-style: none;
+	.ef-trace__out {
 		margin: 0;
-		padding: 0.6rem 0;
-	}
-	.ef-trace__steps li {
-		display: grid;
-		grid-template-columns: 7.5rem 1fr 9.5rem;
-		gap: 1rem;
-		padding: 0.35rem 1.1rem;
-		margin: 0;
-	}
-	.ef-trace__step {
-		color: #3fc6e0;
-	}
-	.ef-trace__steps li:nth-child(-n + 2) .ef-trace__step {
-		color: #f2a93b;
-	}
-	.ef-trace__time {
-		color: #8a9bb0;
-		text-align: right;
+		padding: 0.9rem 1.1rem;
+		font: inherit;
+		line-height: 1.6;
+		background: none;
+		border: 0;
+		color: inherit;
+		overflow-x: auto;
 	}
 	.ef-trace figcaption {
 		padding: 0.6rem 1.1rem 0.9rem;
-		color: #6f8299;
+		color: #8a9bb0;
 		font-family: var(--sl-font);
 		font-size: 0.8125rem;
-	}
-	.ef-trace__time {
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 0.6rem;
-		white-space: nowrap;
-	}
-	.ef-trace__bar {
-		display: block;
-		width: calc(5.5rem * var(--f));
-		min-width: 0.5rem;
-		height: 6px;
-		border-radius: 3px;
-		background: #3fc6e0;
-		opacity: 0.75;
-		transform-origin: left center;
-	}
-
-	/* Trace replay (only when the script opts in with .ef-anim and the trace scrolls into view) */
-	.ef-trace.ef-anim .ef-trace__cmd code {
-		display: inline-block;
-		vertical-align: bottom;
-		overflow: hidden;
-		white-space: nowrap;
-		width: 0;
-		border-right: 2px solid #3fc6e0;
-	}
-	.ef-trace.ef-anim.is-live .ef-trace__cmd code {
-		animation:
-			ef-type 1.1s steps(49, end) forwards,
-			ef-caret 0.55s step-end 4 forwards;
-	}
-	.ef-trace.ef-anim .ef-trace__steps li {
-		opacity: 0;
-	}
-	.ef-trace.ef-anim.is-live .ef-trace__steps li {
-		animation: ef-step 0.4s ease-out both;
-		animation-delay: calc(var(--i) * 230ms + 1.25s);
-	}
-	.ef-trace.ef-anim .ef-trace__bar {
-		transform: scaleX(0);
-	}
-	.ef-trace.ef-anim.is-live .ef-trace__bar {
-		animation: ef-bar 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-		animation-delay: calc(var(--i) * 230ms + 1.4s);
-	}
-	@keyframes ef-type {
-		to {
-			width: 49ch; /* one past the 48-character command, so the caret rests after it */
-		}
-	}
-	@keyframes ef-caret {
-		50% {
-			border-right-color: transparent;
-		}
-		to {
-			border-right-color: transparent;
-		}
-	}
-	@keyframes ef-step {
-		from {
-			opacity: 0;
-			transform: translateX(-6px);
-		}
-		to {
-			opacity: 1;
-			transform: none;
-		}
-	}
-	@keyframes ef-bar {
-		to {
-			transform: scaleX(1);
-		}
 	}
 
 	/* Rules */
@@ -611,27 +482,6 @@ gh attestation verify edgefetch_2.8.30_linux_amd64.tar.gz \
 		margin-top: 1rem;
 	}
 
-	/* Verify */
-	.ef-code {
-		margin: 0;
-		padding: 1.1rem 1.25rem;
-		border-radius: 10px;
-		background: #0b1522;
-		border: 1px solid #22384f;
-		color: #d6e2ee;
-		font-family: var(--sl-font-mono);
-		font-size: 0.8125rem;
-		line-height: 1.7;
-		overflow-x: auto;
-	}
-	.ef-code code {
-		background: none;
-		font-size: 1em;
-	}
-	.ef-code .c {
-		color: #6f8299;
-	}
-
 	/* Start */
 	.ef-start {
 		padding-block: clamp(2.5rem, 6vw, 4rem);
@@ -675,13 +525,6 @@ gh attestation verify edgefetch_2.8.30_linux_amd64.tar.gz \
 		.ef-section--split,
 		.ef-start ul {
 			grid-template-columns: minmax(0, 1fr);
-		}
-		.ef-trace__steps li {
-			grid-template-columns: 6rem 1fr;
-		}
-		.ef-trace__time {
-			grid-column: 2;
-			text-align: left;
 		}
 	}
 </style>

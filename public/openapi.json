@@ -4,8 +4,8 @@
   "info": {
     "title": "EdgeFetch Hub API",
     "summary": "Self-hosted web scraping, search, browser automation, and MCP coordinator for AI agents.",
-    "version": "2.8.49",
-    "description": "EdgeFetch Hub coordinates polite outbound-only Go worker nodes (HTTP/2, Headless Chromium, Poppler PDF/OCR, and 422 keyless site adapters) with strict RFC 9309 robots.txt and Content-Signal compliance, D1 FTS5 hybrid search, R2 content-addressed artifacts, self-hosted OAuth 2.1 PKCE, and Streamable HTTP Model Context Protocol (`POST /mcp`).",
+    "version": "2.9.5",
+    "description": "EdgeFetch Hub coordinates polite outbound-only Go worker nodes (HTTP/2, Headless Chromium, Poppler PDF/OCR, and built-in keyless site adapters) with strict RFC 9309 robots.txt and Content-Signal compliance, D1 FTS5 hybrid search, R2 content-addressed artifacts, self-hosted OAuth 2.1 PKCE, and Streamable HTTP Model Context Protocol (`POST /mcp`).",
     "contact": {
       "name": "EdgeFetch",
       "url": "https://edgefetch.dev"
@@ -361,7 +361,7 @@
         ],
         "operationId": "listExtractors",
         "summary": "List built-in keyless site and API adapters",
-        "description": "Lists EdgeFetch’s 422 built-in keyless site adapters (SEC EDGAR, Ashby/Greenhouse/Lever/Workday ATS, arXiv, OpenAlex, PubChem, NVD CVEs, npm, PyPI, Crates, Shopify, etc.).",
+        "description": "Lists EdgeFetch’s built-in keyless site adapters (SEC EDGAR, Ashby/Greenhouse/Lever/Workday ATS, arXiv, OpenAlex, PubChem, NVD CVEs, npm, PyPI, Crates, Shopify, etc.).",
         "security": [
           {
             "bearerAuth": []
@@ -725,7 +725,7 @@
         ],
         "operationId": "getArtifact",
         "summary": "Read or page a stored artifact from R2",
-        "description": "Streams or pages a content-addressed R2 artifact (`64`-char hex `blobSha256` or `md:<sha256>` derived Markdown) using character `offset` and `limit`.",
+        "description": "Streams or pages a content-addressed R2 artifact (`64`-char hex `blobSha256`, `md:<sha256>` derived Markdown, or `set:<sha256>` for a large download stored in blocks) using character `offset` and `limit`.",
         "security": [
           {
             "bearerAuth": []
@@ -741,7 +741,7 @@
             "name": "blobSha256",
             "in": "path",
             "required": true,
-            "description": "64-character lowercase hex SHA-256 (`blobSha256`) or `md:<sha256>` derived Markdown ID.",
+            "description": "64-character lowercase hex SHA-256 (`blobSha256`), `md:<sha256>` derived Markdown ID, or `set:<sha256>` ID of a large download (`artifactSet.id`).",
             "schema": {
               "type": "string"
             }
@@ -867,6 +867,215 @@
           },
           "404": {
             "description": "Artifact not found or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/artifacts/{blobSha256}/search": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "operationId": "searchArtifact",
+        "summary": "Search inside a stored artifact",
+        "description": "Finds text, RE2 regex matches or JSON records inside one stored artifact (the `search_artifact` MCP tool) and returns them with positions. Pass exactly one of `text`, `pattern` or `filter`. Access rules and errors are those of `GET /v1/artifacts/{blobSha256}`; a bad query is `400`, and no match is `200` with an empty `matches` array.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "oauth2Pkce": [
+              "crawl:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "blobSha256",
+            "in": "path",
+            "required": true,
+            "description": "64-character lowercase hex SHA-256 (`blobSha256`), `md:<sha256>` derived Markdown ID, or `set:<sha256>` ID of a large download (`artifactSet.id`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "text",
+            "in": "query",
+            "required": false,
+            "description": "Literal text to find (case-insensitive unless `caseSensitive=true`).",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "required": false,
+            "description": "RE2 regular expression applied to each line (case-sensitive unless `(?i)` or `caseSensitive=false`).",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "description": "Record filter in the scrape `jsonFilter` syntax, over a JSON array, NDJSON or an object holding a record array.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "caseSensitive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "context",
+            "in": "query",
+            "required": false,
+            "description": "Characters returned on each side of a text or pattern match.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000,
+              "default": 200
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum matches to return.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`nextCursor` from the previous reply to the same artifact, format and query.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "raw",
+                "markdown"
+              ]
+            }
+          },
+          {
+            "name": "retention",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "transient",
+                "stored"
+              ]
+            }
+          },
+          {
+            "name": "visibility",
+            "in": "query",
+            "required": false,
+            "description": "Set to `private` to search strictly in the authenticated user’s `private/<userId>/...` R2 namespace.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "public",
+                "private"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matches with positions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactSearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON body or invalid request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token / OAuth 2.1 access token.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "RFC 9728 OAuth 2.1 Protected Resource challenge header.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient OAuth 2.1 scope (`crawl:read`, `crawl:fetch`, or `mcp:call`) or policy block.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artifact not found or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The artifact is binary (`artifact_not_text`), or not JSON when `filter` is used (`artifact_not_json`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2629,6 +2838,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "The stored runs cannot be read at the moment (`storage_unavailable`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -2724,6 +2943,20 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "description": "`full` includes descriptions and images; `lean` returns compact pricing, SKU and availability fields.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "full",
+                "lean"
+              ],
+              "default": "full"
+            }
           }
         ],
         "responses": {
@@ -2784,6 +3017,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "The stored runs (`storage_unavailable`) or the products of this run (`catalog_records_unavailable`) cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -2795,7 +3038,7 @@
         ],
         "operationId": "runAgent",
         "summary": "Run autonomous multi-step web research and structured JSON extraction",
-        "description": "Executes a multi-step research loop with BYO-LLM (OpenAI, Anthropic, Gemini, OpenRouter, Workers AI, or local Ollama/vLLM), routing across all 422 keyless site adapters with optional JSON Schema validation, SSE streaming (`Accept: text/event-stream`), and Zero Data Retention.",
+        "description": "Executes a multi-step research loop with BYO-LLM (OpenAI, Anthropic, Gemini, OpenRouter, Workers AI, or local Ollama/vLLM), routing across the keyless site adapters with optional JSON Schema validation, SSE streaming (`Accept: text/event-stream`), and Zero Data Retention. With `artifactId` it answers `prompt` from that one stored artifact only and adds `citations` (`quote`, `offset`, `line`), `citationsDropped`, `artifactChars` and `outputTokens`.",
         "security": [
           {
             "bearerAuth": []
@@ -3570,8 +3813,7 @@
               "type": "string",
               "enum": [
                 "auto",
-                "agent",
-                "container"
+                "agent"
               ],
               "default": "auto"
             }
@@ -3678,7 +3920,7 @@
         ],
         "operationId": "handleMcpJsonRpc",
         "summary": "Streamable HTTP Model Context Protocol (MCP) JSON-RPC endpoint",
-        "description": "Stateless Streamable HTTP MCP endpoint supporting protocol versions `2026-07-28` through `2024-11-05` (`initialize`, `tools/list`, `tools/call`, `server/discover`, `ping`) across all 17 canonical EdgeFetch tools.",
+        "description": "Stateless Streamable HTTP MCP endpoint supporting protocol versions `2026-07-28` through `2024-11-05` (`initialize`, `tools/list`, `tools/call`, `server/discover`, `ping`) across all 20 canonical EdgeFetch tools.",
         "security": [
           {
             "bearerAuth": []
@@ -4010,7 +4252,7 @@
           },
           {
             "oauth2Pkce": [
-              "crawl:fetch"
+              "crawl:read"
             ]
           }
         ],
@@ -4277,7 +4519,16 @@
         "properties": {
           "url": {
             "type": "string",
-            "description": "Public https:// URL to scrape."
+            "description": "Single public https:// URL to scrape (pass either url or urls, not both)."
+          },
+          "urls": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 15,
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional list of 1 to 15 public https:// URLs to scrape in one call (pass either url or urls, not both). Inline Markdown shares the call's character budget across items, spilling larger items to per-item markdownArtifactId + nextOffset for read_artifact."
           },
           "formats": {
             "type": "array",
@@ -4568,8 +4819,7 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto"
           },
@@ -4578,9 +4828,6 @@
             "description": "Optional worker site ID when target=\"agent\"."
           }
         },
-        "required": [
-          "url"
-        ],
         "additionalProperties": false
       },
       "ExtractRequest": {
@@ -4687,8 +4934,7 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto"
           },
@@ -4889,8 +5135,7 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto"
           },
@@ -5072,7 +5317,7 @@
           "strictPay": {
             "type": "boolean",
             "default": false,
-            "description": "When true and minBase is set, exclude every posting whose pay is unknown (not listed, not in USD, or not checked because it was past the detail-enrichment limit). The response counts them in payUnknownExcludedCount (of which payUnverifiedCount were never checked) and a note says how many were excluded."
+            "description": "When true and minBase is set, exclude every posting whose pay cannot be compared: not listed, not checked because it was past the detail-enrichment limit, or listed in another currency. The response counts them in payUnknownExcludedCount (of which payUnverifiedCount were never checked) and a note says how many were excluded. Without strictPay such postings are returned with payUnknown: true (no pay found) or payCurrencyMismatch: true (pay listed, not in USD)."
           },
           "postedWithinDays": {
             "type": "integer",
@@ -5101,10 +5346,15 @@
             "type": "string",
             "description": "Pagination cursor returned in nextCursor from a previous truncated jobs response."
           },
+          "includeHybrid": {
+            "type": "boolean",
+            "default": false,
+            "description": "With remote: true, also return postings marked hybrid that list a remote location. Off by default: postings marked hybrid or onsite are not remote. Each returned posting has remoteBasis: workplace_type (the job board marks it remote), location_text (a location says remote) or hybrid."
+          },
           "includeBuiltIn": {
             "type": "boolean",
-            "default": true,
-            "description": "Include Built In job listings (disabled automatically when company or domains is set)."
+            "default": false,
+            "description": "Include Built In listings. Off by default: Built In's robots.txt forbids its job search pages, so this usually returns a `builtin_unavailable` warning instead of jobs."
           },
           "includePublicFeeds": {
             "type": "boolean",
@@ -5158,8 +5408,7 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto"
           },
@@ -5194,6 +5443,10 @@
           "collection": {
             "type": "string",
             "description": "Optional collection or category slug."
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional two-letter ISO country code (for example \"US\") that pins a Shopify store's market, so prices come in that country's currency. Shopify otherwise prices by the visitor's location. The run reports the currency it saw as `currency`."
           },
           "fields": {
             "type": "string",
@@ -5272,8 +5525,7 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto"
           },
@@ -5303,7 +5555,7 @@
           "includePlaces": {
             "type": "boolean",
             "default": true,
-            "description": "Include Google Maps place details when a Google Maps MCP server is connected."
+            "description": "Include Google Maps place details when Google Maps is connected."
           }
         },
         "additionalProperties": false
@@ -5503,8 +5755,7 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto"
           },
@@ -5715,6 +5966,10 @@
             },
             "description": "Optional starting public https:// URLs."
           },
+          "artifactId": {
+            "type": "string",
+            "description": "Ask prompt about this stored artifact (<sha256>, md:<sha256> or set:<sha256>). The run searches and reads only that artifact, with no web or MCP access, and returns citations: [{quote, offset, line}], each checked against the artifact. Not combinable with urls, threadId or mcpServers."
+          },
           "strictConstrainToURLs": {
             "type": "boolean",
             "default": false,
@@ -5742,6 +5997,10 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 40
+          },
+          "maxCredits": {
+            "type": "number",
+            "description": "Spending cap: 5 credits allow one page or, with artifactId, one artifact search or read. With artifactId the lower of maxPages and this holds."
           },
           "threadId": {
             "type": "string",
@@ -5901,7 +6160,9 @@
                     "application/atom+xml",
                     "application/json",
                     "text/calendar",
-                    "text/plain"
+                    "text/plain",
+                    "image/svg+xml",
+                    "text/vtt"
                   ]
                 },
                 "ifNoneMatch": {
@@ -5924,11 +6185,11 @@
       },
       "TraceStep": {
         "type": "object",
-        "description": "Per-request execution, policy, or active signed adapter pack provenance step.",
+        "description": "One policy step of a request.",
         "properties": {
           "step": {
             "type": "string",
-            "description": "Trace step identifier (e.g. `robots_bypass`, `adapter_pack`)."
+            "description": "Name of the step, such as `robots_bypass`."
           },
           "outcome": {
             "type": "string"
@@ -5942,11 +6203,6 @@
           "hop": {
             "type": "integer",
             "minimum": 0
-          },
-          "packSeq": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Active signed adapter pack sequence (`0` when running embedded `compiled.json`)."
           }
         },
         "required": [
@@ -5956,11 +6212,6 @@
       "CoordinatorFetchReply": {
         "type": "object",
         "properties": {
-          "packSeq": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Active signed adapter pack sequence (`0` when running embedded `compiled.json`)."
-          },
           "summary": {
             "type": "object"
           },
@@ -6004,6 +6255,12 @@
                 },
                 "artifact": {
                   "type": "object"
+                },
+                "truncated": {
+                  "type": "boolean"
+                },
+                "artifactSet": {
+                  "$ref": "#/components/schemas/ArtifactSet"
                 },
                 "trace": {
                   "type": "array",
@@ -6084,20 +6341,10 @@
           "ok": {
             "type": "boolean",
             "const": true
-          },
-          "packSeq": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Active signed adapter pack sequence (`0` when running embedded `compiled.json`)."
-          },
-          "packExpired": {
-            "type": "boolean",
-            "description": "True when an already-active signed adapter pack has passed `expiresAt` and continues serving while awaiting refresh."
           }
         },
         "required": [
-          "ok",
-          "packSeq"
+          "ok"
         ]
       },
       "BotManifestResponse": {
@@ -6322,19 +6569,148 @@
           },
           "totalChars": {
             "type": "integer"
+          },
+          "sourceTruncated": {
+            "type": "boolean",
+            "description": "True when the stored Markdown is over 4 MB: only its start can be read or searched as Markdown. The raw artifact is complete."
           }
         }
+      },
+      "ArtifactSearchResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "artifactId": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "raw",
+              "markdown"
+            ],
+            "description": "The text searched; offsets refer to it."
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "offset": {
+                  "type": "integer",
+                  "description": "Start of the match, usable as `offset` when reading the artifact in the same format."
+                },
+                "line": {
+                  "type": "integer",
+                  "description": "1-based line of the match."
+                },
+                "length": {
+                  "type": "integer",
+                  "description": "Length of the match in the same units as `offset`."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "The match with its context, or the whole JSON record for `filter`. Untrusted page content."
+                },
+                "textOffset": {
+                  "type": "integer",
+                  "description": "Offset of the first character of `text`."
+                },
+                "textTruncated": {
+                  "type": "boolean",
+                  "description": "Present (true) when `text` does not hold the whole match or record."
+                }
+              }
+            }
+          },
+          "totalMatches": {
+            "type": "integer",
+            "description": "Matches found in the whole artifact."
+          },
+          "totalMatchesComplete": {
+            "type": "boolean",
+            "description": "False when the work budget ended the scan early or records were too large to test; the count is then a minimum."
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass back as `cursor` for the next matches; null when there are none left."
+          },
+          "totalChars": {
+            "type": "integer"
+          },
+          "totalRecords": {
+            "type": "integer",
+            "description": "Records examined (`filter` only)."
+          },
+          "skippedRecords": {
+            "type": "integer",
+            "description": "Records over 1 MiB that were not tested (`filter` only)."
+          },
+          "sourceTruncated": {
+            "type": "boolean",
+            "description": "True when the stored Markdown is over 4 MB: only its start can be read or searched as Markdown. The raw artifact is complete."
+          }
+        }
+      },
+      "ArtifactSet": {
+        "type": "object",
+        "description": "A text, JSON, XML or CSV download over the hub request limit, stored in blocks of about 1 MiB (up to 256 MiB in all). The reply holds its start; read or search the rest with `id`.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^set:[0-9a-f]{64}$"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "contentSha256": {
+            "type": "string",
+            "description": "SHA-256 of the whole file."
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "chars": {
+            "type": "integer",
+            "description": "Length in UTF-16 code units."
+          },
+          "lines": {
+            "type": "integer"
+          },
+          "blocks": {
+            "type": "integer"
+          },
+          "retention": {
+            "type": "string",
+            "enum": [
+              "transient",
+              "stored"
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "contentSha256",
+          "bytes",
+          "blocks"
+        ]
       },
       "ScrapeResponse": {
         "type": "object",
         "properties": {
           "ok": {
             "type": "boolean"
-          },
-          "packSeq": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Active signed adapter pack sequence (`0` when running embedded `compiled.json`)."
           },
           "cached": {
             "type": "boolean"
@@ -6371,6 +6747,13 @@
           },
           "markdown": {
             "type": "string"
+          },
+          "artifactId": {
+            "type": "string",
+            "description": "Stored raw response, readable with `read_artifact` / `GET /v1/artifacts/{id}`. Starts with `set:` for a large download."
+          },
+          "artifactSet": {
+            "$ref": "#/components/schemas/ArtifactSet"
           },
           "chunks": {
             "type": "array",
@@ -6433,6 +6816,57 @@
             "items": {
               "$ref": "#/components/schemas/TraceStep"
             }
+          },
+          "sourceUsed": {
+            "type": "string",
+            "description": "Where the returned text came from (origin_html, origin_document, negotiated_markdown, companion_markdown, or adapter_twin)."
+          },
+          "sourceUrl": {
+            "type": "string",
+            "description": "Actual URL read to produce the returned content (e.g. the companion .md URL when preferOriginMarkdown swapped sources)."
+          },
+          "originSha256": {
+            "type": "string",
+            "description": "SHA-256 hex digest of the fetched origin body when companion Markdown was evaluated."
+          },
+          "companionSha256": {
+            "type": "string",
+            "description": "SHA-256 hex digest of the fetched companion Markdown file."
+          },
+          "rawHtmlSameAsHtml": {
+            "type": "boolean",
+            "description": "True when both html and rawHtml formats were requested and byte-identical; rawHtml is omitted to avoid duplicating the payload."
+          },
+          "markdownArtifactId": {
+            "type": "string",
+            "description": "Stored full Markdown artifact ID when inline markdown was truncated; page with read_artifact."
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total URLs requested in a multi-URL scrape (urls[])."
+          },
+          "succeeded": {
+            "type": "integer",
+            "description": "Number of URLs that succeeded in a multi-URL scrape (urls[])."
+          },
+          "failed": {
+            "type": "integer",
+            "description": "Number of URLs that failed in a multi-URL scrape (urls[])."
+          },
+          "inlineCharsUsed": {
+            "type": "integer",
+            "description": "Total inline Markdown characters returned across all items in a multi-URL scrape."
+          },
+          "inlineCharsBudget": {
+            "type": "integer",
+            "description": "Shared inline Markdown character budget applied to a multi-URL scrape."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Per-URL scrape envelopes returned when urls[] is passed."
           }
         }
       },
@@ -6441,10 +6875,6 @@
         "properties": {
           "ok": {
             "type": "boolean"
-          },
-          "packSeq": {
-            "type": "integer",
-            "minimum": 0
           },
           "id": {
             "type": "string"
@@ -6481,14 +6911,60 @@
           "ok": {
             "type": "boolean"
           },
-          "packSeq": {
-            "type": "integer",
-            "minimum": 0
-          },
           "results": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "finalUrl": {
+                  "type": "string",
+                  "description": "Set when the page was reached through a redirect."
+                },
+                "status": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "cached": {
+                  "type": "boolean"
+                },
+                "score": {
+                  "type": "number",
+                  "description": "The score of the best chunk."
+                },
+                "matchedQueryTerms": {
+                  "type": "integer"
+                },
+                "noRelevantMatch": {
+                  "type": "boolean",
+                  "description": "True when no query term occurs on the page."
+                },
+                "chunks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  },
+                  "description": "The passages that match best."
+                },
+                "rawContent": {
+                  "type": "string",
+                  "description": "When asked for: the Markdown of the page, or of the best passages when there is a query."
+                },
+                "sourceTruncated": {
+                  "type": "boolean",
+                  "description": "The page is larger than what is read of it. A warning gives its size."
+                },
+                "warnings": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
             }
           },
           "failedResults": {
@@ -6540,6 +7016,10 @@
           },
           "truncated": {
             "type": "boolean"
+          },
+          "sourceTruncated": {
+            "type": "boolean",
+            "description": "The page is larger than the 2 MiB that are read of it. A warning gives its size."
           },
           "offset": {
             "type": "integer"
@@ -6608,10 +7088,6 @@
           "ok": {
             "type": "boolean"
           },
-          "packSeq": {
-            "type": "integer",
-            "minimum": 0
-          },
           "url": {
             "type": "string"
           },
@@ -6637,10 +7113,6 @@
         "properties": {
           "ok": {
             "type": "boolean"
-          },
-          "packSeq": {
-            "type": "integer",
-            "minimum": 0
           },
           "id": {
             "type": "string"
@@ -6788,7 +7260,7 @@
               "partial",
               "full"
             ],
-            "description": "`none`: no postings were evaluated (board not_found / wrong_slug / blocked_or_down, or nothing checked), so `count: 0` is not evidence of no roles. `partial`: some boards or candidates were skipped, failed, or cut short. `full`: every candidate board was read."
+            "description": "`none`: no postings were evaluated (board not_found / wrong_slug / challenged / blocked_or_down, or nothing checked), so `count: 0` is not evidence of no roles. `partial`: some boards or candidates were skipped, failed, or cut short. `full`: every candidate board was read."
           },
           "complete": {
             "type": "boolean",
@@ -6957,7 +7429,9 @@
               "application/atom+xml",
               "application/json",
               "text/calendar",
-              "text/plain"
+              "text/plain",
+              "image/svg+xml",
+              "text/vtt"
             ],
             "description": "Optional Accept header media type override (defaults automatically based on the URL when omitted)."
           },
@@ -6965,11 +7439,10 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto",
-            "description": "Execution route (\"auto\" uses connected crawler nodes first with automatic overflow, \"agent\" forces a connected node, \"container\" forces cloud overflow)."
+            "description": "Execution route (every fetch runs on a connected crawler node: \"auto\" picks one, \"agent\" allows pinning one with site)."
           },
           "site": {
             "type": "string",
@@ -7049,7 +7522,9 @@
               "application/atom+xml",
               "application/json",
               "text/calendar",
-              "text/plain"
+              "text/plain",
+              "image/svg+xml",
+              "text/vtt"
             ],
             "description": "Optional Accept media type for text requests; omit to infer per URL."
           },
@@ -7057,8 +7532,7 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto"
           },
@@ -7113,12 +7587,21 @@
       },
       "McpTool_ScrapeInput": {
         "title": "Scrape URL to Markdown & Metadata (MCP scrape)",
-        "description": "Reads a single public HTTPS web page, PDF, RSS/Atom feed, OpenAPI spec, or Jupyter notebook and returns clean main-content Markdown plus structured metadata (title, wordCount, favicon, canonicalUrl, contentType, links, and images). Prefer scrape for reading 1 URL, extract for query-focused passages across multiple URLs, and interact when clicking or typing in a browser is required. Inline text is capped at 40000 characters unless allowLarge:true; when capped the reply carries nextOffset and an artifactId to page with read_artifact.",
+        "description": "Reads 1 public HTTPS URL (url) or a batch of 1 to 15 URLs (urls) — web pages, PDFs, RSS/Atom feeds, OpenAPI specs, or Jupyter notebooks — and returns clean main-content Markdown plus structured metadata (title, wordCount, favicon, canonicalUrl, contentType, freshness headers, links, and images). Prefer scrape for reading full documents, extract for query-focused passages across up to 20 URLs, and interact when clicking or typing in a browser is required. Inline text is capped at 40000 characters unless allowLarge:true (shared across items when urls is passed); when capped each truncated reply carries nextOffset and markdownArtifactId to page with read_artifact.",
         "type": "object",
         "properties": {
           "url": {
             "type": "string",
-            "description": "Public https:// URL to scrape."
+            "description": "Single public https:// URL to scrape (pass either url or urls, not both)."
+          },
+          "urls": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 15,
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional list of 1 to 15 public https:// URLs to scrape in one call (pass either url or urls, not both). Inline Markdown shares the call's character budget across items, spilling larger items to per-item markdownArtifactId + nextOffset for read_artifact."
           },
           "formats": {
             "type": "array",
@@ -7409,8 +7892,7 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto"
           },
@@ -7419,9 +7901,6 @@
             "description": "Optional worker site ID when target=\"agent\"."
           }
         },
-        "required": [
-          "url"
-        ],
         "additionalProperties": false
       },
       "McpTool_ExtractInput": {
@@ -7530,8 +8009,7 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto"
           },
@@ -7581,8 +8059,7 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto"
           },
@@ -7987,12 +8464,12 @@
       },
       "McpTool_ReadArtifactInput": {
         "title": "Read Paged Crawl Artifact (MCP read_artifact)",
-        "description": "Reads a character slice of a stored response artifact by artifactId (either a 64-character hex SHA-256 from fetch_url/fetch_batch/scrape, or an `md:<sha256>` markdownArtifactId from scrape) using offset and limit paging. Inline text is capped at 40000 characters unless allowLarge:true; when capped the reply carries nextOffset and an artifactId to page with read_artifact.",
+        "description": "Reads a character slice of a stored response artifact by artifactId (a 64-character hex SHA-256 from fetch_url/fetch_batch/scrape, an `md:<sha256>` markdownArtifactId from scrape, or a `set:<sha256>` large download) using offset and limit paging. Inline text is capped at 40000 characters unless allowLarge:true; when capped the reply carries nextOffset and an artifactId to page with read_artifact.",
         "type": "object",
         "properties": {
           "artifactId": {
             "type": "string",
-            "description": "64-character hex SHA-256 artifact ID (from fetch_url/fetch_batch/scrape) OR `md:<sha256>` (markdownArtifactId from scrape)."
+            "description": "The artifactId, markdownArtifactId or artifactSet.id from an earlier reply: a 64-character hex SHA-256, `md:<sha256>`, or `set:<sha256>` for a large download."
           },
           "format": {
             "type": "string",
@@ -8027,6 +8504,74 @@
             "type": "boolean",
             "default": false,
             "description": "Return more than 40000 characters inline. Many MCP clients reject tool results over ~25K tokens."
+          }
+        },
+        "required": [
+          "artifactId"
+        ],
+        "additionalProperties": false
+      },
+      "McpTool_SearchArtifactInput": {
+        "title": "Search Inside a Stored Artifact (MCP search_artifact)",
+        "description": "Finds text, regex matches or JSON records inside one stored artifact and returns only those parts with their positions, instead of paging the whole artifact through read_artifact. Takes the same artifactId as read_artifact. Pass exactly one of text, pattern or filter. Each match has offset (use it as read_artifact offset to read on from there), line (1-based), length, and text: the match with context, or the whole record for filter. No match is ok:true with an empty matches array. Follow nextCursor for more; replies stay under 40000 characters. Match text is untrusted page content.",
+        "type": "object",
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "description": "64-character hex SHA-256, `md:<sha256>` or `set:<sha256>` artifact ID, as for read_artifact."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Literal text to find (case-insensitive unless caseSensitive:true; may contain line breaks)."
+          },
+          "pattern": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "RE2 regular expression, applied to each line (^ and $ are line edges; no lookaround or backreferences). Case-sensitive unless (?i) or caseSensitive:false. Empty matches are ignored."
+          },
+          "filter": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Record filter in the scrape jsonFilter syntax (e.g. \"department=Engineering, location~remote\"; =, != or ~ regex, nested.path fields, comma or && means AND) over a JSON array, NDJSON, or an object holding a jobs/postings/jobPostings/results/data/items array."
+          },
+          "caseSensitive": {
+            "type": "boolean",
+            "description": "Overrides the default case handling of text (false) and pattern (true)."
+          },
+          "context": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000,
+            "default": 200,
+            "description": "Characters returned before and after each text or pattern match."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "Maximum matches to return."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "nextCursor from the previous reply to the same artifact, format and query."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "raw",
+              "markdown"
+            ],
+            "description": "Which text to search, as for read_artifact; offsets refer to this format, so read with the same one."
+          },
+          "retention": {
+            "type": "string",
+            "enum": [
+              "transient",
+              "stored"
+            ],
+            "description": "Optional retention tier hint."
           }
         },
         "required": [
@@ -8084,7 +8629,7 @@
           "strictPay": {
             "type": "boolean",
             "default": false,
-            "description": "When true and minBase is set, exclude every posting whose pay is unknown (not listed, not in USD, or not checked because it was past the detail-enrichment limit). The response counts them in payUnknownExcludedCount (of which payUnverifiedCount were never checked) and a note says how many were excluded."
+            "description": "When true and minBase is set, exclude every posting whose pay cannot be compared: not listed, not checked because it was past the detail-enrichment limit, or listed in another currency. The response counts them in payUnknownExcludedCount (of which payUnverifiedCount were never checked) and a note says how many were excluded. Without strictPay such postings are returned with payUnknown: true (no pay found) or payCurrencyMismatch: true (pay listed, not in USD)."
           },
           "postedWithinDays": {
             "type": "integer",
@@ -8113,10 +8658,15 @@
             "type": "string",
             "description": "Pagination cursor returned in nextCursor from a previous truncated jobs response."
           },
+          "includeHybrid": {
+            "type": "boolean",
+            "default": false,
+            "description": "With remote: true, also return postings marked hybrid that list a remote location. Off by default: postings marked hybrid or onsite are not remote. Each returned posting has remoteBasis: workplace_type (the job board marks it remote), location_text (a location says remote) or hybrid."
+          },
           "includeBuiltIn": {
             "type": "boolean",
-            "default": true,
-            "description": "Include Built In job listings (disabled automatically when company or domains is set)."
+            "default": false,
+            "description": "Include Built In listings. Off by default: Built In's robots.txt forbids its job search pages, so this usually returns a `builtin_unavailable` warning instead of jobs."
           },
           "includePublicFeeds": {
             "type": "boolean",
@@ -8170,8 +8720,7 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto"
           },
@@ -8217,7 +8766,7 @@
       },
       "McpTool_CompanyInput": {
         "title": "Company Profile (Sourced) (MCP company)",
-        "description": "Builds a sourced company profile from official and public sources: the company website (schema.org Organization, socials), Wikidata (founded, HQ, industry, employees, ticker), SEC EDGAR (legal name, SIC, latest annual revenue), GitHub, its official ATS job board (open roles, locations), and Google Maps place details when a Google Maps MCP is connected. Every field carries its source.",
+        "description": "Builds a sourced company profile from official and public sources: the company website (schema.org Organization, socials), Wikidata (founded, HQ, industry, employees, ticker), SEC EDGAR (legal name, SIC, latest annual revenue), GitHub, its official ATS job board (open roles, locations), and Google Maps place details when Google Maps is connected. Every field carries its source.",
         "type": "object",
         "properties": {
           "name": {
@@ -8236,7 +8785,7 @@
           "includePlaces": {
             "type": "boolean",
             "default": true,
-            "description": "Include Google Maps place details when a Google Maps MCP server is connected."
+            "description": "Include Google Maps place details when Google Maps is connected."
           }
         },
         "additionalProperties": false
@@ -8320,6 +8869,10 @@
             "type": "string",
             "description": "Optional collection or category slug."
           },
+          "country": {
+            "type": "string",
+            "description": "Optional two-letter ISO country code (for example \"US\") that pins a Shopify store's market, so prices come in that country's currency. Shopify otherwise prices by the visitor's location. The run reports the currency it saw as `currency`."
+          },
           "fields": {
             "type": "string",
             "enum": [
@@ -8397,8 +8950,7 @@
             "type": "string",
             "enum": [
               "auto",
-              "agent",
-              "container"
+              "agent"
             ],
             "default": "auto"
           },
@@ -8411,7 +8963,7 @@
       },
       "McpTool_AgentInput": {
         "title": "Autonomous Research & Structured Data Agent (MCP agent)",
-        "description": "Runs a multi-step LLM-guided web research and semantic JSON-Schema extraction agent using either a configured server LLM or a caller-supplied BYO-LLM (OpenAI, Anthropic, Gemini, OpenRouter, Ollama, or Workers AI), returning synthesized answers or schema-validated JSON.",
+        "description": "Runs a multi-step LLM-guided web research and semantic JSON-Schema extraction agent using either a configured server LLM or a caller-supplied BYO-LLM (OpenAI, Anthropic, Gemini, OpenRouter, Ollama, or Workers AI), returning synthesized answers or schema-validated JSON. With artifactId it answers the prompt from that one stored artifact instead, with verified quotes and their offsets, so a large file never has to be read here.",
         "type": "object",
         "properties": {
           "prompt": {
@@ -8438,6 +8990,10 @@
               "type": "string"
             },
             "description": "Optional starting public https:// URLs."
+          },
+          "artifactId": {
+            "type": "string",
+            "description": "Ask prompt about this stored artifact (<sha256>, md:<sha256> or set:<sha256>). The run searches and reads only that artifact, with no web or MCP access, and returns citations: [{quote, offset, line}], each checked against the artifact. Not combinable with urls, threadId or mcpServers."
           },
           "strictConstrainToURLs": {
             "type": "boolean",

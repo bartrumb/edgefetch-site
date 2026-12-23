@@ -1,0 +1,33 @@
+import { readFileSync } from 'node:fs';
+
+// Markdown pages write {{version}} and {{adapters}} instead of numbers. The values come from src/data/edgefetch.json,
+// which scripts/sync-edgefetch-data.mjs fills. An unknown token fails the build.
+const data = JSON.parse(readFileSync(new URL('../data/edgefetch.json', import.meta.url), 'utf8'));
+const values = {
+  version: data.version,
+  adapters: data.adapters,
+  platformAdapters: data.platformAdapters,
+  cloudflareTools: data.tools.cloudflare.length,
+  goTools: data.tools.go.length,
+};
+for (const [name, count] of Object.entries(data.categories)) values[`category.${name}`] = count;
+for (const [name, count] of Object.entries(data.authModes)) values[`auth.${name}`] = count;
+
+const fill = (text) =>
+  text.replace(/\{\{([\w.-]+)\}\}/g, (_, name) => {
+    if (!(name in values)) throw new Error(`unknown token {{${name}}}`);
+    return String(values[name]);
+  });
+
+const visit = (key) => (node, ctx) => {
+  if (node[key]?.includes('{{')) ctx.setProperty(node, key, fill(node[key]));
+};
+
+/** @type {import('satteri').MdastPluginDefinition} */
+export const dataTokens = {
+  name: 'edgefetch-data-tokens',
+  text: visit('value'),
+  inlineCode: visit('value'),
+  code: visit('value'),
+  link: visit('url'),
+};

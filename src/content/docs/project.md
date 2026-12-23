@@ -1,44 +1,43 @@
 ---
-title: Status, licensing and contact
-description: Where the EdgeFetch project stands, its open-source worker / fair-source hub licenses, trademarks, and how to get in touch.
+title: Status, license and contact
+description: Where the project stands, what the licenses allow, where the documentation is, and how to get in touch.
 ---
 
 ## Status
 
-EdgeFetch is a young personal project, started in November 2026. The current release is
-v2.8.30, and releases ship often, so expect fast changes. Every release is listed in the
-[changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md).
+EdgeFetch started in November 2026. One person maintains it, and most changes were written and merged by AI coding agents
+under the maintainer's CI gates; `main` now requires maintainer review of pull requests from an unprivileged agent account,
+and releases require human approval before they are signed. The current version is {{version}}. Releases are frequent; the
+[changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md) lists them.
 
-Issues, reproducible bug reports and adapter requests are welcome. Code pull requests are by
-invitation (see [`.github/VOUCHED.td`](https://github.com/bartrumb/edgefetch/blob/main/.github/VOUCHED.td)
-and the contributing guide).
+## License
 
-## License & trademarks
+The command line, self-hosted Go hub (`internal/hub/`), nodes, SDKs and site adapters (`internal/extract/adapters/`) are
+[MIT](https://github.com/bartrumb/edgefetch/blob/main/LICENSE).
 
-EdgeFetch uses an **open-source worker, SDKs, and adapters / fair-source hub** license split:
+The Cloudflare Workers hub (`hub/`) is [FSL-1.1-MIT](https://github.com/bartrumb/edgefetch/blob/main/hub/LICENSE). You can
+read, change and run it yourself or inside your organization, but not sell it as a competing service. Each release becomes
+MIT two years after it ships. This is not an open source license by the OSI's definition.
 
-- **Open-source worker, CLI, SDKs & all site adapters (`cmd/`, `internal/`, `sdk/`, `extensions/`, `internal/extract/manifests/`, `hub/src/extractors/`):** **[MIT](https://github.com/bartrumb/edgefetch/blob/main/LICENSE)** (and [`hub/src/extractors/LICENSE`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/extractors/LICENSE)).
-- **Fair-source hub (`hub/`, excluding `hub/src/extractors/`):** **[FSL-1.1-MIT](https://github.com/bartrumb/edgefetch/blob/main/hub/LICENSE)** (*Functional Source License 1.1, MIT after two years*) — free to read, modify, and self-host personally or internally within your organization; third parties may not offer the Hub as a competing commercial hosted/managed service, and each release converts to `MIT` two years after publication.
-- **Inbound contributions:** Inbound = `MIT` + DCO sign-off (`git commit -s`), per [CONTRIBUTING.md](https://github.com/bartrumb/edgefetch/blob/main/CONTRIBUTING.md).
+EdgeFetch and its raven logo are trademarks of Brett Bartrum. The licenses do not cover the name or the logo.
 
-**Trademarks:** **EdgeFetch™** and the EdgeFetch raven logo are trademarks of Brett Bartrum. Neither the MIT License nor the Functional Source License grants permission to use the EdgeFetch name, `edgefetch.dev` domain, or project logos to brand, endorse, or market a third-party product or hosted service.
+## Documentation in the repository
 
-## Get involved
-
-- [Ask a question in GitHub Discussions](https://github.com/bartrumb/edgefetch/discussions)
-- [Report a bug or ask for an adapter](https://github.com/bartrumb/edgefetch/issues/new/choose)
-- [Read the contributing guide](https://github.com/bartrumb/edgefetch/blob/main/CONTRIBUTING.md)
-- [Report a vulnerability privately](https://github.com/bartrumb/edgefetch/security/advisories/new)
-
-## Support the project
-
-EdgeFetch is free and stays free. If it saves you a scraping bill, you can help keep it going:
-
-- **[Sponsor on GitHub](https://github.com/sponsors/bartrumb)**: monthly or one-time, from $5.
-  Sponsorship pays for real test hardware, adapter upkeep and time to answer issues.
-- **[Get the raven merch](https://merch.edgefetch.dev)**: the robots.txt tee, the raven
-  mug and laptop stickers. Every order helps fund the project.
+- [Usage and all settings](https://github.com/bartrumb/edgefetch/blob/main/docs/USAGE.md)
+- [Site adapters](https://github.com/bartrumb/edgefetch/blob/main/docs/ADAPTERS.md)
+- [Internals](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) and the
+  [hub and node protocol](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md)
+- [Security policy](https://github.com/bartrumb/edgefetch/blob/main/SECURITY.md) and
+  [security log](https://github.com/bartrumb/edgefetch/blob/main/docs/SECURITY-LOG.md)
+- [Benchmarks](https://github.com/bartrumb/edgefetch/tree/main/bench)
 
 ## Contact
 
-[bot@edgefetch.dev](mailto:bot@edgefetch.dev) for anything about the software or the bot.
+- Questions: [GitHub Discussions](https://github.com/bartrumb/edgefetch/discussions)
+- Bugs and adapter requests: [GitHub Issues](https://github.com/bartrumb/edgefetch/issues/new/choose)
+- Anything else: [bot@edgefetch.dev](mailto:bot@edgefetch.dev)
+
+## Support
+
+EdgeFetch is free. You can [sponsor it on GitHub](https://github.com/sponsors/bartrumb) or buy something with the raven on
+it from the [merch shop](https://merch.edgefetch.dev).

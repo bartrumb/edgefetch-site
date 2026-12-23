@@ -1,18 +1,19 @@
 ---
 import { Image } from 'astro:assets';
 import raven from '../assets/edgefetch-raven.png';
+import { version } from '../data/edgefetch.json';
 
-const install = 'go install github.com/bartrumb/edgefetch/v2/cmd/edgefetch@latest';
+const install = 'brew install bartrumb/tap/edgefetch';
 ---
 
 <section class="ef-hero not-content" aria-labelledby="ef-hero-title">
 	<div class="ef-hero__inner">
 		<div class="ef-hero__copy">
-			<h1 id="ef-hero-title">The web, fetched politely, on hardware you own.</h1>
+			<h1 id="ef-hero-title">Web pages for AI agents, read politely.</h1>
 			<p class="ef-hero__lede">
-				EdgeFetch is a self-hosted scraping, search, and federated MCP hub for AI agents. One
-				small Go binary turns pages into clean Markdown, while your hub connects external MCP
-				servers and home worker nodes with zero open ports and no per-page bill.
+				EdgeFetch turns a web page into clean Markdown or JSON. Use it from the command line, give it
+				to your AI agent as an MCP server, or run a hub for several machines. It runs on your own
+				hardware, and you need no account.
 			</p>
 
 			<div class="ef-install">
@@ -28,7 +29,8 @@ const install = 'go install github.com/bartrumb/edgefetch/v2/cmd/edgefetch@lates
 			</div>
 
 			<p class="ef-hero__facts">
-				v2.8.49 · Open-source worker, SDKs &amp; adapters (MIT). Fair-source hub (FSL-1.1, MIT after two years). Live on the Official MCP Registry. Respects robots.txt on every hop.
+				Version {version} for Linux, macOS, Windows and FreeBSD. MIT license; the Cloudflare hub is FSL-1.1-MIT.{' '}
+				<a href="/start/install/">Other ways to install</a>
 			</p>
 		</div>
 
@@ -63,7 +65,6 @@ const install = 'go install github.com/bartrumb/edgefetch/v2/cmd/edgefetch@lates
 
 <style>
 	.ef-hero {
-		/* full-bleed band that matches the logo's own background */
 		/* full-bleed band without horizontal overflow: paint outward, clip at the viewport */
 		background: #101c2c;
 		box-shadow: 0 0 0 100vmax #101c2c;
@@ -164,6 +165,9 @@ const install = 'go install github.com/bartrumb/edgefetch/v2/cmd/edgefetch@lates
 		margin-top: 1.5rem;
 		font-size: 0.875rem;
 		color: #8a9bb0;
+	}
+	.ef-hero__facts a {
+		color: #a8ecf8;
 	}
 	.ef-hero__art img {
 		width: 115%;

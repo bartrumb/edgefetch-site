@@ -1,134 +1,110 @@
 ---
-title: Add worker nodes
-description: Every place an EdgeFetch worker can run, from Docker and Home Assistant to routers, NAS boxes and spare phones.
+title: Run nodes
+description: Connect nodes to your hub with Docker, the binary, Home Assistant or Kubernetes, and sign their requests.
 ---
 
-Workers do the fetching and rendering. Each one opens an outbound TLS WebSocket to the hub
-(`wss://<hub>/agent/ws`) and waits for jobs, so it works behind CGNAT, Starlink or a home router
-with nothing forwarded. Workers run as non-root `65532:65532` and never serve `/admin` or `/mcp`.
+Nodes fetch and render pages. A node connects out to the hub over TLS and waits for work, so it needs no open port and
+works behind a home router or carrier-grade NAT.
 
-Every worker needs the same three settings:
+Every node needs three settings:
 
-| Setting | What it is |
+| Setting | Meaning |
 |---|---|
-| `EDGEFETCH_HUB_URL` | Your hub, for example `https://hub.example.com` |
-| `EDGEFETCH_AGENT_TOKEN` | The hub's `AGENT_TOKEN` |
-| `EDGEFETCH_SITE_ID` | A name for this node, shown in `/admin` (lowercase letters, digits, `-` and `_`, up to 32 characters) |
-
-If the hub uses per-node secrets (`AGENT_TOKENS`), use the secret listed for this node's site ID.
-
-## Pick an image
-
-| Image | Size | Can do |
-|---|---|---|
-| `ghcr.io/bartrumb/edgefetch-agent:<version>` | Larger (Alpine + Chromium) | HTTP/2, JavaScript rendering, `interact`, Poppler PDF |
-| `ghcr.io/bartrumb/edgefetch-agent:<version>-lite` | About 9 MB, distroless | HTTP/2, Markdown, pure-Go PDF, about 15 MB of RAM |
-
-Both are multi-arch (`linux/amd64` and `linux/arm64`). `:latest` and `:lite` follow the newest
-release. Pin a version tag in production. The hub routes browser jobs only to nodes that report
-the `browser-v1` capability.
+| `EDGEFETCH_HUB_URL` | The hub's address, with `https://` |
+| `EDGEFETCH_AGENT_TOKEN` | The token for this node |
+| `EDGEFETCH_SITE_ID` | A name you choose, different for each node: lowercase letters, digits, `-` and `_`, at most 32 characters |
 
 ## Docker
 
 ```bash
-docker run -d --name edgefetch-agent --restart=unless-stopped \
-  --security-opt no-new-privileges:true \
-  --security-opt seccomp=./deploy/seccomp/chromium-sandbox.json \
-  -e EDGEFETCH_HUB_URL=https://<your-hub-domain> \
-  -e EDGEFETCH_AGENT_TOKEN="<YOUR_AGENT_TOKEN>" \
-  -e EDGEFETCH_SITE_ID="node-1" \
-  ghcr.io/bartrumb/edgefetch-agent:2.8.30
+curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v{{version}}/deploy/seccomp/chromium-sandbox.json
+docker run -d --name edgefetch-agent --restart unless-stopped \
+  --security-opt seccomp=./chromium-sandbox.json --security-opt no-new-privileges:true \
+  -e EDGEFETCH_HUB_URL=https://<your-hub> \
+  -e EDGEFETCH_AGENT_TOKEN=<node token> \
+  -e EDGEFETCH_SITE_ID=home-1 \
+  ghcr.io/bartrumb/edgefetch-agent:{{version}}
 ```
 
-The seccomp profile from the repository lets Chromium start its own OS sandbox. If the sandbox
-can't start on a Linux node, browser rendering fails closed instead of falling back to
-`--no-sandbox`, unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1`.
+Chromium runs in its own sandbox, which needs the seccomp profile. Without the profile, the node runs but does not render
+pages. `compose.agent.yaml` in the repository does the same as this command.
 
-The lite node can run with a read-only root filesystem:
+The `lite` image has no browser and is much smaller. Name the mode when you start it:
 
 ```bash
-docker run -d --name edgefetch-lite --restart=unless-stopped --read-only \
-  -e EDGEFETCH_HUB_URL=https://<your-hub-domain> \
-  -e EDGEFETCH_AGENT_TOKEN="<YOUR_AGENT_TOKEN>" \
-  -e EDGEFETCH_SITE_ID="lite-1" \
-  ghcr.io/bartrumb/edgefetch-agent:lite --mode=agent
+docker run -d --name edgefetch-lite --restart unless-stopped --read-only \
+  -e EDGEFETCH_HUB_URL=https://<your-hub> \
+  -e EDGEFETCH_AGENT_TOKEN=<node token> \
+  -e EDGEFETCH_SITE_ID=lite-1 \
+  ghcr.io/bartrumb/edgefetch-agent:{{version}}-lite --mode=agent
 ```
 
-`compose.agent.yaml` in the repository is the Compose version of the same thing, with the
-seccomp profile, `EDGEFETCH_PAUSE_MS` and `EDGEFETCH_PAUSE_JITTER_MS` already wired in.
+## The binary
 
-## Home Assistant OS
+```bash
+EDGEFETCH_HUB_URL=https://<your-hub> EDGEFETCH_AGENT_TOKEN=... EDGEFETCH_SITE_ID=desk-1 edgefetch --mode=agent
+```
 
-Use the **Add to Home Assistant** button on [One-click deploys](/deploy/one-click/), install
-**EdgeFetch**, and set `hub_url`, `agent_token` and `site_id`. The add-on images are
-`ghcr.io/bartrumb/edgefetch-addon-amd64` and `ghcr.io/bartrumb/edgefetch-addon-aarch64`. It runs
-with Protection Mode on (no Supervisor or Home Assistant API access, no host network) and an
-AppArmor `enforce` profile (`65532:65532`, `no-new-privileges`, loopback SSRF `CONNECT` proxy),
-and adds safety settings of its own:
+It renders with the Chromium browser it finds on the machine. Without one, it fetches pages but does not render them.
 
-| Option | Default | What it does |
+## Home Assistant
+
+Install the add-on and fill in `hub_url`, `agent_token` and `site_id`. See
+[Home Assistant](/guides/home-assistant/#the-add-on).
+
+## Kubernetes
+
+[`deploy/k8s/agent-deployment.yaml`](https://github.com/bartrumb/edgefetch/blob/v{{version}}/deploy/k8s/agent-deployment.yaml)
+runs two nodes and a network policy that blocks private addresses. Create the secret `edgefetch-agent-secret` with the
+keys `hub-url` and `agent-token`, and check the image tag before you apply it. Each pod uses its name as site ID, so it
+needs the shared `AGENT_TOKEN`.
+
+## Settings you may want
+
+| Setting | Default | Meaning |
 |---|---|---|
-| `pause_ms` | 1000 | The minimum gap between requests to one host (1000 to 60000). Callers can ask for slower, never faster |
-| `pause_jitter_ms` | 400 | Random extra delay added to every request (0 to 30000) |
-| `allowed_hosts` | empty (all public HTTPS) | Optional list of domains this node may fetch |
-| `robots_bypass_hosts` | empty | External public FQDNs you own or have written permission to crawl (owner attestation — no automated DNS/`.well-known` ownership check today; internal/LAN hosts & IP literals are rejected, SSRF checks still apply). Needs the Hub's allowlist too, and every bypassed fetch is recorded in response `trace` and Hub audit logs |
-| `allow_no_sandbox_browser` | `false` | Opt in to `browser-v1` on Home Assistant OS (where Supervisor blocks nested Linux user namespaces); reports `browserSandbox: "off"` while keeping AppArmor, UID `65532`, and the loopback `CONNECT` proxy active |
+| `EDGEFETCH_MAX_JOBS` | 3, or fewer with little memory | Jobs at the same time, 1 to 4. Two jobs never run for one site, and one slot is kept free of rendering. |
+| `EDGEFETCH_PAUSE_MS` | 1000 | Shortest delay between requests to one host, 1000 to 60000 ms |
+| `EDGEFETCH_PAUSE_JITTER_MS` | 400 | Random extra delay, up to 30000 ms |
+| `EDGEFETCH_ALLOWED_HOSTS` | all public hosts | Fetch only from these domains and their subdomains |
+| `EDGEFETCH_ROBOTS_BYPASS_HOSTS` | none | Your own sites, where [`robots.txt` may be skipped](/concepts/politeness/#who-can-skip-robotstxt) |
+| `EDGEFETCH_USER_AGENT` | `EdgeFetch (bot@edgefetch.dev)` | How the node names itself. Put your own contact address here. |
+| `EDGEFETCH_PROXY_URL` | none | A SOCKS5 proxy for site traffic |
+| `EDGEFETCH_HUB_URLS` | none | Several hubs, separated by commas. They share the node's delays. |
 
-Before v2.8.25 the pacing defaults were `3000` and `1500`. Home Assistant keeps the values saved in
-an existing install's options, so change `pause_ms` and `pause_jitter_ms` on each node to pick up
-the new defaults. The same 1 s and 0.4 s defaults apply to Docker and bare-binary nodes
-(`EDGEFETCH_PAUSE_MS`, `EDGEFETCH_PAUSE_JITTER_MS`).
+All settings are in [docs/USAGE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/USAGE.md).
 
-## Homelab and NAS templates
-
-| Platform | File in the repository |
-|---|---|
-| Unraid | `deploy/unraid/edgefetch-agent.xml` |
-| CasaOS, Portainer, Coolify | `deploy/casaos/docker-compose.yml` |
-| Proxmox LXC | `deploy/proxmox/create-edgefetch-lxc.sh` |
-| Kubernetes | `deploy/k8s/agent-deployment.yaml`: non-root, all capabilities dropped, and a `NetworkPolicy` that blocks all ingress and private-range egress |
-| Synology | Use the Compose file in Container Manager |
-
-## Bare binary
-
-Download an archive from [GitHub Releases](https://github.com/bartrumb/edgefetch/releases/latest)
-and run:
+Some public APIs ask for a contact in the User-Agent. SEC EDGAR requires one, and OpenAlex and Crossref answer more
+steadily when they get one:
 
 ```bash
-EDGEFETCH_HUB_URL=https://<your-hub-domain> \
-EDGEFETCH_AGENT_TOKEN="<YOUR_AGENT_TOKEN>" \
-EDGEFETCH_SITE_ID="mini-pc" \
-  edgefetch --mode=agent
+EDGEFETCH_USER_AGENT="ExampleOrg-EdgeFetch (ops@example.com)"
 ```
 
-Static builds cover Linux (`amd64`, `arm64`, 32-bit `arm` v7 and `mipsle` softfloat), macOS
-(`amd64`, `arm64`), Windows (`amd64`, `arm64`) and FreeBSD (`amd64`, `arm64`). That
-also covers OpenWrt and GL.iNet routers, OPNsense and pfSense, and MikroTik RouterOS v7 through the
-lite container. On a spare Android phone, `deploy/termux/install-termux-agent.sh` sets up a
-worker under Termux.
+## Sign your requests
 
-A Windows Package Manager manifest is in `deploy/winget/`.
+With a signing key, a site can tell your requests from those of someone who copied your User-Agent. A signature proves who
+you are. It does not get you past a block.
 
-## Several hubs at once
+1. Create a key. This prints the private key, so run it somewhere private.
 
-Give a worker a comma-separated list instead of one URL, and it keeps a connection to each:
+   ```bash
+   edgefetch keygen-bot-auth
+   ```
 
-```bash
-EDGEFETCH_HUB_URLS="wss://hub.example.com,wss://standby.example.com"
-```
+2. Give the hub the private key, so that it can publish the public one. On Cloudflare, in `hub/`, run
+   `npx wrangler secret put BOT_SIGNING_PRIVATE_KEY`. On the Go hub, set `EDGEFETCH_BOT_SIGNING_KEY`. Set
+   `BOT_CONTACT_URL` to a page or `mailto:` address where site owners can reach you.
 
-Per-host pacing is shared across all of them, so two hubs can't double the load on a site.
-Hub URLs must use `https://` or `wss://`, so the node never sends its token in cleartext.
+3. Give every node the same key in `EDGEFETCH_BOT_SIGNING_KEY`. Nodes make the requests, so without this step nothing is
+   signed.
 
-## Set your contact details
+4. Check the key directory. Expect status 200 and a `keys` list that is not empty.
 
-If you run your own fleet, set a User-Agent that identifies **you**, so site owners can reach the
-operator:
+   ```bash
+   curl -i https://<your-hub>/.well-known/http-message-signatures-directory
+   ```
 
-```bash
-EDGEFETCH_USER_AGENT="EdgeFetch/2.7 (+https://your-site.example/bot)"
-```
-
-The platform matrix in the [README](https://github.com/bartrumb/edgefetch#readme) marks which
-targets run daily and which are build-verified only. Reports from real hardware are a welcome
-[contribution](/contributing/).
+To be listed by Cloudflare as a verified bot, open **Manage Account > Configurations > Bot Submission Form** in the
+Cloudflare dashboard, choose **Request Signature**, and enter the address of that directory. Cloudflare decides on each
+request.

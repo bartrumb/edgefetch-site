@@ -1,91 +1,91 @@
 ---
-title: Troubleshooting & OpenTelemetry traces
-description: Capture sanitized OpenTelemetry traces and diagnostic bundles without leaking tokens.
+title: Troubleshooting
+description: Common problems with pages, rendering, nodes and tokens, and how to collect a trace or a bug report.
 ---
 
-EdgeFetch emits vendor-agnostic W3C `traceparent` headers and OpenTelemetry OTLP/HTTP JSON spans across both the Go worker/CLI and the TypeScript hub.
+## A page is empty or incomplete
 
-## One-command diagnostic bundle (`edgefetch bug-report`)
+Try `--render`, or `renderMode: "always"` through a hub. If that helps, the page builds its content with JavaScript.
+`edgefetch doctor` shows whether a browser was found.
 
-When filing a [GitHub bug report](https://github.com/bartrumb/edgefetch/issues/new?template=bug_report.yml), run:
+In Docker, rendering needs the [seccomp profile](/guides/workers/#docker). On Linux, EdgeFetch does not start a browser
+that has no sandbox unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1`.
 
-```bash
-# HTTP/2 + SSR extraction trace
-edgefetch bug-report https://example.com/docs/page
+## The result says blocked
 
-# Headless Chromium render trace
-edgefetch bug-report --render https://example.com/spa-page
-```
-
-`edgefetch bug-report` prints a ready-to-paste Markdown block containing:
-
-- OS, CPU architecture, Go runtime, and detected capabilities (`browser-v1`, `pdf-v1`)
-- Boolean-only configuration presence (`set (redacted)` vs `unset` — **never** secret values)
-- Sanitized URL (credentials, query strings, and `#fragments` stripped)
-- W3C `traceparent` + collapsible OTLP/JSON span (`dnsMs`, `connectMs`, `tlsMs`, `ttfbMs`, `robotsMs`, HTTP protocol, WAF vendor, and Markdown length)
-
-## Print OTLP spans locally without a collector
-
-Set `EDGEFETCH_OTEL_STDOUT=1` (or `OTEL_EXPORTER_OTLP_ENDPOINT=stdout`) to write OTLP/JSON span batches to `stderr`:
-
-```bash
-EDGEFETCH_OTEL_STDOUT=1 edgefetch scrape https://example.com/docs/page
-```
-
-## Export to Grafana Tempo, Jaeger or Honeycomb
-
-Set standard OpenTelemetry environment variables on your hub or worker nodes:
-
-```bash
-OTEL_EXPORTER_OTLP_ENDPOINT="https://otel.example.com"
-OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer%20<your-ingest-token>"
-OTEL_SERVICE_NAME="edgefetch"
-```
-
-## Cloudflare native tracing
-
-On the Cloudflare hub, EdgeFetch's own spans (search providers, the search cache, the agent router,
-MCP federation, dispatch and the rest) are also re-emitted into Workers native tracing, so they
-show up in the Cloudflare dashboard even without an OTLP endpoint. They follow the same sampling
-rules as OTLP and are capped at 128 per request. Native spans start when they are emitted, so read
-the real timing from the `edgefetch.span.start_ms` and `edgefetch.span.duration_ms` attributes.
-Set `EDGEFETCH_CF_NATIVE_SPANS=off` to turn this off.
-
-## Slow calls: queueing or a slow site?
-
-Fetch-backed tool results report where the time went:
-
-- `stageTimingsMs.hostQueueMs`: time spent waiting behind other calls to the same origin (pacing).
-- `stageTimingsMs.nodeQueueMs`: time spent waiting for the chosen worker node to free up.
-
-The `edgefetch.dispatch` span carries the same values as `edgefetch.queue.host_ms` and
-`edgefetch.queue.node_ms`. If both are small, the time was spent at the site itself.
-
-## Auth failures
-
-On the Cloudflare hub, a `401` from `/v1/*` keeps `error: "unauthorized"` and adds a `reason`:
-
-| `reason` | Meaning |
+| Reason | Meaning |
 |---|---|
-| `missing_token` | No bearer token was sent |
-| `token_rejected` | The token didn't match any accepted token |
-| `grant_revoked` | The OAuth grant behind the token was revoked |
+| `robots` | `robots.txt` disallows the path |
+| `robots_unreachable` | `/robots.txt` returned HTTP `429` or `5xx`. EdgeFetch caches the refusal for 60 seconds (timeouts and network errors allow the page). |
+| `content-signal` | The site sends `Content-Signal: ai-input=no` |
+| `challenge` | The site showed a CAPTCHA or bot check |
 
-Each `token_rejected` or `grant_revoked` also logs a `caller_auth_rejected` line with the path and a
-10-character token-hash fingerprint (`tokenFp`), never the token itself. During a caller-token
-rotation, uses of `CALLER_TOKEN_PREVIOUS` are logged as `caller_token_previous_used`, so you can see
-when it is safe to remove.
+EdgeFetch stops there by design. Look for an API or a feed, or ask the site. If the site is yours, see
+[who can skip robots.txt](/concepts/politeness/#who-can-skip-robotstxt).
 
-MCP `tools/call` also warns about arguments a tool doesn't declare: the call still runs, and the
-result suggests the closest valid name.
+## 503 no_agents
 
-## Opt-in structural error telemetry (default OFF)
+The Cloudflare hub has no connected node on version `2.9.4` or later, and it does not fetch pages itself. Look for
+`agent_startup` in the node's log. The hub address must start with `https://` or `wss://`.
 
-Unattended EdgeFetch installs send **zero** telemetry (`EDGEFETCH_DEV_TELEMETRY` defaults to `off` across the Go binary, containers, Home Assistant OS add-on, and Hub).
+## A node gets 401
 
-If you want to help catch broken site adapters and new WAF regressions, hub owners can opt in from `/admin` (or during interactive `edgefetch init`, or via `EDGEFETCH_DEV_TELEMETRY=1`). When enabled:
+The token is wrong or belongs to another site ID. On the Cloudflare hub, set `EDGEFETCH_AGENT_AUTH_LOG=1`, and the Worker
+logs the reason:
 
-- Reports go to `https://telemetry.edgefetch.dev/v1/dev-errors`, at most 8 events per request.
-- Only failed (`ERROR`) or WAF/adapter-failure spans are reported, scrubbed to **11 fixed structural fields**: `schemaVersion`, `version`, `runtime`, `os`, `arch`, `mode`, `spanName`, `adapterId`, `wafVendor`, `httpStatus`, and `errorClass`.
-- **Zero** URLs, hostnames, paths, query strings, page content, stack messages, or tokens are ever transmitted.
-- Setting `DO_NOT_TRACK=1` acts as an unconditional hard override that disables error telemetry even if opted in elsewhere.
+| Reason | Meaning |
+|---|---|
+| `unknown_token` | No token in `AGENT_TOKENS` or the dashboard matches |
+| `site_mismatch` | The token belongs to another site ID |
+| `shared_token_site_reserved` | The node sent the shared `AGENT_TOKEN`, but this site ID has its own token |
+| `no_token` | The node sent no token |
+| `secrets_malformed` | `AGENT_TOKENS` is not a JSON object |
+
+## A request gets 401
+
+On the Cloudflare hub, a `401` from `/v1/*` has a `reason`: `missing_token`, `token_rejected`, or `grant_revoked` for an
+OAuth grant that was withdrawn.
+
+## A call is slow
+
+Results from the Cloudflare hub contain `stageTimingsMs`. `hostQueueMs` is the wait behind other calls to the same site,
+and `nodeQueueMs` the wait for a free node. If both are small, the time was spent at the site.
+
+## search finds nothing
+
+`search` needs a [provider key](/reference/api-keys/) or your own SearXNG. Without one, only searches within one site,
+Wikipedia and your own collections work.
+
+## An adapter returns nothing
+
+```bash
+edgefetch adapter-where <url>                       # which adapter handles the URL, and why
+edgefetch scrape --adapter-diagnostics <url>        # log an adapter that refused the page
+```
+
+## See a trace
+
+This prints the OpenTelemetry spans of one request on stderr, without a collector:
+
+```bash
+EDGEFETCH_OTEL_STDOUT=1 edgefetch scrape https://example.com
+```
+
+To send traces from a hub or node to a collector, see [Run a hub](/guides/deploy-hub/#traces).
+
+## Report a bug
+
+```bash
+edgefetch bug-report https://example.com/page
+edgefetch bug-report --render https://example.com/page
+```
+
+This prints the version, platform, which settings are present (not their values) and a trace of the request. Query
+strings and credentials are removed from the URL. Read the output before you paste it into an
+[issue](https://github.com/bartrumb/edgefetch/issues/new?template=bug_report.yml).
+
+## Telemetry
+
+Error reports are off. They are sent only if you set `EDGEFETCH_DEV_TELEMETRY=1` or agree in `init` or `/admin`. A report
+contains the version, platform, mode, adapter name, HTTP status and kind of error, and no URL, host name or page content.
+`DO_NOT_TRACK=1` overrides the setting.
