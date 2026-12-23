@@ -1,16 +1,18 @@
 ---
-title: Adapter playground
-description: Edit a site adapter and run it on a sample response in your browser.
+title: Try an adapter
+description: See how a site adapter turns a website's response into clean text for an AI agent. Runs in your browser.
 tableOfContents: false
 ---
 
 import AdapterPlayground from '../../../components/AdapterPlayground.astro';
 
-Edit an adapter on the left and see the Markdown it produces. The page runs EdgeFetch's own engine, compiled to
-WebAssembly, in your browser. It fetches nothing from the sites you name and sends nothing anywhere. Opening this
-page downloads the engine, about 7 MB.
+An adapter is a short recipe that tells EdgeFetch how to read one website. Pick an example, press a button or edit the
+recipe, and watch the result change.
 
 <AdapterPlayground />
 
-To work on an adapter in the repository, use `npm run adapter:dev <id>`. [Write an adapter](/adapters/write/) has the
-steps.
+This page runs the real EdgeFetch engine, written in Go, inside your browser. It is about 7 MB and loads when you open the
+page. The websites are samples: nothing is fetched from them, and what you type stays in your browser.
+
+Ready to make one? [Write an adapter](/adapters/write/) has the steps. To read a real page, start with the
+[quick start](/start/quick-start/).

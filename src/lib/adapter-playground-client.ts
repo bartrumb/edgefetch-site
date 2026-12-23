@@ -5,8 +5,9 @@ export const SAME_ORIGIN_WASM_ASSET_PATH = '/wasm/edgefetch-core.wasm.gz' as con
 export interface PlaygroundPreset {
   id: string;
   label: string;
-  badge: string;
   summary: string;
+  /** One-click edit of the recipe: replaces `find` with `replace` once. `result` says what to look for. */
+  tryIt: { button: string; find: string; replace: string; result: string };
   url: string;
   contentType: 'application/json' | 'text/html' | 'text/csv' | 'application/xml';
   yaml: string;
@@ -17,18 +18,22 @@ export interface PlaygroundPreset {
 export const PLAYGROUND_PRESETS: readonly PlaygroundPreset[] = [
   {
     id: 'json-twin',
-    label: '1. JSON API Twin: Package Metadata (dsl: 2)',
-    badge: 'JSON Twin · DSL v2',
+    label: 'Software package',
     summary:
-      'Upgrades https://rubygems.org/gems/rails to /api/v1/gems/rails.json with formatNumber, formatDate, bullets, GFM table, and structured records[].',
+      'You ask for a package page. The recipe sends EdgeFetch to the site\'s own data feed (JSON) instead, which is smaller and more exact than the page.',
+    tryIt: {
+      button: 'Rename a label',
+      find: 'label: Total Downloads',
+      replace: 'label: Times installed',
+      result: '"Total Downloads" in the result is now "Times installed".',
+    },
     url: 'https://rubygems.org/gems/rails',
     contentType: 'application/json',
-    yaml: `# Pure-Data DSL v2 Pre-Fetch JSON API Twin
-id: rubygems-v2-demo
-name: RubyGems Package Twin (DSL v2)
+    yaml: `id: rubygems-v2-demo
+name: RubyGems package
 category: developer
 dsl: 2
-description: Upgrades rubygems.org gem URLs to /api/v1/gems/<gem>.json metadata and release history.
+description: Reads a gem and its versions from the RubyGems API.
 domains:
   - rubygems.org
   - www.rubygems.org
@@ -156,18 +161,22 @@ dslV2:
   },
   {
     id: 'html-page',
-    label: '2. HTML Page: selectAll + htmlTable + Negative-Shell Guard (dsl: 2)',
-    badge: 'HTML DOM · DSL v2',
+    label: 'Product page',
     summary:
-      'Extracts Schema.org JSON-LD, a KV <table>, and repeated SKU cards via selectAll while rejecting 404/WAF shells with guard.rejectNegativeShell.',
+      'This site has no data feed, so the recipe picks the name, the specifications and the variants out of the web page (HTML).',
+    tryIt: {
+      button: 'Rename a heading',
+      find: 'heading: Available Drive Variants',
+      replace: 'heading: Sizes you can buy',
+      result: 'The heading above the variants is now "Sizes you can buy".',
+    },
     url: 'https://catalog.example.com/hardware/torque-wrench-pro',
     contentType: 'text/html',
-    yaml: `# Pure-Data DSL v2 Post-Fetch HTML Extractor
-id: hardware-specs-html
-name: Hardware Technical Catalog
+    yaml: `id: hardware-specs-html
+name: Hardware catalog
 category: commerce-social
 dsl: 2
-description: Extracts HTML specification tables and SKU variant cards with negative-shell protection.
+description: Reads the specifications and variants of a product page.
 domains:
   - catalog.example.com
 exampleUrls:
@@ -306,18 +315,22 @@ htmlRoutes:
   },
   {
     id: 'csv-feed',
-    label: '3. CSV Advisory Feed: delimited + filter & sort (dsl: 2)',
-    badge: 'CSV Stream · DSL v2',
+    label: 'Spreadsheet (CSV)',
     summary:
-      'Streams RFC 4180 CSV advisories via source.delimited, filters active entries, sorts numerically descending by CVSS, and emits structured records[].',
+      'The site publishes security warnings as a CSV file. The recipe keeps the active ones and puts the most severe first.',
+    tryIt: {
+      button: 'Show the least severe first',
+      find: 'dir: desc',
+      replace: 'dir: asc',
+      result: 'The table now starts with the lowest score, 8.2.',
+    },
     url: 'https://feeds.example.com/advisories/kev.csv',
     contentType: 'text/csv',
-    yaml: `# Pure-Data DSL v2 Streaming CSV Feed + Collection Pipeline
-id: advisories-csv-feed
-name: Security Advisories CSV Feed
+    yaml: `id: advisories-csv-feed
+name: Security advisories
 category: public-records
 dsl: 2
-description: Filters active CSV advisories and sorts them descending by numeric CVSS score.
+description: Lists the active advisories, most severe first.
 domains:
   - feeds.example.com
 exampleUrls:
@@ -357,7 +370,7 @@ dslV2:
         - op: count
   emit:
     titleTemplate: "Active Security Advisories ({activeCount})"
-    descriptionTemplate: "Prioritized active advisories filtered and sorted by CVSS severity."
+    descriptionTemplate: "Active advisories, sorted by severity."
     sections:
       - heading: Active Advisories by CVSS
         arrayPath: activeFindings
@@ -402,28 +415,32 @@ dslV2:
   },
   {
     id: 'xml-feed',
-    label: '4. XML Atom Release Feed: xml + filter & sort (dsl: 2)',
-    badge: 'XML Feed · DSL v2',
+    label: 'News feed (XML)',
     summary:
-      'Parses Atom <entry> elements with bounded XML tag/attribute selectors, filters out pre-releases, and emits release notes + links[].',
-    url: 'https://releases.example.com/edgefetch/releases.atom',
+      'The site publishes its releases as a feed. The recipe leaves out test versions and sorts the rest by date.',
+    tryIt: {
+      button: 'Show only the newest',
+      find: 'limit: 10',
+      replace: 'limit: 1',
+      result: 'The table now has one release, v1.4.0.',
+    },
+    url: 'https://releases.example.com/app/releases.atom',
     contentType: 'application/xml',
-    yaml: `# Pure-Data DSL v2 Bounded XML/Atom Feed Extractor
-id: releases-atom-feed
-name: Release Feed (Atom XML)
+    yaml: `id: releases-atom-feed
+name: Release feed
 category: developer
 dsl: 2
-description: Extracts stable release entries from Atom XML feeds with Stage 2 filtering and date formatting.
+description: Lists the stable releases, newest first.
 domains:
   - releases.example.com
 exampleUrls:
-  - https://releases.example.com/edgefetch/releases.atom
+  - https://releases.example.com/app/releases.atom
 
 match:
-  pathEquals: [/edgefetch/releases.atom]
+  pathEquals: [/app/releases.atom]
 
 twin:
-  fetchUrl: https://releases.example.com/edgefetch/releases.atom
+  fetchUrl: https://releases.example.com/app/releases.atom
   kind: text
   accept: application/atom+xml
 
@@ -495,24 +512,24 @@ dslV2:
 `,
     fixtureBody: `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <title>EdgeFetch Releases</title>
+  <title>Example App releases</title>
   <entry>
-    <title>v2.8.44-rc1</title>
+    <title>v1.5.0-rc1</title>
     <updated>2026-12-02T06:00:00Z</updated>
-    <link rel="alternate" href="https://releases.example.com/edgefetch/tag/v2.8.44-rc1" />
-    <summary>Release candidate build (filtered out by Stage 2 notContains).</summary>
+    <link rel="alternate" href="https://releases.example.com/app/tag/v1.5.0-rc1" />
+    <summary>A test version. The recipe leaves it out.</summary>
   </entry>
   <entry>
-    <title>v2.8.43</title>
+    <title>v1.4.0</title>
     <updated>2026-12-01T18:30:00Z</updated>
-    <link rel="alternate" href="https://releases.example.com/edgefetch/tag/v2.8.43" />
-    <summary>DSL v2 pure-data adapters, adapter:where inspector, and live WASM workbench.</summary>
+    <link rel="alternate" href="https://releases.example.com/app/tag/v1.4.0" />
+    <summary>Dark mode and faster search.</summary>
   </entry>
   <entry>
-    <title>v2.8.42</title>
+    <title>v1.3.0</title>
     <updated>2026-11-24T15:00:00Z</updated>
-    <link rel="alternate" href="https://releases.example.com/edgefetch/tag/v2.8.42" />
-    <summary>Zero-crypto WASI baseline memory cut to 7.25 MiB and bounded 4 MiB edge streaming.</summary>
+    <link rel="alternate" href="https://releases.example.com/app/tag/v1.3.0" />
+    <summary>Fixes sign-in on older phones.</summary>
   </entry>
 </feed>`,
   },
@@ -984,7 +1001,7 @@ export async function evaluateFixtureInBrowserWasm(params: {
   const totalLen = metaBytes.byteLength + bodyBytes.byteLength;
   const inPtr = exports.ef_in_ptr(totalLen) >>> 0;
   if (!inPtr && totalLen > 0) {
-    throw new Error(`WASM input buffer allocation failed (${totalLen} bytes, 4 MiB max)`);
+    throw new Error(`The sample is too large (${(totalLen / 1_048_576).toFixed(1)} MiB). The limit here is 4 MiB.`);
   }
   const mem = new Uint8Array(exports.memory.buffer);
   mem.set(metaBytes, inPtr);
