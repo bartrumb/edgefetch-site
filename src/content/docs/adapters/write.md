@@ -7,7 +7,8 @@ An adapter is a YAML file and a recorded response to test it with. You can write
 contribute it, open an issue first, because [pull requests are by invitation](/contributing/#code).
 
 Adapters are data, not code. That makes them quick to review and to repair: a wrong field is a one-line change, and an
-adapter can do nothing except pick values and format them.
+adapter can do nothing except pick values and format them. A few adapters, for formats YAML cannot describe, call a
+vetted Go function instead; the [directory](/adapters/directory/) marks them "YAML and Go".
 
 ## 1. Check robots.txt
 
@@ -30,8 +31,6 @@ npm run adapter:new jobs/my-board --html        # reads the page itself
 
 This creates `internal/extract/adapters/<category>/<id>/` with `adapter.yaml` and `fixtures/default.json`. The categories
 are `developer`, `genai`, `jobs`, `finance`, `public-records`, `research-health` and `commerce-social`.
-
-`npm run adapter:propose -- <url>` looks at a live page and prints a first draft. It saves files only with `--write`.
 
 ## 3. Fill in the YAML
 
@@ -108,7 +107,14 @@ npm run adapter:test                  # all adapters
 `--record` checks `robots.txt`, fetches the page once and saves the response. Look at the Markdown before you keep it, and
 remove personal data from the recording.
 
-Commit only `adapter.yaml` and the files in `fixtures/`. Compiling changes other files too, but CI creates those again.
+Then record what the adapter returns, from the repository root:
+
+```bash
+UPDATE_ADAPTER_GOLDENS=1 go test ./internal/extract -run TestAdapterGoldens
+```
+
+Commit only `adapter.yaml`, the files in `fixtures/` and the adapter's file in `internal/extract/testdata/adapter_goldens`.
+Compiling changes other files too, but CI creates those again.
 
 ## With an AI coding agent
 

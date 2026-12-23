@@ -69,7 +69,8 @@ npm run deploy
 npx wrangler secret put CALLER_TOKEN
 ```
 
-`npm run deploy` downloads the matching WebAssembly engine from the release, verifies its signature, and deploys the default
+`npm run deploy` checks the WebAssembly engine in the archive against the release's signed checksums (and downloads it if
+it is missing), then deploys the default
 environment in `wrangler.toml` (`npm run deploy:production` deploys `-e production`). Wrangler prints the hub's address.
 Until you set the caller token, the hub refuses requests.
 
@@ -89,7 +90,9 @@ This basic deployment keeps its state in a Durable Object. Comments in
 | `SEARCH` | D1 | Full-text search of crawled pages |
 | `INGEST`, `CRAWL` | Workflows | Indexing and large crawls in the background |
 
-To update, download the new archive, carry over your changes to `wrangler.toml`, and deploy again. Secrets stay.
+To update, update your nodes first, download the new archive, carry over your changes to `wrangler.toml`, and deploy
+again. Secrets stay. Since 2.9.4, the OCR, Firecrawl, Crawl4AI and page-key settings belong on the nodes, not the hub;
+see [Run nodes](/guides/workers/#settings-you-may-want).
 
 ## Add search and a language model
 

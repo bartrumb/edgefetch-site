@@ -32,6 +32,7 @@ openssl pkeyutl -verify -pubin -inkey release-signing-pub.pem \
 sha256sum -c --ignore-missing checksums.txt
 
 # the archive was built by this project's workflow on GitHub
+# (the same three checks work for edgefetch-hub.tar.gz, the Cloudflare hub archive)
 gh attestation verify edgefetch_{{version}}_linux_amd64.tar.gz --repo bartrumb/edgefetch
 ```
 

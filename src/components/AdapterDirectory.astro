@@ -1,6 +1,6 @@
 ---
 // Rendered from src/data/adapters.json, which scripts/sync-edgefetch-data.mjs builds from EdgeFetch's
-// internal/extract/manifests/compiled.json and docs/adapters/INVENTORY.json. Do not hand-edit the data.
+// internal/extract/manifests/compiled.json and internal/extract/go_formatters.go. Do not hand-edit the data.
 import data from '../data/adapters.json';
 
 interface AdapterFormatter {
@@ -84,7 +84,7 @@ const kindLabel: Record<Adapter['kind'], string> = {
           {a.pureData ? (
             <span class="ef-badge ef-pure" title="Described entirely in YAML">YAML only</span>
           ) : (
-            !a.engine && <span class="ef-badge ef-go" title="Part of the conversion is a Go function">YAML and Go</span>
+            <span class="ef-badge ef-go" title="Part of the conversion is a vetted Go function">YAML and Go</span>
           )}
           {a.engine && <span class="ef-badge ef-go" title="Recognizes this platform on any domain">any domain</span>}
         </div>
