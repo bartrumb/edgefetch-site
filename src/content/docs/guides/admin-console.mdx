@@ -1,0 +1,79 @@
+---
+title: Admin console
+description: Short videos of each screen at /admin, where you manage nodes, connectors, keys and settings on your hub.
+---
+
+import AdminClip from '../../../components/AdminClip.astro';
+
+Every hub has an admin console at `/admin`. It has five tabs: Overview, Fleet, Connectors, Access and Settings.
+
+The videos show a hub on Cloudflare, version 2.9.6. A self-hosted Go hub has the same tabs but not node tokens, caller
+keys, the list of active MCP clients, access rules, connector sharing, provider keys or the adapter gap list. See
+[Run a hub](/guides/deploy-hub/) for more about the two kinds of hub.
+
+The videos have no sound. They were recorded on a local demo hub: the names, addresses, keys and tokens are made up.
+
+## Overview tab
+
+<AdminClip
+  file="01-sign-in-and-overview"
+  caption="Sign in with your caller token, then filter the activity log and open an entry to see its details."
+/>
+
+## Fleet tab
+
+<AdminClip
+  file="02-fleet-nodes"
+  caption="See which nodes are connected, and copy a ready-made command to connect another one."
+/>
+
+<AdminClip
+  file="03-node-tokens"
+  caption="Create a token that lets one node connect. The hub shows it once; you can rotate or revoke it later."
+/>
+
+<AdminClip
+  file="04-fetch-tester"
+  caption="Fetch a page through a node you choose, and check the timing and the result."
+/>
+
+## Connectors tab
+
+<AdminClip
+  file="05-connectors"
+  caption="Test and save an MCP server, then search the public registries for another."
+/>
+
+<AdminClip
+  file="06-share-a-connector"
+  caption="Share a connector with everyone who uses the hub, then stop sharing it."
+/>
+
+## Access tab
+
+<AdminClip
+  file="07-caller-keys"
+  caption="Give one app its own key with limited access. The hub shows the key once and lists key events below."
+/>
+
+<AdminClip
+  file="08-oauth-clients"
+  caption="Approve an MCP client that asks for access, find it in the list, and revoke it."
+/>
+
+<AdminClip
+  file="09-access-policy"
+  caption="Add rules that block a tool or an API route, then delete one."
+/>
+
+## Settings tab
+
+<AdminClip
+  file="10-secrets"
+  caption="Save a search provider key. After that, the hub shows only a fingerprint of it."
+/>
+
+<AdminClip
+  file="11-robots-and-telemetry"
+  caption="List the sites you own that may skip robots.txt, and check that error reports are off."
+/>
