@@ -1,7 +1,7 @@
 // Copies public data from an EdgeFetch checkout, so that pages render from EdgeFetch's own sources. Never edit the
 // output by hand. Use a checkout of the released tag: links to source files point at that tag.
 //   docs/api-keys.json                        -> src/data/api-keys.json
-//   internal/extract/manifests/compiled.json  -> src/data/adapters.json (Go functions from internal/extract/go_formatters.go)
+//   internal/extract/manifests/compiled.json.gz -> src/data/adapters.json (Go functions from internal/extract/go_formatters.go)
 //   hub/package.json, hub/src/mcp.ts, internal/hub/mcp_tools.go, cmd/edgefetch/mcp_stdio.go
 //                                             -> src/data/edgefetch.json (version, adapter and tool counts)
 //   docs/openapi.json                         -> public/openapi.json
@@ -10,6 +10,7 @@
 // Usage: EDGEFETCH_REPO=../edgefetch node scripts/sync-edgefetch-data.mjs
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 
 const repo = resolve(process.env.EDGEFETCH_REPO || '../edgefetch');
 const out = resolve('src/data');
@@ -17,6 +18,17 @@ mkdirSync(out, { recursive: true });
 
 const read = (path) => readFileSync(join(repo, path), 'utf8');
 const { version } = JSON.parse(read('hub/package.json'));
+const changelog = read('CHANGELOG.md');
+const releaseDateMatch = new RegExp(`^## \\[${version.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}\\] - (\\d{4}-\\d{2}-\\d{2})\\b`, 'm').exec(changelog);
+if (!releaseDateMatch) {
+  throw new Error(`CHANGELOG.md does not contain a dated heading for [${version}]`);
+}
+const releaseDate = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(`${releaseDateMatch[1]}T00:00:00Z`));
 const sourceUrl = `https://github.com/bartrumb/edgefetch/blob/v${version}`;
 
 const keys = JSON.parse(read('docs/api-keys.json'));
@@ -86,7 +98,11 @@ const formattersFor = (manifest) => {
   });
 };
 
-const compiled = JSON.parse(readFileSync(join(manifestDir, 'compiled.json'), 'utf8'));
+const compiledGzPath = join(manifestDir, 'compiled.json.gz');
+const compiledText = existsSync(compiledGzPath)
+  ? gunzipSync(readFileSync(compiledGzPath)).toString('utf8')
+  : readFileSync(join(manifestDir, 'compiled.json'), 'utf8');
+const compiled = JSON.parse(compiledText);
 const adapters = compiled.manifests
   .map((m) => {
     const twin = Boolean((m.routes && m.routes.length) || m.twin);
@@ -163,6 +179,7 @@ for (const [where, list] of Object.entries(tools)) {
 
 const data = {
   version,
+  releaseDate,
   adapters: adapters.length,
   platformAdapters: compiled.manifests.filter((m) => m.universalEngine).length,
   categories: countBy((m) => m.category),

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const data = JSON.parse(readFileSync(new URL('../data/edgefetch.json', import.meta.url), 'utf8'));
 const values = {
   version: data.version,
+  releaseDate: data.releaseDate,
   adapters: data.adapters,
   platformAdapters: data.platformAdapters,
   cloudflareTools: data.tools.cloudflare.length,

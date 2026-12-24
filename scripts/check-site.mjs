@@ -59,7 +59,7 @@ for (const [rel, minBytes] of [
     errors.push(`dist/${rel} is unexpectedly small (${Buffer.byteLength(text, 'utf8')} B < ${minBytes} B)`);
   }
   const outsideFences = text.replace(/```[\s\S]*?```/g, '');
-  if (/\{\{?(?:version|adapters|platformAdapters|cloudflareTools|goTools|(?:category|auth)\.[\w.-]+)\}?\}/.test(outsideFences)) {
+  if (/\{\{?(?:version|releaseDate|adapters|platformAdapters|cloudflareTools|goTools|(?:category|auth)\.[\w.-]+)\}?\}/.test(outsideFences)) {
     errors.push(`dist/${rel} contains unexpanded token placeholder`);
   }
 }
