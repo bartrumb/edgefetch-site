@@ -35,7 +35,7 @@ const systems = [
           <li>
             <a href={file(c.file)}>
               <strong>{c.title}</strong>
-              {c.sub && <span>{c.sub}</span>}
+              {c.sub && <>{' '}<span>{c.sub}</span></>}{' '}
               <code>{c.file}</code>
             </a>
           </li>

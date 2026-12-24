@@ -5,10 +5,10 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "astro build --force",
     "preview": "astro preview",
     "astro": "astro",
-    "deploy": "astro build && wrangler deploy",
+    "deploy": "astro build --force && wrangler deploy",
     "sync:edgefetch": "node scripts/sync-edgefetch-data.mjs"
   },
   "dependencies": {

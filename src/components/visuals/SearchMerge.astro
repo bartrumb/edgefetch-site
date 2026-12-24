@@ -19,7 +19,7 @@ const both = (p: string) => lists.every((l) => l.pages.includes(p));
       {lists.map((l) => (
         <div>
           <p>{l.name}</p>
-          <ol role="list">{l.pages.map((p, i) => <li class:list={{ both: both(p) }}><b>{i + 1}</b>Page {p}</li>)}</ol>
+          <ol role="list">{l.pages.map((p, i) => <li class:list={{ both: both(p) }}><b>{i + 1}</b>{' '}Page {p}</li>)}</ol>
         </div>
       ))}
     </div>
@@ -29,7 +29,7 @@ const both = (p: string) => lists.every((l) => l.pages.includes(p));
       <ol role="list">
         {merged.map((p, i) => (
           <li data-step class:list={{ both: both(p) }}>
-            <b>{i + 1}</b>Page {p}<small>{both(p) ? 'in both lists' : 'in one list'}</small>
+            <b>{i + 1}</b>{' '}Page {p}{' '}<small>{both(p) ? 'in both lists' : 'in one list'}</small>
           </li>
         ))}
       </ol>
