@@ -1375,8 +1375,7 @@ curl -s "$EDGEFETCH_URL/v1/collections/edgefetch-docs/search?q=seccomp" \
 
 Each client is one file without dependencies. Copy it into your project:
 [`edgefetch-client.ts`](https://github.com/bartrumb/edgefetch/blob/main/sdk/ts/edgefetch-client.ts) or
-[`edgefetch_client.py`](https://github.com/bartrumb/edgefetch/blob/main/sdk/py/edgefetch_client.py). For an async `aiohttp`
-Python client, install directly from GitHub (`pip install "git+https://github.com/bartrumb/edgefetch-python.git"`).
+[`edgefetch_client.py`](https://github.com/bartrumb/edgefetch/blob/main/sdk/py/edgefetch_client.py).
 
 ```ts
 import { EdgeFetchClient } from './edgefetch-client.ts';
