@@ -88,3 +88,7 @@ paths). Set `EDGEFETCH_OAUTH_REGISTER_LOG=1` to log secret-free diagnostics if a
 
 Both the Cloudflare hub ({{cloudflareTools}}) and the self-hosted Go hub ({{goTools}}) serve the same full tool set. See
 [MCP tools](/reference/tools/).
+
+Some hosted AI apps (such as Gemini's web MCP client) run their own URL preflight before calling your hub and may refuse
+`.js` or script URLs with `PERMISSION_DENIED` before the request reaches EdgeFetch. See
+[Troubleshooting](/guides/troubleshooting/#an-mcp-client-refuses-a-url-with-permission_denied).

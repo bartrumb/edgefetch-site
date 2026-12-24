@@ -22,14 +22,14 @@ const { caption, lanes } = Astro.props;
     <section class:list={['lane', lane.tone]}>
       <p class="head">
         {lane.href ? <a href={lane.href}>{lane.title}</a> : <strong>{lane.title}</strong>}
-        {lane.note && <span>{lane.note}</span>}
+        {lane.note && <>{' '}<span>{lane.note}</span></>}
       </p>
       <ol role="list" style={`--n:${lane.steps.length}`}>
         {lane.steps.map((s) => (
           <li>
             <Icon name={s.icon} />
             <strong>{s.title}</strong>
-            {s.text && <span>{s.text}</span>}
+            {s.text && <>{' '}<span>{s.text}</span></>}
           </li>
         ))}
       </ol>

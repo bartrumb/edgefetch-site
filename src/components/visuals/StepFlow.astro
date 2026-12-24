@@ -22,12 +22,12 @@ const { caption, steps } = Astro.props;
       <li data-step>
         <span class="icon"><Icon name={s.icon} /></span>
         <div class="body">
-          <strong>{s.title}</strong>
+          <strong>{s.title}</strong>{' '}
           <span>{s.text}</span>
         </div>
         {s.exit && (
           <div class:list={['exit', { good: s.exit.good }]}>
-            <span>{s.exit.when}</span>
+            <span>{s.exit.when}</span>{' '}
             <strong>{s.exit.then}</strong>
           </div>
         )}

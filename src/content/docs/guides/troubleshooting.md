@@ -49,6 +49,14 @@ logs the reason:
 On the Cloudflare hub, a `401` from `/v1/*` has a `reason`: `missing_token`, `token_rejected`, or `grant_revoked` for an
 OAuth grant that was withdrawn.
 
+## An MCP client refuses a URL with `PERMISSION_DENIED`
+
+Some hosted MCP clients (for example, Gemini's web MCP wrapper) run an upstream URL preflight before sending the tool call
+to EdgeFetch and reject certain script or `.js` asset URLs with `PERMISSION_DENIED`. You can distinguish this from an
+EdgeFetch policy block because the response has no EdgeFetch `blocked` reason (`robots`, `challenge`) or `outcome` field
+(`blocked`, `dns_not_found`) and no call is recorded in your hub's `/admin` activity log. When that happens, read the parent
+HTML page with `scrape` or run the local `edgefetch` CLI/MCP server directly.
+
 ## A call is slow
 
 Results from the Cloudflare hub contain `stageTimingsMs`. `hostQueueMs` is the wait behind other calls to the same site,
