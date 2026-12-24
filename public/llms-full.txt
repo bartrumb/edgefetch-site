@@ -1,0 +1,1577 @@
+# EdgeFetch — Complete Documentation (v2.9.13)
+
+> Single-file Markdown reference generated from https://edgefetch.dev/ for AI agents.
+> Summary index: https://edgefetch.dev/llms.txt · OpenAPI: https://edgefetch.dev/openapi.json
+
+---
+
+# Quick start
+
+Source: https://edgefetch.dev/start/quick-start/
+
+> Read a page from the command line, connect an AI agent, or run a hub with Docker.
+
+Start with whichever you need. Each one works without the ones below it.
+
+## Read a page
+
+```bash
+brew install bartrumb/tap/edgefetch
+edgefetch scrape https://go.dev/doc/effective_go
+```
+
+Without Homebrew, see [Install](/start/install/). The page is printed as Markdown. 
+
+These commands cover most uses:
+
+```bash
+edgefetch scrape --json --query="channels" https://go.dev/doc/effective_go   # JSON, only the passages that match
+edgefetch scrape --render https://example.com                                # load the page in a browser first
+edgefetch map --search=blog https://go.dev                                   # list a site's URLs
+edgefetch crawl --limit=20 --out=./pages https://go.dev/doc/                 # save pages as files
+edgefetch doctor                                                             # what works on this machine
+```
+
+A flag's value goes after `=` or a space. `edgefetch help` lists all commands and flags.
+
+Pages that need JavaScript are rendered with the Chrome, Edge, Brave or Chromium you already have, in a temporary profile.
+`--browser=` picks another one, such as Opera or Vivaldi.
+
+## Connect an AI agent
+
+```bash
+edgefetch init --dry-run    # show the changes
+edgefetch init
+```
+
+This adds EdgeFetch to Claude Desktop and Cursor, and to Claude Code, Windsurf, Gemini CLI and Codex if it finds them.
+Restart the client afterwards. [Connect an MCP client](/start/mcp-clients/) covers other clients.
+
+## Run a hub
+
+A hub adds search, crawling into collections, an HTTP API, a remote MCP endpoint and an admin page. With Docker:
+
+```bash
+git clone https://github.com/bartrumb/edgefetch.git && cd edgefetch
+export CALLER_TOKEN="$(openssl rand -hex 24)" AGENT_TOKEN="$(openssl rand -hex 24)"
+docker compose up --build -d
+```
+
+This starts a hub and two nodes with Chromium. Open `http://127.0.0.1:8787/admin` and sign in with `$CALLER_TOKEN`. The
+hub listens on this machine only.
+
+```bash
+curl -s http://127.0.0.1:8787/v1/scrape \
+  -H "Authorization: Bearer $CALLER_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com"}'
+```
+
+Next: [run a hub elsewhere](/guides/deploy-hub/), [add nodes](/guides/workers/), or see the
+[MCP tools](/reference/tools/).
+
+---
+
+# Install
+
+Source: https://edgefetch.dev/start/install/
+
+> Homebrew, release archives, go install, container images and the Home Assistant add-on.
+
+The current version is 2.9.13.
+
+## Homebrew
+
+For macOS and Linux:
+
+```bash
+brew install bartrumb/tap/edgefetch
+```
+
+## Release archives
+
+Download one from the [latest release](https://github.com/bartrumb/edgefetch/releases/latest), unpack it and put
+`edgefetch` on your `PATH`. The binaries are static and need nothing else.
+
+EdgeFetch needs a 64-bit system, except on Raspberry Pi and other small Arm or MIPS devices. There is no build for 32-bit
+Intel and AMD PCs.
+
+[Verify a release](/guides/verify-release/) shows how to check the signature.
+
+## Go
+
+With Go 1.26 or later:
+
+```bash
+go install github.com/bartrumb/edgefetch/v2/cmd/edgefetch@latest
+```
+
+## Container images
+
+The images run on 64-bit x86 (Intel and AMD, `linux/amd64`) and 64-bit Arm (`linux/arm64`), and need no login.
+
+| Image | Contents |
+|---|---|
+| `ghcr.io/bartrumb/edgefetch-agent:2.9.13` | A node with Chromium and Poppler |
+| `ghcr.io/bartrumb/edgefetch-agent:2.9.13-lite` | A node without a browser, about 10 MB to download |
+| `ghcr.io/bartrumb/edgefetch:2.9.13` | A hub and a node in one container |
+
+The tags `latest` and `lite` follow the newest release. [Run nodes](/guides/workers/) and
+[Run a hub](/guides/deploy-hub/) have the commands.
+
+## Home Assistant
+
+Add `https://github.com/bartrumb/edgefetch` as an add-on repository. See [Home Assistant](/guides/home-assistant/).
+
+## Update
+
+```bash
+edgefetch update --check    # is there a newer version?
+edgefetch update            # check its signature and install it
+```
+
+Nothing updates by itself. If you installed with Homebrew, use `brew upgrade edgefetch`.
+
+## Check the machine
+
+```bash
+edgefetch doctor
+```
+
+It reports whether the private-address filter works, which browser it found, and whether `pdftotext` is installed.
+`pdftotext` is optional; without it, EdgeFetch uses its own PDF reader.
+
+---
+
+# Connect an MCP client
+
+Source: https://edgefetch.dev/start/mcp-clients/
+
+> Use EdgeFetch from Claude Code, Claude Desktop, Cursor, Codex and other MCP clients.
+
+There are two ways to connect. A local server runs on your machine, needs no account and has five tools. A hub serves
+the full set over HTTP.
+
+## Local server
+
+```bash
+edgefetch init --dry-run       # show the changes
+edgefetch init                 # make them
+edgefetch init --agent=codex   # one client only
+```
+
+`--agent` takes `claude-desktop`, `cursor`, `claude-code`, `windsurf`, `gemini`, `codex` or `all`. Without it, `init`
+changes Claude Desktop, Cursor and any of the others it finds. It keeps a `.bak` copy of each file and leaves your other
+servers alone. `--config=<file>` names another file. Restart the client afterwards.
+
+`--dry-run` prints only the EdgeFetch entry it would add, without exposing other servers or keys in your configuration files.
+
+In a terminal, `init` asks once whether to send anonymous error reports. The default is no.
+
+To add it to **Claude Code** by hand:
+
+```bash
+claude mcp add edgefetch -- edgefetch mcp
+```
+
+To install in **Cursor** with one click (after installing the `edgefetch` binary):
+
+[Add local EdgeFetch to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=edgefetch&config=eyJjb21tYW5kIjoiZWRnZWZldGNoIiwiYXJncyI6WyJtY3AiXX0=)
+
+For any other client (**Claude Desktop**, **Codex**, **Windsurf**), add this to its MCP configuration:
+
+```json
+{ "mcpServers": { "edgefetch": { "command": "edgefetch", "args": ["mcp"] } } }
+```
+
+The client starts `edgefetch mcp` itself, and nothing listens on a port. The tools are `scrape`, `map`, `fetch_url`,
+`fetch_batch` and `doctor`.
+
+With Docker instead of a binary, use this command:
+
+```bash
+docker run -i --rm ghcr.io/bartrumb/edgefetch-agent:2.9.13 mcp
+```
+
+The [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=edgefetch) entry
+`io.github.bartrumb/edgefetch` runs the same image.
+
+## Hub
+
+A [hub](/guides/deploy-hub/) serves MCP at `/mcp`:
+
+```bash
+claude mcp add --transport http edgefetch https://<your-hub>/mcp
+```
+
+- **Claude Code:** run the command above to connect over Streamable HTTP with OAuth 2.1.
+- **Claude.ai / Claude Desktop, ChatGPT, Gemini Web, and Grok:** add `https://<your-hub>/mcp` as a custom remote MCP connector. EdgeFetch supports both public PKCE (`none`) and confidential (`client_secret_post` / `client_secret_basic`) dynamic client registration with seamless refresh rotation.
+
+The client opens your browser, where you sign in with the caller token and approve access. A client that cannot do OAuth
+can send `Authorization: Bearer <token>` with the caller token or `MCP_TOKEN`.
+
+OAuth clients may only return to a `localhost` address unless you list other hosts in `OAUTH_REDIRECT_ALLOWLIST` (Google's
+`oauth-redirect*.googleusercontent.com` relay hosts are further restricted to Gemini's `/(r|a)/user_bound_custom-mcp-<id>`
+paths). Set `EDGEFETCH_OAUTH_REGISTER_LOG=1` to log secret-free diagnostics if an AI app's registration is refused.
+
+Both the Cloudflare hub (20) and the self-hosted Go hub (20) serve the same full tool set. See
+[MCP tools](/reference/tools/).
+
+Some hosted AI apps (such as Gemini's web MCP client) run their own URL preflight before calling your hub and may refuse
+`.js` or script URLs with `PERMISSION_DENIED` before the request reaches EdgeFetch. See
+[Troubleshooting](/guides/troubleshooting/#an-mcp-client-refuses-a-url-with-permission_denied).
+
+---
+
+# Run a hub
+
+Source: https://edgefetch.dev/guides/deploy-hub/
+
+> Run an EdgeFetch hub with Docker, the Go binary, Home Assistant or Cloudflare Workers.
+
+A hub takes requests over HTTP and MCP and hands them to nodes, which fetch the pages. There are two hubs: one is part of
+the Go binary, the other runs on Cloudflare Workers.
+
+| | Go hub | Cloudflare hub |
+|---|---|---|
+| Runs on | Your server, a container, Home Assistant | Cloudflare Workers, on the paid plan ($5 a month) |
+| Fetches pages itself | Yes, when no node is available. You can turn that off. | No. Without a node, it answers `503 no_agents`. |
+| Storage | Pure-Go data directory (file store + BM25, no SQLite) | Durable Object; R2 and D1 are optional |
+| MCP tools | 20 | 20 |
+| Separate keys per caller, dashboard node tokens, `/admin` provider secrets & connector sharing UI | No (configured via env vars) | Yes |
+
+Both need two secrets of at least 24 characters. `openssl rand -hex 24` makes a good one.
+
+- `CALLER_TOKEN` lets apps use the hub and lets you sign in at `/admin`.
+- `AGENT_TOKEN` lets nodes connect. Use `AGENT_TOKENS`, a JSON object such as `{"home-1":"...","desk-1":"..."}`, to give
+  each node its own.
+
+Set `VAULT_MASTER_KEY` as well if you want to connect MCP servers or enter provider keys in `/admin`.
+
+## Docker
+
+This image has a hub and one node with Chromium. The seccomp profile lets Chromium use its own sandbox. Without it, the
+node runs but does not render pages.
+
+```bash
+curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.13/deploy/seccomp/chromium-sandbox.json
+docker run -d --name edgefetch -p 127.0.0.1:8787:8787 -v edgefetch-data:/data \
+  --security-opt seccomp=./chromium-sandbox.json \
+  -e CALLER_TOKEN="$CALLER_TOKEN" -e AGENT_TOKEN="$AGENT_TOKEN" \
+  ghcr.io/bartrumb/edgefetch:2.9.13
+```
+
+The compose file in the repository builds from source and runs a hub with two nodes. The
+[quick start](/start/quick-start/#run-a-hub) uses it.
+
+Both listen on `127.0.0.1:8787` only. To reach the hub from elsewhere, put a reverse proxy with HTTPS in front of it. Then
+set `EDGEFETCH_PUBLIC_ORIGIN` to the public address and `EDGEFETCH_TRUST_PROXY=1`.
+
+## The binary
+
+```bash
+CALLER_TOKEN=... AGENT_TOKEN=... EDGEFETCH_DATA_DIR=./data edgefetch --mode=hub --addr=127.0.0.1:8787
+```
+
+Without `EDGEFETCH_DATA_DIR`, nothing survives a restart. `--mode=hub,agent` also connects the same process to another
+hub as a node.
+
+## Home Assistant
+
+The add-on can be the hub. See [Home Assistant](/guides/home-assistant/).
+
+## Cloudflare Workers
+
+You need a Cloudflare account on the Workers Paid plan ($5 a month) and a current Node.js. The free plan allows 10 ms of CPU
+time per request, which is too little for the WebAssembly engine. Nodes connected to the Cloudflare hub must run version
+`2.9.4` or later; without a connected node, requests return `503 no_agents`.
+
+```bash
+curl -LO https://github.com/bartrumb/edgefetch/releases/latest/download/edgefetch-hub.tar.gz
+tar -xzf edgefetch-hub.tar.gz && cd hub
+npm ci
+npx wrangler login
+npm run deploy
+npx wrangler secret put CALLER_TOKEN
+```
+
+`npm run deploy` checks the WebAssembly engine in the archive against the release's signed checksums (and downloads it if
+it is missing), then deploys the default
+environment in `wrangler.toml` (`npm run deploy:production` deploys `-e production`). Wrangler prints the hub's address.
+Until you set the caller token, the hub refuses requests.
+
+Open `/admin` on that address, sign in, and create a token for your first node under **Fleet > Node Tokens**. Then
+[start a node](/guides/workers/).
+
+The [Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/bartrumb/edgefetch/tree/main/hub)
+button does the same from a copy of the project in your GitHub account.
+
+This basic deployment keeps its state in a Durable Object. Comments in
+[`wrangler.toml`](https://github.com/bartrumb/edgefetch/blob/v2.9.13/hub/wrangler.toml) show how to add more:
+
+| Binding | Type | What it adds |
+|---|---|---|
+| `ARTIFACTS` | R2 | Stored pages and large downloads |
+| `META` | D1 | Crawl and fetch records, users, caller keys |
+| `SEARCH` | D1 | Full-text search of crawled pages |
+| `INGEST`, `CRAWL` | Workflows | Indexing and large crawls in the background |
+
+To update, update your nodes first, download the new archive, carry over your changes to `wrangler.toml`, and deploy
+again. Secrets stay. Since 2.9.4, the OCR, Firecrawl, Crawl4AI and page-key settings belong on the nodes, not the hub;
+see [Run nodes](/guides/workers/#settings-you-may-want).
+
+## Add search and a language model
+
+Scraping needs no third-party key. `search` needs at least one provider: `SERPER_API_KEY`, `BRAVE_API_KEY`,
+`TAVILY_API_KEY`, or the address of your own SearXNG in `SEARXNG_URL`. The `agent` tool needs a language model.
+[Keys and secrets](/reference/api-keys/) lists them all.
+
+## More than one user
+
+Create a GitHub OAuth app and set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and a `SESSION_SECRET` of at least 24
+characters. Set `GITHUB_OWNER_ID` to your numeric GitHub user ID, and list others in `GITHUB_ALLOWED_USERS`, for example
+`alice,@my-org`. `SIGNUP_MODE=closed` admits only the owner even when `GITHUB_ALLOWED_USERS` is set; `SIGNUP_MODE=open`
+admits anyone with a GitHub account. `CALLER_TOKEN` keeps working.
+
+## Traces
+
+Hubs and nodes send OpenTelemetry traces to any collector that accepts OTLP over HTTP:
+
+```bash
+OTEL_EXPORTER_OTLP_ENDPOINT=https://otel.example.com
+OTEL_EXPORTER_OTLP_HEADERS=x-api-key=<key>
+```
+
+A request has one trace across hub and node. All other settings are in
+[docs/USAGE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/USAGE.md).
+
+---
+
+# Run nodes
+
+Source: https://edgefetch.dev/guides/workers/
+
+> Connect nodes to your hub with Docker, the binary, Home Assistant or Kubernetes, and sign their requests.
+
+Nodes fetch and render pages. A node connects out to the hub over TLS and waits for work, so it needs no open port and
+works behind a home router or carrier-grade NAT.
+
+Every node needs three settings:
+
+| Setting | Meaning |
+|---|---|
+| `EDGEFETCH_HUB_URL` | The hub's address, with `https://` |
+| `EDGEFETCH_AGENT_TOKEN` | The token for this node |
+| `EDGEFETCH_SITE_ID` | A name you choose, different for each node: lowercase letters, digits, `-` and `_`, at most 32 characters |
+
+## Docker
+
+```bash
+curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.13/deploy/seccomp/chromium-sandbox.json
+docker run -d --name edgefetch-agent --restart unless-stopped \
+  --security-opt seccomp=./chromium-sandbox.json --security-opt no-new-privileges:true \
+  -e EDGEFETCH_HUB_URL=https://<your-hub> \
+  -e EDGEFETCH_AGENT_TOKEN=<node token> \
+  -e EDGEFETCH_SITE_ID=home-1 \
+  ghcr.io/bartrumb/edgefetch-agent:2.9.13
+```
+
+Chromium runs in its own sandbox, which needs the seccomp profile. Without the profile, the node runs but does not render
+pages. `deploy/docker/compose.agent.yaml` in the repository does the same as this command.
+
+The `lite` image has no browser and is much smaller. Name the mode when you start it:
+
+```bash
+docker run -d --name edgefetch-lite --restart unless-stopped --read-only \
+  -e EDGEFETCH_HUB_URL=https://<your-hub> \
+  -e EDGEFETCH_AGENT_TOKEN=<node token> \
+  -e EDGEFETCH_SITE_ID=lite-1 \
+  ghcr.io/bartrumb/edgefetch-agent:2.9.13-lite --mode=agent
+```
+
+Connect at least one node with a browser too. The Cloudflare hub sends a page that needs JavaScript to such a node, when you
+scrape one page at a time.
+
+## The binary
+
+```bash
+EDGEFETCH_HUB_URL=https://<your-hub> EDGEFETCH_AGENT_TOKEN=... EDGEFETCH_SITE_ID=desk-1 edgefetch --mode=agent
+```
+
+It renders with the Chromium browser it finds on the machine. Without one, it fetches pages but does not render them.
+
+## Home Assistant
+
+Install the add-on and fill in `hub_url`, `agent_token` and `site_id`. See
+[Home Assistant](/guides/home-assistant/#the-add-on).
+
+## Kubernetes
+
+[`deploy/k8s/agent-deployment.yaml`](https://github.com/bartrumb/edgefetch/blob/v2.9.13/deploy/k8s/agent-deployment.yaml)
+runs two nodes and a network policy that blocks private addresses. Create the secret `edgefetch-agent-secret` with the
+keys `hub-url` and `agent-token`, and check the image tag before you apply it. Each pod uses its name as site ID, so it
+needs the shared `AGENT_TOKEN`.
+
+## Settings you may want
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `EDGEFETCH_MAX_JOBS` | 3, or fewer with little memory | Jobs at the same time, 1 to 4. Two jobs never run for one site, and one slot is kept free of rendering. |
+| `EDGEFETCH_PAUSE_MS` | 1000 | Shortest delay between requests to one host, 1000 to 60000 ms |
+| `EDGEFETCH_PAUSE_JITTER_MS` | 400 | Random extra delay, up to 30000 ms |
+| `EDGEFETCH_ALLOWED_HOSTS` | all public hosts | Fetch only from these domains and their subdomains |
+| `EDGEFETCH_ROBOTS_BYPASS_HOSTS` | none | Your own sites, where [`robots.txt` may be skipped](/concepts/politeness/#who-can-skip-robotstxt) |
+| `EDGEFETCH_USER_AGENT` | `EdgeFetch (bot@edgefetch.dev)` | How the node names itself. Put your own contact address here. |
+| `EDGEFETCH_PROXY_URL` | none | A SOCKS5 proxy for site traffic |
+| `EDGEFETCH_HUB_URLS` | none | Several hubs, separated by commas. They share the node's delays. |
+| `PDF_OCR_URL`, `PDF_OCR_TOKEN` | none | An OCR service for scanned PDFs |
+| `FIRECRAWL_API_URL`, `FIRECRAWL_API_KEY`, `CRAWL4AI_API_URL`, `CRAWL4AI_API_TOKEN` | none | An outside renderer for pages that came back without content |
+| `EDGEFETCH_ALLOW_PAGE_KEY_TWINS` | on | `0` stops using the API key some sites put in their public pages |
+
+A node uses these last settings when it answers for a hub. For a Cloudflare hub, the node's settings are the only ones.
+
+All settings are in [docs/USAGE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/USAGE.md).
+
+Some public APIs ask for a contact in the User-Agent. SEC EDGAR requires one, and OpenAlex and Crossref answer more
+steadily when they get one:
+
+```bash
+EDGEFETCH_USER_AGENT="ExampleOrg-EdgeFetch (ops@example.com)"
+```
+
+## Sign your requests
+
+With a signing key, a site can tell your requests from those of someone who copied your User-Agent. A signature proves who
+you are. It does not get you past a block.
+
+1. Create a key. This prints the private key, so run it somewhere private.
+
+   ```bash
+   edgefetch keygen-bot-auth
+   ```
+
+2. Give the hub the private key, so that it can publish the public one. On Cloudflare, in `hub/`, run
+   `npx wrangler secret put BOT_SIGNING_PRIVATE_KEY`. On the Go hub, set `EDGEFETCH_BOT_SIGNING_KEY`. Set
+   `BOT_CONTACT_URL` to a page or `mailto:` address where site owners can reach you.
+
+3. Give every node the same key in `EDGEFETCH_BOT_SIGNING_KEY`. Nodes make the requests, so without this step nothing is
+   signed.
+
+4. Check the key directory. Expect status 200 and a `keys` list that is not empty.
+
+   ```bash
+   curl -i https://<your-hub>/.well-known/http-message-signatures-directory
+   ```
+
+To be listed by Cloudflare as a verified bot, open **Manage Account > Configurations > Bot Submission Form** in the
+Cloudflare dashboard, choose **Request Signature**, and enter the address of that directory. Cloudflare decides on each
+request.
+
+---
+
+# Admin console
+
+Source: https://edgefetch.dev/guides/admin-console/
+
+> Short videos of each screen at /admin, where you manage nodes, connectors, keys and settings on your hub.
+
+Every hub has an admin console at `/admin`. It has five tabs: Overview, Fleet, Connectors, Access and Settings.
+
+The videos show a hub on Cloudflare, version 2.9.6. A self-hosted Go hub has the same tabs but not node tokens, caller
+keys, the list of active MCP clients, access rules, connector sharing, provider keys or the adapter gap list. See
+[Run a hub](/guides/deploy-hub/) for more about the two kinds of hub.
+
+The videos have a computer-generated voice and captions, which you can turn off in the player. They were recorded on a local demo hub: the names, addresses, keys and tokens are made up.
+
+## Overview tab
+
+## Fleet tab
+
+## Connectors tab
+
+## Access tab
+
+## Settings tab
+
+---
+
+# Home Assistant
+
+Source: https://edgefetch.dev/guides/home-assistant/
+
+> Run an EdgeFetch node or hub as a Home Assistant add-on, and connect the EdgeFetch custom integration.
+
+There are two separate parts:
+
+- The add-on runs EdgeFetch on your Home Assistant machine, as a node for another hub or as a hub of its own.
+- The integration lets Home Assistant use a hub: web tools for a conversation agent, actions for automations, and
+  sensors that watch a page. See [below](#the-integration).
+
+## The add-on
+
+It needs Home Assistant OS on `amd64` or `aarch64`.
+
+[Add the repository to Home Assistant](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbartrumb%2Fedgefetch),
+or add `https://github.com/bartrumb/edgefetch` by hand, and install EdgeFetch.
+
+### As a node
+
+This is the default. The node connects out to your hub and needs no open port.
+
+```yaml
+mode: worker
+hub_url: https://hub.example.com
+agent_token: <node token>
+site_id: site-ha-1
+```
+
+### As a hub
+
+```yaml
+mode: hub
+caller_key: <at least 24 characters>
+```
+
+The add-on does not start in this mode without a `caller_key`. The hub listens on port 8080 of Home Assistant's internal
+network, and no port is opened on your home network. Its pure-Go file store and search index live in `/data/hub` (no SQLite)
+and are part of Home Assistant backups.
+
+### Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `user_agent` | `EdgeFetch (bot@edgefetch.dev)` | How the node names itself to sites |
+| `pause_ms` | 1000 | Shortest delay between requests to one host, 1000 to 60000 ms |
+| `pause_jitter_ms` | 400 | Random extra delay, up to 30000 ms |
+| `max_jobs` | 3 | Jobs at the same time, 1 to 4 |
+| `allowed_hosts` | all public hosts | Fetch only from these domains |
+| `robots_bypass_hosts` | none | Your own sites, where [`robots.txt` may be skipped](/concepts/politeness/#who-can-skip-robotstxt) |
+| `allow_no_sandbox_browser` | `false` | Render pages without Chromium's own sandbox |
+| `adapter_diagnostics` | `false` | Log adapters that returned nothing |
+
+Pages are not rendered unless you turn on `allow_no_sandbox_browser`, because Home Assistant OS does not let Chromium use
+its sandbox. With the option on, the container and its AppArmor profile are what confines the browser.
+
+The add-on calls the Supervisor API to announce itself in hub mode. It has no access to the Home Assistant API and does
+not use the host network. It cannot fetch addresses in your home network.
+
+## The integration
+
+Install the custom integration from [bartrumb/edgefetch-homeassistant](https://github.com/bartrumb/edgefetch-homeassistant)
+via the Home Assistant Marketplace (or add `https://github.com/bartrumb/edgefetch-homeassistant` as a custom integration
+repository). The async HTTP client is bundled directly in the integration with no external package requirements.
+
+It needs Home Assistant 2026.11 or later and a hub. You enter the hub's address and a caller key:
+- On the **Cloudflare hub**, create a named caller key (`ef_<prefix>_<secret>`) in `/admin` under **Access** with the
+  scope `fetch` (add `admin-read` if you want a sensor with the number of connected nodes).
+- On the **Home Assistant add-on (`mode: hub`)** or **self-hosted Go hub**, enter your `caller_key` / `CALLER_TOKEN`. A hub
+  running as an add-on is discovered automatically via Supervisor discovery and asks only for its `caller_key`.
+
+### Tools for a conversation agent
+
+| Tool | What it does |
+|---|---|
+| `web_search` | Searches the web through your hub's providers |
+| `read_web_page` | Reads one page, 8,000 characters unless the agent asks for more |
+| `extract_passages` | Returns the passages that match a question, from up to 20 pages |
+
+Web pages can contain text that tries to mislead a model. Use these tools with a conversation agent that cannot control
+your home: create a second agent, choose EdgeFetch as its API, and leave Assist off.
+
+### Actions
+
+`edgefetch.search`, `edgefetch.scrape`, `edgefetch.extract` and `edgefetch.catalog` return data to a script or automation
+in `response_variable`. `edgefetch.scrape` returns at most 20,000 characters of Markdown.
+
+### Watched pages
+
+A watched page is a sensor with one value from a public page, such as a price or a version number. It updates every 15
+minutes to 24 hours.
+
+### Limits
+
+The integration makes at most 500 hub calls a day and spends at most $0.01 per search. You can change both in its options.
+
+---
+
+# Verify a release
+
+Source: https://edgefetch.dev/guides/verify-release/
+
+> Check the signature, checksum and build attestation of an EdgeFetch release.
+
+`edgefetch update` checks the signature and the checksum before it installs anything. To check a download by hand, you
+need OpenSSL 3 and the [GitHub CLI](https://cli.github.com).
+
+## Download
+
+```bash
+gh release download v2.9.13 --repo bartrumb/edgefetch \
+  --pattern 'checksums.txt*' --pattern 'edgefetch_2.9.13_linux_amd64.tar.gz'
+curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.13/keys/release-signing-pub.pem
+```
+
+The public key comes from the repository, not from the release, so that the two can be compared. Its SHA-256 in DER form is
+`2ed9e6f815d727738d51bc48c176f2b63d5176c92975f52943fefcf0afe03272`:
+
+```bash
+openssl pkey -pubin -in release-signing-pub.pem -outform DER | sha256sum
+```
+
+## Check
+
+```bash
+# checksums.txt is signed with the release key
+openssl pkeyutl -verify -pubin -inkey release-signing-pub.pem \
+  -rawin -in checksums.txt -sigfile checksums.txt.sig
+
+# the archive matches checksums.txt
+sha256sum -c --ignore-missing checksums.txt
+
+# the archive was built by this project's workflow on GitHub
+# (the same three checks work for edgefetch-hub.tar.gz, the Cloudflare hub archive)
+gh attestation verify edgefetch_2.9.13_linux_amd64.tar.gz --repo bartrumb/edgefetch
+```
+
+## Container images
+
+```bash
+gh attestation verify oci://ghcr.io/bartrumb/edgefetch-agent:2.9.13 --repo bartrumb/edgefetch
+gh attestation verify oci://ghcr.io/bartrumb/edgefetch:2.9.13 --repo bartrumb/edgefetch
+```
+
+Releases are built by GitHub Actions, and a person has to approve the signing step.
+
+---
+
+# Troubleshooting
+
+Source: https://edgefetch.dev/guides/troubleshooting/
+
+> Common problems with pages, rendering, nodes and tokens, and how to collect a trace or a bug report.
+
+## A page is empty or incomplete
+
+Try `--render`, or `renderMode: "always"` through a hub. If that helps, the page builds its content with JavaScript.
+`edgefetch doctor` shows whether a browser was found.
+
+In Docker, rendering needs the [seccomp profile](/guides/workers/#docker). On Linux, EdgeFetch does not start a browser
+that has no sandbox unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1`.
+
+## The result says blocked
+
+| Reason | Meaning |
+|---|---|
+| `robots` | `robots.txt` disallows the path |
+| `robots_unreachable` | `/robots.txt` returned HTTP `429` or `5xx`. EdgeFetch caches the refusal for 60 seconds (timeouts and network errors allow the page). |
+| `content-signal` | The site sends `Content-Signal: ai-input=no` |
+| `challenge` | The site showed a CAPTCHA or bot check |
+
+EdgeFetch stops there by design. Look for an API or a feed, or ask the site. If the site is yours, see
+[who can skip robots.txt](/concepts/politeness/#who-can-skip-robotstxt).
+
+## 503 no_agents
+
+The Cloudflare hub has no connected node on version `2.9.4` or later, and it does not fetch pages itself. Look for
+`agent_startup` in the node's log. The hub address must start with `https://` or `wss://`. For a hub on the same machine, `EDGEFETCH_ALLOW_INSECURE_HUB=1`
+allows `http://localhost`; on a Docker network,
+`EDGEFETCH_ALLOW_INSECURE_DOCKER_HUB=1` allows `http://` to `hub`, `edgefetch-hub`, `edgefetch`, `host.docker.internal` or
+the name in `EDGEFETCH_INSECURE_HUB_HOST`.
+
+## A node gets 401
+
+The token is wrong or belongs to another site ID. On the Cloudflare hub, set `EDGEFETCH_AGENT_AUTH_LOG=1`, and the Worker
+logs the reason:
+
+| Reason | Meaning |
+|---|---|
+| `unknown_token` | No token in `AGENT_TOKENS` or the dashboard matches |
+| `site_mismatch` | The token belongs to another site ID |
+| `shared_token_site_reserved` | The node sent the shared `AGENT_TOKEN`, but this site ID has its own token |
+| `no_token` | The node sent no token |
+| `secrets_malformed` | `AGENT_TOKENS` is not a JSON object |
+
+## A request gets 401
+
+On the Cloudflare hub, a `401` from `/v1/*` has a `reason`: `missing_token`, `token_rejected`, or `grant_revoked` for an
+OAuth grant that was withdrawn.
+
+## An MCP client refuses a URL with `PERMISSION_DENIED`
+
+Some hosted MCP clients (for example, Gemini's web MCP wrapper) run an upstream URL preflight before sending the tool call
+to EdgeFetch and reject certain script or `.js` asset URLs with `PERMISSION_DENIED`. You can distinguish this from an
+EdgeFetch policy block because the response has no EdgeFetch `blocked` reason (`robots`, `challenge`) or `outcome` field
+(`blocked`, `dns_not_found`) and no call is recorded in your hub's `/admin` activity log. When that happens, read the parent
+HTML page with `scrape` or run the local `edgefetch` CLI/MCP server directly.
+
+## A call is slow
+
+Results from the Cloudflare hub contain `stageTimingsMs`. `hostQueueMs` is the wait behind other calls to the same site,
+and `nodeQueueMs` the wait for a free node. If both are small, the time was spent at the site.
+
+## search finds nothing
+
+`search` needs a [provider key](/reference/api-keys/) or your own SearXNG. Without one, only searches within one site,
+Wikipedia and your own collections work.
+
+## An adapter returns nothing
+
+```bash
+edgefetch adapter-where <url>                       # which adapter handles the URL, and why
+edgefetch scrape --adapter-diagnostics <url>        # log an adapter that refused the page
+```
+
+## See a trace
+
+This prints the OpenTelemetry spans of one request on stderr, without a collector:
+
+```bash
+EDGEFETCH_OTEL_STDOUT=1 edgefetch scrape https://example.com
+```
+
+To send traces from a hub or node to a collector, see [Run a hub](/guides/deploy-hub/#traces).
+
+## Report a bug
+
+```bash
+edgefetch bug-report https://example.com/page
+edgefetch bug-report --render https://example.com/page
+```
+
+This prints the version, platform, which settings are present (not their values) and a trace of the request. Query
+strings and credentials are removed from the URL. Read the output before you paste it into an
+[issue](https://github.com/bartrumb/edgefetch/issues/new?template=bug_report.yml).
+
+## Telemetry
+
+Error reports are off. They are sent only if you set `EDGEFETCH_DEV_TELEMETRY=1` or agree in `init` or `/admin`. A report
+contains the version, platform, mode, adapter name, HTTP status and kind of error, and no URL, host name or page content.
+`DO_NOT_TRACK=1` overrides the setting.
+
+---
+
+# Site adapters
+
+Source: https://edgefetch.dev/adapters/
+
+> What site adapters do, how they get their data, and how to turn one off.
+
+Many sites offer the same content in a cleaner form than their web page: a JSON API, a feed, or structured data inside
+the page. An adapter is a small YAML file that tells EdgeFetch where that is and how to turn it into Markdown.
+
+EdgeFetch 2.9.13 comes with 491 adapters. Of these, 160 recognize a platform, such as
+Shopify, Discourse or MediaWiki, on any domain. The [directory](/adapters/directory/) lists them all.
+
+For example, `edgefetch scrape https://crates.io/crates/serde` reads the crates.io API instead of a page that needs
+JavaScript. To see which adapter handles an address:
+
+```bash
+edgefetch adapter-where https://crates.io/crates/serde
+```
+
+To watch one work, open the [playground](/adapters/playground/).
+
+## What to expect
+
+- An adapter file contains no code. It cannot read your keys or run commands.
+- Its requests follow the same [politeness rules](/concepts/politeness/) as any other, including `robots.txt` for the API
+  address.
+- If a site changes and the adapter finds nothing, EdgeFetch reads the ordinary page instead.
+
+## Where the data comes from
+
+| `auth_mode` | Adapters | Source |
+|---|---:|---|
+| `pub` | 206 | A public API, feed or Markdown file |
+| `html` | 111 | The page itself, often because `robots.txt` disallows the site's API |
+| `key` | 69 | An official API that needs your key. Without one, the ordinary page is read. |
+| `page-key` | 17 | An API that the page itself calls, with the public key found in the page |
+| not set | 88 | A public source without a key |
+
+To switch off `page-key` requests, pass `allowPageKeyTwins: false` in a call or set
+`EDGEFETCH_ALLOW_PAGE_KEY_TWINS=false` on the hub.
+
+## Categories
+
+| Category | Adapters | Examples |
+|---|---:|---|
+| `commerce-social` | 189 | Shopify, WooCommerce, Hacker News, Bluesky, Wikipedia |
+| `public-records` | 120 | Federal Register, Congress.gov, data.gov, EUR-Lex |
+| `developer` | 85 | npm, PyPI, crates.io, Docker Hub, Stack Exchange |
+| `research-health` | 45 | arXiv, PubMed, OpenAlex, ClinicalTrials.gov |
+| `jobs` | 28 | Greenhouse, Lever, Workable, USAJOBS |
+| `finance` | 20 | SEC EDGAR, FRED, FDIC |
+| `genai` | 4 | Hugging Face, OpenRouter |
+
+## A site is missing or broken
+
+[Request an adapter or report a broken one](https://github.com/bartrumb/edgefetch/issues/new/choose) with a few public
+URLs, or [write one](/adapters/write/).
+
+---
+
+# Adapter directory
+
+Source: https://edgefetch.dev/adapters/directory/
+
+> All built-in site adapters, with their domains, where their data comes from, and a link to the source.
+
+These are the adapters in EdgeFetch 2.9.13. "Official API" means the adapter asks the site's API or feed instead of
+loading the page. "Page HTML" means it reads the page itself. [Site adapters](/adapters/) explains how they work.
+
+---
+
+# Write an adapter
+
+Source: https://edgefetch.dev/adapters/write/
+
+> Add a site to EdgeFetch with one YAML file and one recorded response.
+
+An adapter is a YAML file and a recorded response to test it with. You can write and test one for yourself at any time. To
+contribute it, open an issue first, because [pull requests are by invitation](/contributing/#code).
+
+Adapters are data, not code. That makes them quick to review and to repair: a wrong field is a one-line change, and an
+adapter can do nothing except pick values and format them. A few adapters, for formats YAML cannot describe, call a
+vetted Go function instead; the [directory](/adapters/directory/) marks them "YAML and Go".
+
+## 1. Check robots.txt
+
+Open `https://<site>/robots.txt`. The path you want to use must be allowed for all user agents, including the API path.
+Some sites allow their pages and disallow their API. Then read the page instead.
+
+If the site does not allow automated access at all, do not write an adapter.
+
+## 2. Create the files
+
+You need Git, Go and Node.js.
+
+```bash
+git clone https://github.com/bartrumb/edgefetch.git
+cd edgefetch/hub
+npm ci
+npm run adapter:new developer/my-registry       # reads a JSON, XML or CSV address
+npm run adapter:new jobs/my-board --html        # reads the page itself
+```
+
+This creates `internal/extract/adapters/<category>/<id>/` with `adapter.yaml` and `fixtures/default.json`. The categories
+are `developer`, `genai`, `jobs`, `finance`, `public-records`, `research-health` and `commerce-social`.
+
+## 3. Fill in the YAML
+
+This example turns a package page into a request to the registry's API:
+
+```yaml
+id: my-registry
+name: My Registry
+category: developer
+dsl: 2
+description: Reads package pages from the registry's JSON API.
+domains:
+  - registry.example.org
+exampleUrls:
+  - https://registry.example.org/pkg/edgefetch
+
+match:                       # which addresses
+  exactSegments: true
+  pathSegments:
+    - pkg
+    - param: pkg
+      charset: pkg
+      minLen: 1
+      maxLen: 80
+
+twin:                        # what to request instead
+  fetchUrl: https://registry.example.org/api/v1/packages/{pkg}.json
+  kind: json
+  accept: application/json
+
+dslV2:
+  guard:                     # give up on anything else
+    rejectJsonError: true
+    requireFields: [name]
+  source:
+    kind: json
+  vars:                      # values to pick
+    name:
+      paths: [name]
+    version:
+      paths: [latest_version, version]
+    summary:
+      paths: [description, summary]
+      trim: true
+  emit:                      # the Markdown
+    titleTemplate: "{name} {version}"
+    titleWhenVar: version
+    titleFallbackTemplate: "{name}"
+    introVar: summary
+    bullets:
+      - label: Install
+        template: "`my-pkg add {name}`"
+```
+
+If a required field is missing, the adapter returns nothing and EdgeFetch reads the ordinary page. Make the guard strict,
+so that an error page never comes out as a result.
+
+Never put a key in the file. For an official API that needs one, set `auth_mode: key`. `strict_robots: true` means that
+nobody can exempt the site from `robots.txt`, and `min_interval_ms` sets a longer delay.
+
+You can try ideas in the [playground](/adapters/playground/). All fields are in
+[docs/ADAPTERS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ADAPTERS.md).
+
+## 4. Record and test
+
+```bash
+npm run adapter:compile
+npm run adapter:test -- my-registry https://registry.example.org/pkg/edgefetch --record
+npm run adapter:dev my-registry       # shows the difference each time you save
+npm run adapter:check
+npm run adapter:test                  # all adapters
+```
+
+`--record` checks `robots.txt`, fetches the page once and saves the response. Look at the Markdown before you keep it, and
+remove personal data from the recording.
+
+Then record what the adapter returns, from the repository root:
+
+```bash
+UPDATE_ADAPTER_GOLDENS=1 go test ./internal/extract -run TestAdapterGoldens
+```
+
+Commit only `adapter.yaml`, the files in `fixtures/` and the adapter's file in `internal/extract/testdata/adapter_goldens`.
+Compiling changes other files too, but CI creates those again.
+
+## With an AI coding agent
+
+An agent can do steps 2 to 4. Give it
+[docs/ADAPTER-AGENT-PROMPT.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ADAPTER-AGENT-PROMPT.md) and the site's
+URL. Check `robots.txt` yourself, and compare the result with the live page. An agent can write an adapter that passes its
+own recording and still reads the wrong field.
+
+---
+
+# Try an adapter
+
+Source: https://edgefetch.dev/adapters/playground/
+
+> See how a site adapter turns a website's response into clean text for an AI agent. Runs in your browser.
+
+An adapter is a short recipe that tells EdgeFetch how to read one website. Paste the address of a page to see which
+adapter reads it, or pick one, and compare what the website sends with what your AI agent gets.
+
+This page runs the real EdgeFetch engine, written in Go, inside your browser. It is about 7 MB and loads when you open the
+page.
+
+**Live or saved.** Paste an address, or press **Fetch live**, and your own browser asks the website for its current data,
+without cookies. Many websites do not let other web pages read them. For those you see a saved sample: a short test
+response that comes with the adapter, with some of its content made up. Box 1 always says which one you are looking at.
+Your request goes from your browser to that website and to nobody else.
+
+Ready to make one? [Write an adapter](/adapters/write/) has the steps. To read a real page, start with the
+[quick start](/start/quick-start/).
+
+---
+
+# Architecture
+
+Source: https://edgefetch.dev/concepts/architecture/
+
+> What the command line, the hub and the nodes do, and what happens to one request.
+
+EdgeFetch is one Go program with several roles.
+
+- On its own it is a command-line tool and a local MCP server. It needs no hub.
+- A hub takes requests over HTTP and MCP, keeps the stored pages and the users, and hands the fetching to nodes.
+- A node fetches pages, renders them when needed, and turns them into Markdown or JSON. It connects out to the hub over a
+  WebSocket, so it needs no open port.
+
+There is a second hub for Cloudflare Workers. It is a thin TypeScript layer around the same Go code, compiled to
+WebAssembly, so both hubs convert a page the same way. It does not fetch pages. Only nodes do that. The Cloudflare hub
+itself calls the services you connect: search providers, language models, MCP servers, and official APIs used by
+`company` and `catalog`.
+
+## One request
+
+The same steps in more detail:
+
+1. An agent calls `scrape` with a URL.
+2. The hub returns a stored copy if it has a fresh one.
+3. If an [adapter](/adapters/) knows the site, it turns the page URL into a request to the site's API or feed.
+4. The hub picks a node. One host stays with one node for a while, so the site sees one address.
+5. The node checks `robots.txt`, waits for its turn, looks up the name, and connects only if the address is public. Each
+   redirect goes through the same steps.
+6. If the page needs JavaScript, a node with Chromium renders it.
+7. The content is cleaned and converted to Markdown. A long result is stored, and the answer has an `artifactId` to read
+   the rest with.
+
+If no node is available, the Go hub fetches the page itself unless you turned that off. The Cloudflare hub answers
+`503 no_agents`.
+
+## Limits
+
+| Limit | Value |
+|---|---|
+| Jobs on one node | 1 to 4, never two for one site |
+| Calls to one host at once, all nodes of a Cloudflare hub | 5 |
+| Response body | 8 MiB by default, 16 MiB at most |
+| PDF | 64 MiB by default |
+
+## More
+
+[docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) explains the code, and
+[docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md) the messages between hub and node.
+
+---
+
+# robots.txt and politeness
+
+Source: https://edgefetch.dev/concepts/politeness/
+
+> What EdgeFetch checks before and after each request, how fast it goes, and who can make exceptions.
+
+EdgeFetch fetches a page because a person or their agent asked for it. It does not crawl the web on its own, and it does
+not collect training data.
+
+## Who can skip robots.txt
+
+Someone who calls a tool or the API cannot turn the `robots.txt` check off. There are two exceptions, and both belong to
+the person who runs the software:
+
+- The owner of a hub or node can list hosts they run or have permission to crawl. For those hosts, a request with
+  `respectRobots: false` skips `robots.txt`. Each such fetch is recorded in the response's `trace` and in the hub's log.
+  EdgeFetch does not check who owns the host.
+- The optional [browser extension](https://github.com/bartrumb/edgefetch/tree/v2.9.13/extensions/browser-clipper)
+  can act as a node. It does not read `robots.txt` at all. This mode is off until the user turns it on.
+
+To list your own sites, set `ROBOTS_BYPASS_HOSTS` on the hub or add them under **Settings** in `/admin`. The node needs
+the same hosts in `EDGEFETCH_ROBOTS_BYPASS_HOSTS` (the Home Assistant add-on calls it `robots_bypass_hosts`). Both accept
+exact public host names, `*.example.com` wildcards, or `*` for all external public domains, and explicit entries or `*` also
+override `strict_robots` adapters when a caller passes `respectRobots: false`. For any other host, `respectRobots: false`
+gets `400 robots_required`. Private-network SSRF checks and per-host pacing always remain enforced.
+
+## robots.txt
+
+Matching follows [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309): the longest rule wins, and a tie goes to `Allow`.
+The user agent token is `EdgeFetch`. The check runs before the first request, on every redirect, for each API address an
+adapter uses, and for each page a browser opens.
+
+| Answer for `/robots.txt` | Effect |
+|---|---|
+| 2xx | Parsed, up to 1 MiB, and cached for up to 24 hours |
+| 4xx other than 429 | Everything is allowed |
+| More than five redirects | Everything is allowed |
+| 429 or 5xx | Everything is disallowed for 60 seconds |
+| Timeout or network error | Allowed (only rules that arrived apply) |
+
+`Content-Signal: ai-input=no` is treated as a refusal for the user agents it applies to.
+
+A refused page comes back as `blocked`, with the reason `robots`, `robots_unreachable` or `content-signal`. It is not
+handed to another node or an outside service.
+
+## Speed
+
+- Each node waits at least 1 second between requests to one host, plus up to 0.4 seconds at random. The owner can make
+  this longer, not shorter. A longer `Crawl-delay` wins, up to 30 seconds.
+- On the Cloudflare hub, at most 5 calls to one host run at once across all nodes, and they start at least 1 second apart.
+- Both hubs keep sending one host to the same node for 30 minutes, so the site sees one address.
+- After a `429`, a node tries again only when the wait is 30 seconds or less, and at most three times in total.
+  Otherwise the caller gets the `429`. Both hubs wait out `Retry-After` before trying another node for that host and keep
+  the first node away from it for five minutes. A node respects `Retry-After` up to 5 minutes.
+- Five failures in a row within a minute stop requests to that host for 30 seconds.
+
+## CAPTCHAs, bot checks and payment
+
+When a page turns out to be a CAPTCHA or a bot challenge, EdgeFetch stops and reports it. It does not solve it, and it
+does not retry from another address, in a browser or through an outside service. If the site has an official API, the
+answer names it.
+
+A `402 Payment Required` is reported with its price and terms. EdgeFetch never pays.
+
+## Wikipedia
+
+Wikimedia's `robots.txt` allows articles and disallows the search page and most API paths, so EdgeFetch reads articles
+only. To find one, use `search` with `site:en.wikipedia.org`.
+
+On both hubs, a caller can fetch 200 articles per Wikimedia host in an hour. After that the answer is
+`use_bulk_channel`, with links to [Wikimedia Enterprise](https://enterprise.wikimedia.com/) and the
+[dumps](https://dumps.wikimedia.org/).
+
+## How it identifies itself
+
+The User-Agent is `EdgeFetch (bot@edgefetch.dev)` unless the operator sets another one. Operators can also
+[sign their requests](/guides/workers/#sign-your-requests). [For website owners](/site-owners/) explains how to block
+EdgeFetch or check a signature.
+
+---
+
+# Search
+
+Source: https://edgefetch.dev/concepts/search/
+
+> Which search providers EdgeFetch can use, how results are merged and reranked, and what a search costs.
+
+`search` and `POST /v1/search` send a query to the search providers your hub has keys for, merge the results and return
+titles, addresses and snippets. EdgeFetch has no search index of its own. Without a provider, only searches within one
+site, Wikipedia and your own collections work.
+
+## Providers
+
+| Provider | Setting | When it is used |
+|---|---|---|
+| Serper (Google results) | `SERPER_API_KEY` | By default |
+| Brave | `BRAVE_API_KEY` | By default. With Serper also set, both are asked at once. |
+| SearXNG, your own server | `SEARXNG_URL` | By default |
+| Tavily | `TAVILY_API_KEY` | When the others return too little |
+| Cloudflare Web Search | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_WEBSEARCH_API_TOKEN` | With its Exa or Linkup engine, by default. With Ceramic, only when a request names it. |
+| Ceramic | `CERAMIC_API_KEY` | Only when a request names it |
+
+## How a search runs
+
+1. The query is sorted into news, documentation, academic, reference or general. News goes to the providers with the
+   freshest index first.
+2. The providers are asked. In mode `rrf` they run at the same time. In mode `waterfall` the next one is asked only if
+   there are too few results. `rrf` is the default for a hub that has both Serper and Brave.
+3. The lists are merged by rank. The same page from two providers counts as one result, and one site gets at most two of
+   the first places.
+4. If you set `SEARCH_RERANK_MODEL`, a model on OpenRouter reorders the first 25 results. If that fails, the merged order
+   stays.
+5. Each provider's answer is cached: 1 hour for news, 7 days for reference questions, 24 hours for the rest. `noCache`
+   skips the cache.
+
+A provider that fails five times in a row is left out for a minute. An answer that takes more than 8 seconds counts as a
+failure.
+
+## Costs
+
+Providers bill you directly. `SEARCH_BUDGET_<PROVIDER>_USD_MONTH` sets a monthly limit for one provider, and `budgetUsd`
+limits one request. `GET /v1/search/spend` shows the spend per provider and day, at list prices.
+
+## Measured results
+
+One run per setting on the 100 public questions of
+[OB-Company-News](https://huggingface.co/datasets/openbenchmarks/OB-Company-News), with a hub on version 2.8.49 in
+December 2026:
+
+| Reranker | Answer in the first result | Answer in the first five | Median time |
+|---|---:|---:|---:|
+| None | 90% | 100% | 1.64 s |
+| Cohere `rerank-5-fast` | 97% | 100% | 1.87 s |
+| Voyage `rerank-2.5` | 94% | 100% | 1.67 s |
+
+Claude graded the answers without seeing which setting they came from. The web changes between runs, so differences of a few points mean
+little. The verdict for each question is in
+[`bench/compare/search/published`](https://github.com/bartrumb/edgefetch/tree/v2.9.13/bench/compare/search/published).
+
+---
+
+# Security
+
+Source: https://edgefetch.dev/concepts/security/
+
+> What EdgeFetch protects against when an agent picks the URLs, and what it leaves to you.
+
+An agent or a web page chooses the addresses EdgeFetch fetches, and strangers write the pages. EdgeFetch treats both as
+hostile.
+
+## Your network
+
+Only `https` addresses with a public host name are fetched. The resolved address is checked at the moment of connecting,
+after DNS, for each redirect too. Private ranges, loopback, carrier-grade NAT (so also Tailscale), link-local addresses
+and cloud metadata are refused. A name that points to a public address first and to your router later does not get
+through.
+
+A page in the browser is held to the same rule: Chromium has no DNS of its own, and all its traffic goes through a local
+proxy that checks the address.
+
+Two settings weaken this, and both are off. `--allow-private` opens your local network for a node you run.
+With a `socks5h://` proxy, the proxy looks up the names, so EdgeFetch cannot check the address.
+
+## The browser
+
+Chromium runs in its own sandbox with a temporary profile, without your cookies or logins. If Linux does not allow the
+sandbox, pages are not rendered unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1` or, in Home Assistant,
+`allow_no_sandbox_browser`. EdgeFetch controls Chromium through a pipe and opens no debugging port.
+
+## What reaches the model
+
+Scripts, comments, hidden elements and invisible characters are removed, and raw HTML is escaped before the Markdown
+leaves EdgeFetch. `checkPromptInjection` also flags text that looks like instructions to a model.
+
+This lowers the risk and does not remove it. Visible text can still mislead a model. Do not give an agent that reads the
+web the power to do something you cannot undo.
+
+## Hubs and tokens
+
+- A hub on any address other than loopback does not start without a token, unless you pass `--allow-unauthenticated`
+  (`EDGEFETCH_ALLOW_UNAUTHENTICATED=1`). Use that only inside an isolated container network.
+- Each node can have its own token, bound to its name. A hub accepts a result only for a job that node holds.
+- Private results, collections and connected services are stored per user.
+- Credentials for connected MCP servers and provider keys are encrypted with `VAULT_MASTER_KEY`. `/admin` shows only a
+  fingerprint of them.
+- OAuth refresh tokens change on each use. Using an old one ends the grant.
+
+## Adapters and dependencies
+
+Site adapters are YAML. They contain no code and never see your secrets. The Go program has one external dependency, and
+the Cloudflare hub has two at run time. [Releases are signed](/guides/verify-release/).
+
+## What robots.txt is not
+
+`robots.txt` is a courtesy to sites, not a protection for you. [Who can skip it](/concepts/politeness/#who-can-skip-robotstxt)
+is described with the politeness rules.
+
+## Browser extension
+
+The optional browser extension can act as a node. It sends no cookies, but a browser does not tell an extension which
+address a name resolved to, so it cannot check for private addresses the way a node does. It also does not read
+`robots.txt`.
+
+## Report a vulnerability
+
+Please do not open a public issue. Use the
+[private form on GitHub](https://github.com/bartrumb/edgefetch/security/advisories/new) or write to
+[bot@edgefetch.dev](mailto:bot@edgefetch.dev). The full threat model is in
+[SECURITY.md](https://github.com/bartrumb/edgefetch/blob/main/SECURITY.md), and the bugs found so far are in the
+[security log](https://github.com/bartrumb/edgefetch/blob/main/docs/SECURITY-LOG.md).
+
+---
+
+# MCP tools
+
+Source: https://edgefetch.dev/reference/tools/
+
+> The MCP tools of the Cloudflare hub, the Go hub and the local server, with their limits and OAuth scopes.
+
+How many tools you get depends on what you connect to:
+
+- The Cloudflare hub has 20, listed below. A tool appears only if the hub has what it needs. For example,
+  `search_collection` needs the `SEARCH` database.
+- The Go hub (`edgefetch --mode=hub`) has all 20 tools, the same set as the Cloudflare hub.
+- The local server (`edgefetch mcp`) has five: `scrape`, `fetch_url`, `fetch_batch`, `map` and `doctor`.
+
+Your client shows every parameter with a description. The tables here say what each tool is for and where its limits are.
+
+## Read pages
+
+| Tool | What it does | Limits | Scope |
+|---|---|---|---|
+| `scrape` | Reads a page, PDF, feed, OpenAPI file or Jupyter notebook as Markdown with title, links, source provenance and freshness headers | 1 to 15 URLs (`url` or `urls`) | `crawl:fetch` |
+| `extract` | Returns the passages that match a question | 1 to 20 URLs, up to 10 passages each | `crawl:fetch` |
+| `interact` | Clicks, types and scrolls in a browser, then returns the page or a screenshot | 25 actions per call | `crawl:fetch` |
+| `fetch_url` | Returns the raw response, for APIs and files | 1 URL | `crawl:fetch` |
+| `fetch_batch` | The same for several URLs, with a result for each | 1 to 25 URLs | `crawl:fetch` |
+| `read_artifact` | Reads part of a stored result | 262,144 characters per call | `crawl:read` |
+| `search_artifact` | Finds text, a pattern or JSON records in a stored result | 100 matches per call | `crawl:read` |
+
+A long result is cut and comes with an `artifactId`. Use `read_artifact` or `search_artifact` with that ID to get the rest
+without fetching the page again.
+
+## Whole sites and search
+
+| Tool | What it does | Limits | Scope |
+|---|---|---|---|
+| `map` | Lists a site's URLs from its sitemaps, `llms.txt` and home page | 5,000 URLs | `crawl:fetch` |
+| `crawl` | Follows links and stores the pages in a collection. A crawl of more than 5 pages runs in the background. | 200 pages, depth 5 | `crawl:fetch` |
+| `search` | Searches the web or the news through [your providers](/concepts/search/) | 20 results | `crawl:read` |
+| `search_collection` | Searches pages you stored | 50 results | `crawl:read` |
+
+With only `crawl:read`, `search` skips the options that fetch pages, such as `includeRawContent`, and names them in
+`unhonoredOptions`.
+
+## Structured data
+
+| Tool | What it does | Scope |
+|---|---|---|
+| `jobs` | Searches companies' official job boards, or checks whether saved job links are still open | `crawl:fetch` |
+| `salaries` | Summarizes the pay ranges that employers published for a job title | `crawl:fetch` |
+| `company` | Builds a company profile from its website, Wikidata, SEC filings, GitHub, its job board and, if the hub has a key, Google Maps. Each field names its source. | `crawl:fetch` |
+| `catalog` | Reads the product list of a public Shopify or WooCommerce shop | `crawl:fetch` |
+| `find_extractors` | Finds the [adapter](/adapters/) for a site or topic | `crawl:read` |
+
+## Research and other MCP servers
+
+| Tool | What it does | Scope |
+|---|---|---|
+| `agent` | Answers a question in several steps, or fills in a JSON schema, with a language model you choose | `crawl:fetch` |
+| `discover_mcps` | Looks for MCP servers in a list of 26 vendors' servers, the official MCP Registry and the directories Smithery, PulseMCP and Glama (Glama needs a key) | `crawl:read` |
+| `query_mcp` | Lists the MCP servers you connected in `/admin`, or calls one of their tools | `crawl:read`; `mcp:call` to list or call tools |
+| `list_agents` | Lists the connected nodes | `crawl:read` |
+
+## The same for all tools
+
+- A result says when a page was refused, and why. An empty page and a forbidden page are not the same thing. The reasons
+  are in [Troubleshooting](/guides/troubleshooting/#the-result-says-blocked).
+- With `visibility: "private"`, only the signed-in user can read the stored result. Results fetched with a key you passed
+  in `apiKeys`, or through a connected MCP server, are always private.
+- A parameter that a tool does not know is ignored with a warning.
+- Scanned PDFs have no text to read. EdgeFetch returns text only if you connect an OCR service with `PDF_OCR_URL` and
+  `PDF_OCR_TOKEN`: on a Go hub, set them on the hub; with a Cloudflare hub, set them on your nodes.
+
+The [HTTP API](/reference/http-api/) has the same functions.
+
+---
+
+# HTTP API
+
+Source: https://edgefetch.dev/reference/http-api/
+
+> Call a hub over HTTP, with curl, the TypeScript or Python client, or a Firecrawl or Tavily client.
+
+A hub has the same functions over HTTP as over [MCP](/reference/tools/). Requests and answers are JSON.
+
+```bash
+export EDGEFETCH_URL=https://hub.example.com
+export EDGEFETCH_TOKEN=...
+
+curl -s "$EDGEFETCH_URL/v1/scrape" \
+  -H "Authorization: Bearer $EDGEFETCH_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com"}'
+```
+
+## Sign in
+
+Send `Authorization: Bearer <token>` or `X-API-Key: <token>`. The token can be `CALLER_TOKEN`, `MCP_TOKEN`, a caller key
+from `/admin` (Cloudflare hub) or an OAuth access token.
+
+OAuth clients can register themselves and must use PKCE. Their tokens have scopes:
+
+| Scope | Allows |
+|---|---|
+| `crawl:read` | Reading stored results, searching, listing adapters and nodes |
+| `crawl:fetch` | Anything that fetches a page |
+| `mcp:call` | Calling tools on connected MCP servers |
+
+A refused `/v1` call on the Cloudflare hub returns `401` with a
+[reason](/guides/troubleshooting/#a-request-gets-401).
+
+## Endpoints
+
+This list comes from the OpenAPI file of the current release. Your hub serves its own copy at `/openapi.json`, and there is
+one [on this site](/openapi.json).
+
+All endpoints above work on both the self-hosted Go hub and the Cloudflare hub. `POST /mcp` is the MCP endpoint, and
+`GET /health` answers without a token.
+
+## Examples
+
+Find passages in several pages:
+
+```bash
+curl -s "$EDGEFETCH_URL/v1/extract" \
+  -H "Authorization: Bearer $EDGEFETCH_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"urls":["https://www.rfc-editor.org/rfc/rfc9309","https://www.rfc-editor.org/rfc/rfc9421"],"query":"how long may a crawler cache robots.txt"}'
+```
+
+Store part of a site in a collection, then search it. This needs the `META` and `SEARCH` databases on the Cloudflare hub.
+
+```bash
+curl -s "$EDGEFETCH_URL/v1/crawl" \
+  -H "Authorization: Bearer $EDGEFETCH_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"url":"https://edgefetch.dev","limit":25,"collectionId":"edgefetch-docs"}'
+
+curl -s "$EDGEFETCH_URL/v1/collections/edgefetch-docs/search?q=seccomp" \
+  -H "Authorization: Bearer $EDGEFETCH_TOKEN"
+```
+
+## TypeScript and Python
+
+Each client is one file without dependencies. Copy it into your project:
+[`edgefetch-client.ts`](https://github.com/bartrumb/edgefetch/blob/main/sdk/ts/edgefetch-client.ts) or
+[`edgefetch_client.py`](https://github.com/bartrumb/edgefetch/blob/main/sdk/py/edgefetch_client.py). For an async `aiohttp`
+Python client, install directly from GitHub (`pip install "git+https://github.com/bartrumb/edgefetch-python.git"`).
+
+```ts
+import { EdgeFetchClient } from './edgefetch-client.ts';
+
+const edgefetch = new EdgeFetchClient({
+  baseUrl: process.env.EDGEFETCH_URL,
+  token: process.env.EDGEFETCH_TOKEN,
+});
+const page = await edgefetch.scrape({ url: 'https://example.com' });
+```
+
+```python
+import os
+from edgefetch_client import EdgeFetchClient
+
+edgefetch = EdgeFetchClient(base_url=os.environ["EDGEFETCH_URL"], token=os.environ["EDGEFETCH_TOKEN"])
+page = edgefetch.scrape("https://example.com")
+```
+
+## Firecrawl and Tavily clients
+
+A hub answers requests in the format of Firecrawl's v2 API under `/v2/` and `/compat/firecrawl/v2/`, and in Tavily's format
+under `/compat/tavily/`. Point the client's base address at your hub and use your hub token as its API key. Options that
+EdgeFetch does not have are not emulated, so test the calls you use.
+
+## Browser extension
+
+The [extension](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) for Chrome and Edge sends the
+tab you are looking at to your hub and stores it in a collection. Load it unpacked from a copy of the repository. It can
+also act as a node if you turn that on. In that mode it
+[does not read robots.txt](/concepts/politeness/#who-can-skip-robotstxt).
+
+---
+
+# Keys and secrets
+
+Source: https://edgefetch.dev/reference/api-keys/
+
+> The keys and secrets you can set on a hub, what each is for, and where to get it.
+
+Scraping, crawling and most site adapters need no third-party key. Each key below adds one thing, such as a search
+provider or a language model. EdgeFetch comes with no shared keys: you use your own account, and the provider bills you.
+
+The **i** button next to each key in `/admin` shows the same text.
+
+A few other settings are plain environment variables, not listed here: `SEC_CONTACT` (a contact the `company` tool sends
+to SEC EDGAR, which requires one), and the OCR and outside-renderer settings, which
+[belong on your nodes](/guides/workers/#settings-you-may-want).
+
+---
+
+# For website owners
+
+Source: https://edgefetch.dev/site-owners/
+
+> What EdgeFetch is, how to block it, and who to contact about its traffic.
+
+You probably found `EdgeFetch (bot@edgefetch.dev)`, or an older `EdgeFetch/2.x`, in your logs.
+
+EdgeFetch is software that people run on their own machines so that an AI assistant can read a web page when they ask
+for it. It is not a search engine's crawler and it does not collect training data. There is no central EdgeFetch
+service: the traffic you see comes from whoever runs that copy.
+
+## Block it
+
+Add this to your `robots.txt`:
+
+```
+User-agent: EdgeFetch
+Disallow: /
+```
+
+To allow one part of the site:
+
+```
+User-agent: EdgeFetch
+Allow: /docs/
+Disallow: /
+```
+
+`Content-Signal: ai-input=no` works too. Nodes cache `robots.txt` for up to 24 hours, so a change can take a day.
+
+## What it does
+
+- Checks `robots.txt` before each page and on each redirect.
+- Waits at least a second between requests from one node, and longer if you set `Crawl-delay` (up to 30 seconds) or send
+  `Retry-After`.
+- Stops at a CAPTCHA or bot challenge. It does not try to get past it.
+- Asks for `text/markdown` first, so a site that offers Markdown can send less.
+- Reports `402 Payment Required` to the user and never pays.
+
+There are two cases where `robots.txt` is not applied. Someone who runs EdgeFetch can exempt hosts, which is meant for
+sites they own or have permission to crawl. And the optional browser extension, when its user turns on node mode, does
+not read `robots.txt`. Operators can also change the User-Agent or the code, so if you need a hard limit, use your
+firewall.
+
+[robots.txt and politeness](/concepts/politeness/) has the details.
+
+## Check who sent a request
+
+Anyone can copy a User-Agent. Operators can sign their requests with
+[HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421) (Web Bot Auth). A signed request has the headers
+`Signature`, `Signature-Input` and `Signature-Agent`. The last one names the operator's hub, which publishes its public
+key at `/.well-known/http-message-signatures-directory`. An unsigned request could come from anyone.
+
+## Contact
+
+For the software, or to report abuse of it, write to [bot@edgefetch.dev](mailto:bot@edgefetch.dev) or open a
+[GitHub issue](https://github.com/bartrumb/edgefetch/issues). The project cannot see or stop traffic from someone else's
+copy. For that, use the contact in the User-Agent if the operator set their own, or the owner of the address.
+
+---
+
+# Contributing
+
+Source: https://edgefetch.dev/contributing/
+
+> What helps EdgeFetch, and how code contributions work.
+
+Everyone is welcome to open an [issue](https://github.com/bartrumb/edgefetch/issues/new/choose):
+
+- A bug. `edgefetch bug-report <url>` prints the details to paste. Read them first.
+- A request for a site adapter. Include a few public URLs.
+- A page that was wrongly called a bot challenge, or a challenge that was missed.
+- A report that EdgeFetch works, or does not, on your router, NAS or other hardware.
+
+## Code
+
+Pull requests with code are by invitation. Open an issue first and say what you want to change. If it fits, the maintainer
+adds your account to
+[`.github/VOUCHED.td`](https://github.com/bartrumb/edgefetch/blob/main/.github/VOUCHED.td). Pull requests from other
+accounts are blocked by CI.
+
+A [site adapter](/adapters/write/) is the easiest start, because it is one YAML file and a recorded response.
+
+Some changes are never accepted: anything that weakens the `robots.txt` check, the delays or the private-network check,
+and anything that gets around a site's defences, such as CAPTCHA solvers, stealth browsers or rotating proxies.
+
+Sign commits with `git commit -s`. Contributions are licensed under MIT.
+
+[CONTRIBUTING.md](https://github.com/bartrumb/edgefetch/blob/main/.github/CONTRIBUTING.md) has the full rules and the commands to
+run before you open a pull request.
+
+## This site
+
+Its source is [bartrumb/edgefetch-site](https://github.com/bartrumb/edgefetch-site). Corrections are welcome there.
+
+## Security problems
+
+Do not open a public issue. Use the
+[private form](https://github.com/bartrumb/edgefetch/security/advisories/new).
+
+---
+
+# Status, license and contact
+
+Source: https://edgefetch.dev/project/
+
+> Where the project stands, what the licenses allow, where the documentation is, and how to get in touch.
+
+## Status
+
+EdgeFetch started in November 2026. One person maintains it, and most changes were written and merged by AI coding agents
+under the maintainer's CI gates; changes reach `main` only through pull requests that pass CI, and releases require human
+approval before they are signed. The current version is 2.9.13. Releases are frequent; the
+[changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md) lists them.
+
+## License
+
+The command line, self-hosted Go hub (`internal/hub/`), nodes, SDKs and site adapters (`internal/extract/adapters/`) are
+[MIT](https://github.com/bartrumb/edgefetch/blob/main/LICENSE).
+
+The Cloudflare Workers hub (`hub/`) is [FSL-1.1-MIT](https://github.com/bartrumb/edgefetch/blob/main/hub/LICENSE). You can
+read, change and run it yourself or inside your organization, but not sell it as a competing service. Each release becomes
+MIT two years after it ships. This is not an open source license by the OSI's definition.
+
+EdgeFetch and its raven logo are trademarks of Brett Bartrum. The licenses do not cover the name or the logo.
+
+## Documentation in the repository
+
+- [Usage and all settings](https://github.com/bartrumb/edgefetch/blob/main/docs/USAGE.md)
+- [Site adapters](https://github.com/bartrumb/edgefetch/blob/main/docs/ADAPTERS.md)
+- [Internals](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) and the
+  [hub and node protocol](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md)
+- [Security policy](https://github.com/bartrumb/edgefetch/blob/main/SECURITY.md) and
+  [security log](https://github.com/bartrumb/edgefetch/blob/main/docs/SECURITY-LOG.md)
+- [Benchmarks](https://github.com/bartrumb/edgefetch/tree/main/bench)
+
+## Contact
+
+- Questions: [GitHub Discussions](https://github.com/bartrumb/edgefetch/discussions)
+- Bugs and adapter requests: [GitHub Issues](https://github.com/bartrumb/edgefetch/issues/new/choose)
+- Anything else: [bot@edgefetch.dev](mailto:bot@edgefetch.dev)
+
+## Support
+
+EdgeFetch is free. You can [sponsor it on GitHub](https://github.com/sponsors/bartrumb) or buy something with the raven on
+it from the [merch shop](https://merch.edgefetch.dev).

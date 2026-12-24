@@ -4,9 +4,8 @@ description: All built-in site adapters, with their domains, where their data co
 ---
 
 import AdapterDirectory from '../../../components/AdapterDirectory.astro';
-import { version } from '../../../data/edgefetch.json';
 
-These are the adapters in EdgeFetch {version}. "Official API" means the adapter asks the site's API or feed instead of
+These are the adapters in EdgeFetch {{version}}. "Official API" means the adapter asks the site's API or feed instead of
 loading the page. "Page HTML" means it reads the page itself. [Site adapters](/adapters/) explains how they work.
 
 <AdapterDirectory />

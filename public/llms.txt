@@ -2,16 +2,19 @@
 
 > EdgeFetch turns web pages into clean Markdown or JSON for AI agents. It is a command-line tool, an MCP server and a self-hosted hub, written in Go. It checks robots.txt for every page and redirect; callers cannot turn that off, but the owner of a hub can exempt sites they run or have permission to crawl. The optional browser extension node does not read robots.txt. MIT license; the Cloudflare hub is FSL-1.1-MIT.
 
+- [Full documentation in one file](https://edgefetch.dev/llms-full.txt): Complete Markdown reference for AI agents
+
 ## Start
 
 - [Quick start](https://edgefetch.dev/start/quick-start/): Read a page, connect an AI agent, run a hub with Docker
 - [Install](https://edgefetch.dev/start/install/): Homebrew, release archives, go install, container images, Home Assistant
-- [Connect an MCP client](https://edgefetch.dev/start/mcp-clients/): Claude Code, Claude Desktop, Cursor, Codex and others
+- [Connect an MCP client](https://edgefetch.dev/start/mcp-clients/): Claude Code, Claude Desktop, Cursor, ChatGPT, Gemini Web, Codex and Grok
 
 ## Guides
 
 - [Run a hub](https://edgefetch.dev/guides/deploy-hub/): Docker, binary, Home Assistant, Cloudflare Workers
 - [Run nodes](https://edgefetch.dev/guides/workers/): Docker, binary, Kubernetes, settings, signed requests
+- [Admin console](https://edgefetch.dev/guides/admin-console/): Narrated walkthroughs of keys, OAuth clients, connectors, logs and settings
 - [Home Assistant](https://edgefetch.dev/guides/home-assistant/): The add-on and custom integration
 - [Verify a release](https://edgefetch.dev/guides/verify-release/): Signature, checksum and build attestation
 - [Troubleshooting](https://edgefetch.dev/guides/troubleshooting/): Common problems, traces, bug reports
@@ -21,6 +24,7 @@
 - [Site adapters](https://edgefetch.dev/adapters/): What they do and where their data comes from
 - [Directory](https://edgefetch.dev/adapters/directory/): All built-in adapters
 - [Write an adapter](https://edgefetch.dev/adapters/write/): One YAML file and one recorded response
+- [Playground](https://edgefetch.dev/adapters/playground/): Run and edit declarative adapters in your browser via WebAssembly
 
 ## How it works
 
