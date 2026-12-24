@@ -19,7 +19,7 @@ mkdirSync(out, { recursive: true });
 const read = (path) => readFileSync(join(repo, path), 'utf8');
 const { version } = JSON.parse(read('hub/package.json'));
 const changelog = read('CHANGELOG.md');
-const releaseDateMatch = new RegExp(`^## \\[${version.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}\\] - (\\d{4}-\\d{2}-\\d{2})\\b`, 'm').exec(changelog);
+const releaseDateMatch = new RegExp(`^## \\[${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\] - (\\d{4}-\\d{2}-\\d{2})\\b`, 'm').exec(changelog);
 if (!releaseDateMatch) {
   throw new Error(`CHANGELOG.md does not contain a dated heading for [${version}]`);
 }
