@@ -31,7 +31,7 @@ docker run -d --name edgefetch-agent --restart unless-stopped \
 ```
 
 Chromium runs in its own sandbox, which needs the seccomp profile. Without the profile, the node runs but does not render
-pages. `compose.agent.yaml` in the repository does the same as this command.
+pages. `deploy/docker/compose.agent.yaml` in the repository does the same as this command.
 
 The `lite` image has no browser and is much smaller. Name the mode when you start it:
 

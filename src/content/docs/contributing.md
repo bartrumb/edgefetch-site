@@ -24,7 +24,7 @@ and anything that gets around a site's defences, such as CAPTCHA solvers, stealt
 
 Sign commits with `git commit -s`. Contributions are licensed under MIT.
 
-[CONTRIBUTING.md](https://github.com/bartrumb/edgefetch/blob/main/CONTRIBUTING.md) has the full rules and the commands to
+[CONTRIBUTING.md](https://github.com/bartrumb/edgefetch/blob/main/.github/CONTRIBUTING.md) has the full rules and the commands to
 run before you open a pull request.
 
 ## This site
