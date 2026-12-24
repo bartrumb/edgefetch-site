@@ -118,7 +118,7 @@ function stripMdxComponents(body) {
       }
       continue;
     }
-    out.push(line);
+    out.push(line.replace(/<a\s+href="(cursor:[^"]+)"[^>]*>([^<]+)<\/a>/g, '[$2]($1)'));
   }
   return out
     .join('\n')

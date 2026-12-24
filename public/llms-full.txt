@@ -175,7 +175,7 @@ claude mcp add edgefetch -- edgefetch mcp
 
 To install in **Cursor** with one click (after installing the `edgefetch` binary):
 
-<a href="cursor://anysphere.cursor-deeplink/mcp/install?name=edgefetch&config=eyJjb21tYW5kIjoiZWRnZWZldGNoIiwiYXJncyI6WyJtY3AiXX0=">Add local EdgeFetch to Cursor</a>
+[Add local EdgeFetch to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=edgefetch&config=eyJjb21tYW5kIjoiZWRnZWZldGNoIiwiYXJncyI6WyJtY3AiXX0=)
 
 For any other client (**Claude Desktop**, **Codex**, **Windsurf**), add this to its MCP configuration:
 
@@ -815,7 +815,7 @@ Source: https://edgefetch.dev/adapters/directory/
 
 > All built-in site adapters, with their domains, where their data comes from, and a link to the source.
 
-These are the adapters in EdgeFetch {version}. "Official API" means the adapter asks the site's API or feed instead of
+These are the adapters in EdgeFetch 2.9.13. "Official API" means the adapter asks the site's API or feed instead of
 loading the page. "Page HTML" means it reads the page itself. [Site adapters](/adapters/) explains how they work.
 
 ---

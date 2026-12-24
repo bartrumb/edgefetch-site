@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = join(root, 'dist');
-const WORKSTATION_PATH_RE = /(?:file:\/\/\/[A-Za-z]:\/|[A-Z]:\\Users\\|\/mnt\/[a-z]\/|\/Users\/[A-Za-z0-9._-]+\/)/;
+const WORKSTATION_PATH_RE = /(?:file:\/\/\/[A-Za-z]:\/|[A-Z]:\\Users\\|\/mnt\/[a-z]\/|\/Users\/[A-Za-z0-9._-]+\/|(?<![A-Za-z0-9.-])\/home\/(?!runner\b|edgefetch\b)[A-Za-z0-9._-]+\/)/;
 
 if (!existsSync(distDir)) {
   console.error('[check-site] dist/ does not exist; run `npm run build` first.');
@@ -58,8 +58,9 @@ for (const [rel, minBytes] of [
   if (Buffer.byteLength(text, 'utf8') < minBytes) {
     errors.push(`dist/${rel} is unexpectedly small (${Buffer.byteLength(text, 'utf8')} B < ${minBytes} B)`);
   }
-  if (/\{\{(?:version|adapters|platformAdapters|cloudflareTools|goTools|category\.|auth\.)/.test(text)) {
-    errors.push(`dist/${rel} contains unexpanded {{token}} placeholder`);
+  const outsideFences = text.replace(/```[\s\S]*?```/g, '');
+  if (/\{\{?(?:version|adapters|platformAdapters|cloudflareTools|goTools|category\.|auth\.)\}?\}/.test(outsideFences)) {
+    errors.push(`dist/${rel} contains unexpanded token placeholder`);
   }
 }
 
