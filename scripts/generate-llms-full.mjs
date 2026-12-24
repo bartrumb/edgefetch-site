@@ -12,6 +12,7 @@ const data = JSON.parse(readFileSync(join(root, 'src/data/edgefetch.json'), 'utf
 
 const values = {
   version: data.version,
+  releaseDate: data.releaseDate,
   adapters: data.adapters,
   platformAdapters: data.platformAdapters,
   cloudflareTools: data.tools.cloudflare.length,

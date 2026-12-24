@@ -4,7 +4,7 @@
   "info": {
     "title": "EdgeFetch Hub API",
     "summary": "Self-hosted web scraping, search, browser automation, and MCP coordinator for AI agents.",
-    "version": "2.9.14",
+    "version": "2.9.15",
     "description": "EdgeFetch Hub coordinates polite outbound-only Go worker nodes (HTTP/2, Headless Chromium, Poppler PDF/OCR, and built-in keyless site adapters) with strict RFC 9309 robots.txt and Content-Signal compliance, D1 FTS5 hybrid search, R2 content-addressed artifacts, self-hosted OAuth 2.1 PKCE, and Streamable HTTP Model Context Protocol (`POST /mcp`).",
     "contact": {
       "name": "EdgeFetch",
@@ -5014,6 +5014,10 @@
                 "value": {
                   "type": "string"
                 },
+                "text": {
+                  "type": "string",
+                  "description": "Visible text/label of a link, button, or interactive control to click or hover when selector and ref are omitted (also accepted as an alias for value on fill/type)."
+                },
                 "key": {
                   "type": "string"
                 },
@@ -8448,6 +8452,10 @@
                 },
                 "value": {
                   "type": "string"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Visible text/label of a link, button, or interactive control to click or hover when selector and ref are omitted (also accepted as an alias for value on fill/type)."
                 },
                 "key": {
                   "type": "string"

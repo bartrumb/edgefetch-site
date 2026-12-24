@@ -43,4 +43,4 @@ gh attestation verify oci://ghcr.io/bartrumb/edgefetch-agent:{{version}} --repo 
 gh attestation verify oci://ghcr.io/bartrumb/edgefetch:{{version}} --repo bartrumb/edgefetch
 ```
 
-Releases are built by GitHub Actions, and a person has to approve the signing step.
+Releases are built and signed by GitHub Actions with a key that only jobs running from a version tag can use, and published version tags cannot be moved or deleted.
