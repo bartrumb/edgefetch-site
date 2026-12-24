@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+// Site build verification gate for `bartrumb/edgefetch-site`:
+// 1. Validates JSON assets in `dist/` (`openapi.json`, `.well-known/edgefetch-bot.json`).
+// 2. Verifies `dist/llms.txt` and `dist/llms-full.txt` exist, meet minimum sizes, and have no unexpanded `{{` tokens.
+// 3. Verifies internal `<a href="/...">` links and `#fragment` anchors across all HTML files in `dist/`.
+// 4. Enforces local-path / workstation leak guard (`0` hits) across `dist/`.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const distDir = join(root, 'dist');
+const WORKSTATION_PATH_RE = /(?:file:\/\/\/[A-Za-z]:\/|[A-Z]:\\Users\\|\/mnt\/[a-z]\/|\/Users\/[A-Za-z0-9._-]+\/)/;
+
+if (!existsSync(distDir)) {
+  console.error('[check-site] dist/ does not exist; run `npm run build` first.');
+  process.exit(1);
+}
+
+function walkFiles(dir) {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkFiles(full));
+    else out.push(full);
+  }
+  return out;
+}
+
+const errors = [];
+const allFiles = walkFiles(distDir);
+
+// 1. JSON validation.
+for (const rel of ['openapi.json', '.well-known/edgefetch-bot.json']) {
+  const full = join(distDir, rel);
+  if (!existsSync(full)) {
+    errors.push(`missing JSON asset: dist/${rel}`);
+    continue;
+  }
+  try {
+    JSON.parse(readFileSync(full, 'utf8'));
+  } catch (err) {
+    errors.push(`invalid JSON in dist/${rel}: ${err.message}`);
+  }
+}
+
+// 2. llms.txt & llms-full.txt validation.
+for (const [rel, minBytes] of [
+  ['llms.txt', 1000],
+  ['llms-full.txt', 20000],
+]) {
+  const full = join(distDir, rel);
+  if (!existsSync(full)) {
+    errors.push(`missing dist/${rel}`);
+    continue;
+  }
+  const text = readFileSync(full, 'utf8');
+  if (Buffer.byteLength(text, 'utf8') < minBytes) {
+    errors.push(`dist/${rel} is unexpectedly small (${Buffer.byteLength(text, 'utf8')} B < ${minBytes} B)`);
+  }
+  if (/\{\{(?:version|adapters|platformAdapters|cloudflareTools|goTools|category\.|auth\.)/.test(text)) {
+    errors.push(`dist/${rel} contains unexpanded {{token}} placeholder`);
+  }
+}
+
+// 3. Collect HTML files, their IDs, and check internal links + fragments.
+const htmlFiles = allFiles.filter((f) => f.endsWith('.html'));
+const idsByRoute = new Map();
+
+function resolveHtmlForPath(urlPath) {
+  const clean = decodeURIComponent(urlPath.split('?')[0]);
+  if (clean === '/' || clean === '') return join(distDir, 'index.html');
+  const trimmed = clean.replace(/^\/+/, '');
+  const candidates = [
+    join(distDir, trimmed),
+    join(distDir, trimmed, 'index.html'),
+    join(distDir, `${trimmed}.html`),
+  ];
+  for (const c of candidates) {
+    if (existsSync(c) && statSync(c).isFile()) return c;
+  }
+  return null;
+}
+
+function getIdsForHtml(filePath) {
+  if (idsByRoute.has(filePath)) return idsByRoute.get(filePath);
+  const html = readFileSync(filePath, 'utf8');
+  const ids = new Set();
+  for (const m of html.matchAll(/\bid=(["'])([^"']+)\1/g)) {
+    ids.add(m[2]);
+  }
+  idsByRoute.set(filePath, ids);
+  return ids;
+}
+
+let checkedLinks = 0;
+for (const filePath of htmlFiles) {
+  const html = readFileSync(filePath, 'utf8');
+  const relSource = filePath.slice(distDir.length + 1).replace(/\\/g, '/');
+  for (const m of html.matchAll(/<a\b[^>]*\bhref=(["'])([^"']+)\1/gi)) {
+    const href = m[2];
+    if (!href || href.startsWith('http://') || href.startsWith('https://') || href.startsWith('mailto:') || href.startsWith('cursor:') || href.startsWith('javascript:')) {
+      continue;
+    }
+    checkedLinks++;
+    if (href.startsWith('#')) {
+      const frag = decodeURIComponent(href.slice(1));
+      if (frag && !getIdsForHtml(filePath).has(frag)) {
+        errors.push(`${relSource}: broken same-page anchor ${href}`);
+      }
+      continue;
+    }
+    if (!href.startsWith('/')) continue;
+    const [pathPart, fragPart] = href.split('#');
+    const targetFile = resolveHtmlForPath(pathPart);
+    if (!targetFile) {
+      errors.push(`${relSource}: broken internal link ${href}`);
+      continue;
+    }
+    if (fragPart && targetFile.endsWith('.html')) {
+      const frag = decodeURIComponent(fragPart);
+      if (!getIdsForHtml(targetFile).has(frag)) {
+        errors.push(`${relSource}: broken anchor #${frag} on ${pathPart}`);
+      }
+    }
+  }
+}
+
+// 4. Privacy scan across all text-like files in dist/.
+const TEXT_EXTS = new Set(['.html', '.txt', '.json', '.xml', '.js', '.mjs', '.css', '.svg']);
+for (const filePath of allFiles) {
+  const dot = filePath.lastIndexOf('.');
+  const ext = dot >= 0 ? filePath.slice(dot).toLowerCase() : '';
+  if (!TEXT_EXTS.has(ext)) continue;
+  const text = readFileSync(filePath, 'utf8');
+  const m = WORKSTATION_PATH_RE.exec(text);
+  if (m) {
+    const rel = filePath.slice(distDir.length + 1).replace(/\\/g, '/');
+    errors.push(`workstation path leak "${m[0]}" in dist/${rel}`);
+  }
+}
+
+if (errors.length > 0) {
+  console.error(`[check-site] FAILED with ${errors.length} error(s):`);
+  for (const e of errors.slice(0, 50)) console.error(`  - ${e}`);
+  process.exit(1);
+}
+
+console.log(`[check-site] OK: ${htmlFiles.length} HTML pages, ${checkedLinks} internal links/anchors verified, JSON + llms.txt + llms-full.txt valid, 0 privacy hits.`);

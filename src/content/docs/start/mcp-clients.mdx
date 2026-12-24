@@ -47,13 +47,17 @@ servers alone. `--config=<file>` names another file. Restart the client afterwar
 
 In a terminal, `init` asks once whether to send anonymous error reports. The default is no.
 
-To add it to Claude Code by hand:
+To add it to **Claude Code** by hand:
 
 ```bash
 claude mcp add edgefetch -- edgefetch mcp
 ```
 
-For any other client, add this to its MCP configuration:
+To install in **Cursor** with one click (after installing the `edgefetch` binary):
+
+<a href="cursor://anysphere.cursor-deeplink/mcp/install?name=edgefetch&config=eyJjb21tYW5kIjoiZWRnZWZldGNoIiwiYXJncyI6WyJtY3AiXX0=">Add local EdgeFetch to Cursor</a>
+
+For any other client (**Claude Desktop**, **Codex**, **Windsurf**), add this to its MCP configuration:
 
 ```json
 { "mcpServers": { "edgefetch": { "command": "edgefetch", "args": ["mcp"] } } }
@@ -78,6 +82,9 @@ A [hub](/guides/deploy-hub/) serves MCP at `/mcp`:
 ```bash
 claude mcp add --transport http edgefetch https://<your-hub>/mcp
 ```
+
+- **Claude Code:** run the command above to connect over Streamable HTTP with OAuth 2.1.
+- **Claude.ai / Claude Desktop, ChatGPT, Gemini Web, and Grok:** add `https://<your-hub>/mcp` as a custom remote MCP connector. EdgeFetch supports both public PKCE (`none`) and confidential (`client_secret_post` / `client_secret_basic`) dynamic client registration with seamless refresh rotation.
 
 The client opens your browser, where you sign in with the caller token and approve access. A client that cannot do OAuth
 can send `Authorization: Bearer <token>` with the caller token or `MCP_TOKEN`.

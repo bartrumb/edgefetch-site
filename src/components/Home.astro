@@ -67,6 +67,9 @@ const rules = [
 			<pre class="ef-trace__out" tabindex="0" aria-label="Output of the command">{sample.lines.join('\n')}</pre>
 			<figcaption>Output of version {sample.version} on {sample.date}, shortened.</figcaption>
 		</figure>
+		<p class="ef-more" id="playground">
+			<a href="/adapters/playground/">Try the live adapter playground in your browser</a> — edit an adapter YAML and run it through the Go WebAssembly engine.
+		</p>
 	</section>
 
 	<section class="ef-section ef-section--split" aria-labelledby="ef-rules-title">
@@ -136,9 +139,11 @@ const rules = [
 	<section class="ef-start" aria-labelledby="ef-start-title">
 		<h2 id="ef-start-title">Where to start</h2>
 		<ul>
-			<li><a href="/start/mcp-clients/"><strong>Connect your AI agent</strong><span>Claude Code, Claude Desktop, Cursor, Codex and others.</span></a></li>
+			<li><a href="/start/mcp-clients/"><strong>Connect your AI agent</strong><span>Claude Code, Claude Desktop, Cursor, ChatGPT, Gemini Web, Codex and Grok.</span></a></li>
+			<li><a href="/adapters/playground/"><strong>Try the adapter playground</strong><span>Edit a declarative adapter in your browser and see the Markdown output live.</span></a></li>
 			<li><a href="/guides/deploy-hub/"><strong>Run a hub</strong><span>With Docker, on Cloudflare Workers, or in Home Assistant.</span></a></li>
-			<li><a href="/adapters/directory/"><strong>Is my site covered?</strong><span>Search the list of adapters.</span></a></li>
+			<li><a href="/adapters/directory/"><strong>Is my site covered?</strong><span>Search the list of {edgefetch.adapters} built-in adapters.</span></a></li>
+			<li><a href="/guides/admin-console/"><strong>See the admin console</strong><span>Short narrated demos of keys, OAuth clients, connectors and logs.</span></a></li>
 			<li><a href="/site-owners/"><strong>Saw EdgeFetch in your logs?</strong><span>What it is and how to block it.</span></a></li>
 		</ul>
 	</section>
