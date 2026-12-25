@@ -1,6 +1,6 @@
 {
   "name": "EdgeFetch",
-  "version": "2.9.16",
+  "version": "2.9.17",
   "userAgent": "EdgeFetch (bot@edgefetch.dev)",
   "robotsToken": "EdgeFetch",
   "category": "user-triggered-agent-retrieval",

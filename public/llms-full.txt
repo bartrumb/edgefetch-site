@@ -1,4 +1,4 @@
-# EdgeFetch — Complete Documentation (v2.9.16)
+# EdgeFetch — Complete Documentation (v2.9.17)
 
 > Single-file Markdown reference generated from https://edgefetch.dev/ for AI agents.
 > Summary index: https://edgefetch.dev/llms.txt · OpenAPI: https://edgefetch.dev/openapi.json
@@ -77,7 +77,7 @@ Source: https://edgefetch.dev/start/install/
 
 > Homebrew, release archives, go install, container images and the Home Assistant add-on.
 
-The current version is 2.9.16.
+The current version is 2.9.17.
 
 ## Homebrew
 
@@ -111,9 +111,9 @@ The images run on 64-bit x86 (Intel and AMD, `linux/amd64`) and 64-bit Arm (`lin
 
 | Image | Contents |
 |---|---|
-| `ghcr.io/bartrumb/edgefetch-agent:2.9.16` | A node with Chromium and Poppler |
-| `ghcr.io/bartrumb/edgefetch-agent:2.9.16-lite` | A node without a browser, about 10 MB to download |
-| `ghcr.io/bartrumb/edgefetch:2.9.16` | A hub and a node in one container |
+| `ghcr.io/bartrumb/edgefetch-agent:2.9.17` | A node with Chromium and Poppler |
+| `ghcr.io/bartrumb/edgefetch-agent:2.9.17-lite` | A node without a browser, about 10 MB to download |
+| `ghcr.io/bartrumb/edgefetch:2.9.17` | A hub and a node in one container |
 
 The tags `latest` and `lite` follow the newest release. [Run nodes](/guides/workers/) and
 [Run a hub](/guides/deploy-hub/) have the commands.
@@ -189,7 +189,7 @@ The client starts `edgefetch mcp` itself, and nothing listens on a port. The too
 With Docker instead of a binary, use this command:
 
 ```bash
-docker run -i --rm ghcr.io/bartrumb/edgefetch-agent:2.9.16 mcp
+docker run -i --rm ghcr.io/bartrumb/edgefetch-agent:2.9.17 mcp
 ```
 
 The [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=edgefetch) entry
@@ -253,11 +253,11 @@ This image has a hub and one node with Chromium. The seccomp profile lets Chromi
 node runs but does not render pages.
 
 ```bash
-curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.16/deploy/seccomp/chromium-sandbox.json
+curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.17/deploy/seccomp/chromium-sandbox.json
 docker run -d --name edgefetch -p 127.0.0.1:8787:8787 -v edgefetch-data:/data \
   --security-opt seccomp=./chromium-sandbox.json \
   -e CALLER_TOKEN="$CALLER_TOKEN" -e AGENT_TOKEN="$AGENT_TOKEN" \
-  ghcr.io/bartrumb/edgefetch:2.9.16
+  ghcr.io/bartrumb/edgefetch:2.9.17
 ```
 
 The compose file in the repository builds from source and runs a hub with two nodes. The
@@ -306,7 +306,7 @@ The [Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://gi
 button does the same from a copy of the project in your GitHub account.
 
 This basic deployment keeps its state in a Durable Object. Comments in
-[`wrangler.toml`](https://github.com/bartrumb/edgefetch/blob/v2.9.16/hub/wrangler.toml) show how to add more:
+[`wrangler.toml`](https://github.com/bartrumb/edgefetch/blob/v2.9.17/hub/wrangler.toml) show how to add more:
 
 | Binding | Type | What it adds |
 |---|---|---|
@@ -366,13 +366,13 @@ Every node needs three settings:
 ## Docker
 
 ```bash
-curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.16/deploy/seccomp/chromium-sandbox.json
+curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.17/deploy/seccomp/chromium-sandbox.json
 docker run -d --name edgefetch-agent --restart unless-stopped \
   --security-opt seccomp=./chromium-sandbox.json --security-opt no-new-privileges:true \
   -e EDGEFETCH_HUB_URL=https://<your-hub> \
   -e EDGEFETCH_AGENT_TOKEN=<node token> \
   -e EDGEFETCH_SITE_ID=home-1 \
-  ghcr.io/bartrumb/edgefetch-agent:2.9.16
+  ghcr.io/bartrumb/edgefetch-agent:2.9.17
 ```
 
 Chromium runs in its own sandbox, which needs the seccomp profile. Without the profile, the node runs but does not render
@@ -385,7 +385,7 @@ docker run -d --name edgefetch-lite --restart unless-stopped --read-only \
   -e EDGEFETCH_HUB_URL=https://<your-hub> \
   -e EDGEFETCH_AGENT_TOKEN=<node token> \
   -e EDGEFETCH_SITE_ID=lite-1 \
-  ghcr.io/bartrumb/edgefetch-agent:2.9.16-lite --mode=agent
+  ghcr.io/bartrumb/edgefetch-agent:2.9.17-lite --mode=agent
 ```
 
 Connect at least one node with a browser too. The Cloudflare hub sends a page that needs JavaScript to such a node, when you
@@ -406,7 +406,7 @@ Install the add-on and fill in `hub_url`, `agent_token` and `site_id`. See
 
 ## Kubernetes
 
-[`deploy/k8s/agent-deployment.yaml`](https://github.com/bartrumb/edgefetch/blob/v2.9.16/deploy/k8s/agent-deployment.yaml)
+[`deploy/k8s/agent-deployment.yaml`](https://github.com/bartrumb/edgefetch/blob/v2.9.17/deploy/k8s/agent-deployment.yaml)
 runs two nodes and a network policy that blocks private addresses. Create the secret `edgefetch-agent-secret` with the
 keys `hub-url` and `agent-token`, and check the image tag before you apply it. Each pod uses its name as site ID, so it
 needs the shared `AGENT_TOKEN`.
@@ -605,9 +605,9 @@ need OpenSSL 3 and the [GitHub CLI](https://cli.github.com).
 ## Download
 
 ```bash
-gh release download v2.9.16 --repo bartrumb/edgefetch \
-  --pattern 'checksums.txt*' --pattern 'edgefetch_2.9.16_linux_amd64.tar.gz'
-curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.16/keys/release-signing-pub.pem
+gh release download v2.9.17 --repo bartrumb/edgefetch \
+  --pattern 'checksums.txt*' --pattern 'edgefetch_2.9.17_linux_amd64.tar.gz'
+curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.17/keys/release-signing-pub.pem
 ```
 
 The public key comes from the repository, not from the release, so that the two can be compared. Its SHA-256 in DER form is
@@ -629,14 +629,14 @@ sha256sum -c --ignore-missing checksums.txt
 
 # the archive was built by this project's workflow on GitHub
 # (the same three checks work for edgefetch-hub.tar.gz, the Cloudflare hub archive)
-gh attestation verify edgefetch_2.9.16_linux_amd64.tar.gz --repo bartrumb/edgefetch
+gh attestation verify edgefetch_2.9.17_linux_amd64.tar.gz --repo bartrumb/edgefetch
 ```
 
 ## Container images
 
 ```bash
-gh attestation verify oci://ghcr.io/bartrumb/edgefetch-agent:2.9.16 --repo bartrumb/edgefetch
-gh attestation verify oci://ghcr.io/bartrumb/edgefetch:2.9.16 --repo bartrumb/edgefetch
+gh attestation verify oci://ghcr.io/bartrumb/edgefetch-agent:2.9.17 --repo bartrumb/edgefetch
+gh attestation verify oci://ghcr.io/bartrumb/edgefetch:2.9.17 --repo bartrumb/edgefetch
 ```
 
 Releases are built and signed by GitHub Actions with a key that only jobs running from a version tag can use, and published version tags cannot be moved or deleted.
@@ -758,7 +758,7 @@ Source: https://edgefetch.dev/adapters/
 Many sites offer the same content in a cleaner form than their web page: a JSON API, a feed, or structured data inside
 the page. An adapter is a small YAML file that tells EdgeFetch where that is and how to turn it into Markdown.
 
-EdgeFetch 2.9.16 comes with 491 adapters. Of these, 160 recognize a platform, such as
+EdgeFetch 2.9.17 comes with 491 adapters. Of these, 160 recognize a platform, such as
 Shopify, Discourse or MediaWiki, on any domain. The [directory](/adapters/directory/) lists them all.
 
 For example, `edgefetch scrape https://crates.io/crates/serde` reads the crates.io API instead of a page that needs
@@ -815,7 +815,7 @@ Source: https://edgefetch.dev/adapters/directory/
 
 > All built-in site adapters, with their domains, where their data comes from, and a link to the source.
 
-These are the adapters in EdgeFetch 2.9.16. "Official API" means the adapter asks the site's API or feed instead of
+These are the adapters in EdgeFetch 2.9.17. "Official API" means the adapter asks the site's API or feed instead of
 loading the page. "Page HTML" means it reads the page itself. [Site adapters](/adapters/) explains how they work.
 
 ---
@@ -1038,7 +1038,7 @@ the person who runs the software:
 - The owner of a hub or node can list hosts they run or have permission to crawl. For those hosts, a request with
   `respectRobots: false` skips `robots.txt`. Each such fetch is recorded in the response's `trace` and in the hub's log.
   EdgeFetch does not check who owns the host.
-- The optional [browser extension](https://github.com/bartrumb/edgefetch/tree/v2.9.16/extensions/browser-clipper)
+- The optional [browser extension](https://github.com/bartrumb/edgefetch/tree/v2.9.17/extensions/browser-clipper)
   can act as a node. It does not read `robots.txt` at all. This mode is off until the user turns it on.
 
 To list your own sites, set `ROBOTS_BYPASS_HOSTS` on the hub or add them under **Settings** in `/admin`. The node needs
@@ -1148,7 +1148,7 @@ limits one request. `GET /v1/search/spend` shows the spend per provider and day,
 
 One run per setting on the 100 public questions of
 [OB-Company-News](https://huggingface.co/datasets/openbenchmarks/OB-Company-News)
-([2026-12-07 published run](https://github.com/bartrumb/edgefetch/tree/v2.9.16/bench/compare/search/published/2026-12-07-v2.8.49)):
+([2026-12-07 published run](https://github.com/bartrumb/edgefetch/tree/v2.9.17/bench/compare/search/published/2026-12-07-v2.8.49)):
 
 | Reranker | Answer in the first result | Answer in the first five | Median time |
 |---|---:|---:|---:|
@@ -1158,7 +1158,7 @@ One run per setting on the 100 public questions of
 
 Claude graded the answers without seeing which setting they came from. The web changes between runs, so differences of a few points mean
 little. The verdict for each question is in
-[`bench/compare/search/published`](https://github.com/bartrumb/edgefetch/tree/v2.9.16/bench/compare/search/published).
+[`bench/compare/search/published`](https://github.com/bartrumb/edgefetch/tree/v2.9.17/bench/compare/search/published).
 
 ---
 
@@ -1541,7 +1541,7 @@ Source: https://edgefetch.dev/project/
 EdgeFetch started in November 2026. One person maintains it, and most changes were written and merged by AI coding agents.
 Pull requests to `main` must pass nine automated checks, though no human review is required and the maintainer can bypass
 the rules. Releases are signed in CI with a key that only jobs running from a version tag can use, and published version
-tags cannot be moved or deleted. The current version is 2.9.16. Releases are frequent; the
+tags cannot be moved or deleted. The current version is 2.9.17. Releases are frequent; the
 [changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md) lists them.
 
 ## License
