@@ -95,28 +95,83 @@ EDGEFETCH_USER_AGENT="ExampleOrg-EdgeFetch (ops@example.com)"
 
 ## Sign your requests
 
-With a signing key, a site can tell your requests from those of someone who copied your User-Agent. A signature proves who
-you are. It does not get you past a block.
+Request signing (Web Bot Auth) is a **hub-only** feature. You configure one Ed25519 private key on your hub, and every connected worker
+node (`--mode=agent`, Docker agent, or Home Assistant OS add-on) receives that key in memory over its authenticated
+`/agent/ws` connection. Nodes then sign outbound HTTP requests (including `robots.txt` checks) and top-level browser page
+loads with [RFC 9421](https://www.rfc-editor.org/rfc/rfc9421) headers (`Signature-Agent`, `Signature-Input`, and
+`Signature`). Each signature is valid for five minutes.
 
-1. Create a key. This prints the private key, so run it somewhere private.
+Standalone local runs (CLI, stdio MCP, and `--mode=server` without `--mode=hub`) do not sign requests. A signature proves
+who sent a request and grants nothing by itself: sites that block automated traffic still block signed requests, and
+EdgeFetch still stops there.
 
-   ```bash
-   edgefetch keygen-bot-auth
-   ```
+### 1. Generate a key pair
 
-2. Give the hub the private key, so that it can publish the public one. On Cloudflare, in `hub/`, run
-   `npx wrangler secret put BOT_SIGNING_PRIVATE_KEY`. On the Go hub, set `EDGEFETCH_BOT_SIGNING_KEY`. Set
-   `BOT_CONTACT_URL` to a page or `mailto:` address where site owners can reach you.
+Run this somewhere private because it prints the private key:
 
-3. Give every node the same key in `EDGEFETCH_BOT_SIGNING_KEY`. Nodes make the requests, so without this step nothing is
-   signed.
+```bash
+edgefetch keygen-bot-auth
+```
 
-4. Check the key directory. Expect status 200 and a `keys` list that is not empty.
+It prints `BOT_SIGNING_PRIVATE_KEY`, `BOT_SIGNING_PUBLIC_KEY`, and `BOT_KEY_ID`.
 
-   ```bash
-   curl -i https://<your-hub>/.well-known/http-message-signatures-directory
-   ```
+### 2. Set the key on your hub
 
-To be listed by Cloudflare as a verified bot, open **Manage Account > Configurations > Bot Submission Form** in the
-Cloudflare dashboard, choose **Request Signature**, and enter the address of that directory. Cloudflare decides on each
-request.
+Set the key in one place only. Worker nodes need no signing environment variables and no add-on options.
+
+- **Cloudflare Worker hub:** run `npx wrangler secret put BOT_SIGNING_PRIVATE_KEY` in `hub/`, or save it in the `/admin`
+  secrets vault when `VAULT_MASTER_KEY` is configured. Optionally set `BOT_CONTACT_URL` to a page or `mailto:` address
+  where site owners can reach you.
+- **Go hub (`--mode=hub`) or Docker hub:** set `BOT_SIGNING_PRIVATE_KEY`, `EDGEFETCH_PUBLIC_ORIGIN=https://<your-hub>`,
+  and optionally `BOT_CONTACT_URL`. `EDGEFETCH_BOT_SIGNING_KEY` is still accepted on the Go hub as an alias. The hub
+  refuses to deliver the signing key over non-loopback `http://` connections.
+
+Rotating or removing `BOT_SIGNING_PRIVATE_KEY` on the hub updates connected nodes automatically on reconnect (or
+immediately when updated through the Cloudflare hub's `/admin` secrets vault).
+
+### 3. Verify your public endpoints and nodes
+
+Every hub serves three unauthenticated pages for site owners and verifiers:
+
+| URL | Purpose |
+|---|---|
+| `https://<your-hub>/bot` | Public HTML bot documentation page (use for Cloudflare's **Bot documentation URL**). |
+| `https://<your-hub>/.well-known/edgefetch-bot.json` | JSON policy document with active key IDs. |
+| `https://<your-hub>/.well-known/http-message-signatures-directory` | Signed Ed25519 JWKS key directory (use for Cloudflare's **Signature URL**). |
+
+Check the key directory and documentation page:
+
+```bash
+curl -i https://<your-hub>/.well-known/http-message-signatures-directory
+curl -i https://<your-hub>/bot
+```
+
+Expect status `200`, `application/http-message-signatures-directory+json` with `Content-Digest`, `Signature-Input`,
+`Signature`, and a non-empty `keys` list on the directory endpoint, and status `200` with `text/html` on `/bot`. Connected
+nodes list `"bot-auth-v1"` in `capabilities` on `/agents` or MCP `list_agents` once they receive the key.
+
+If your hub sits behind Cloudflare, make sure Bot Fight Mode and WAF challenge rules do not challenge `/bot` or
+`/.well-known/http-message-signatures-directory`.
+
+### 4. Register with Cloudflare (BotBase)
+
+Open `https://dash.cloudflare.com/?to=/:account/application-security/botbase/form` (or go to
+**Security Analytics > Bot analysis > BotBase > Submission form** /
+**Security Settings > Bot Management > BotBase > Submission form**). Track review status at
+`https://dash.cloudflare.com/?to=/:account/application-security/botbase/history`.
+
+| Form field | What to enter |
+|---|---|
+| **Bot name** | A distinct name for your deployment (for example, `<Organization> EdgeFetch`). Do not imitate another bot. |
+| **Bot documentation URL** | `https://<your-hub>/bot` (a public, no-login HTML page). Do **not** enter `/.well-known/http-message-signatures-directory` here. |
+| **Operator** | Your **organization or business**. Cloudflare requires an organization or business entity, not an individual running a bot for personal use. |
+| **Short description** | One to three plain sentences explaining what pages or feeds your deployment reads, that it does not crawl to train AI models, and that it obeys `robots.txt`, `Crawl-delay`, `Content-Signal`, and `Retry-After`. |
+| **Access type** | **Direct** if only your organization triggers requests; **Intermediary** if external end users trigger requests through a multi-tenant service. |
+| **Categories** | Select what matches your use (such as **Feed Fetching**, **Search**, or **Agent**). Leave **Training** unselected unless you crawl for model training. |
+| **Content use** | **Immediate** (`use=immediate`), **Reference** (`use=reference`), or **Full** (`use=full`), matching how you retain and present content. |
+| **Identity attestation method** | **Web Bot Auth** |
+| **Signature URL** | `https://<your-hub>/.well-known/http-message-signatures-directory` |
+
+Cloudflare decides on each request, and the dashboard layout may change over time. See
+[docs/SIGNED-REQUESTS.md](https://github.com/bartrumb/edgefetch/blob/v{{version}}/docs/SIGNED-REQUESTS.md) for full
+details.

@@ -46,10 +46,11 @@ firewall.
 
 ## Check who sent a request
 
-Anyone can copy a User-Agent. Operators can sign their requests with
+Anyone can copy a User-Agent. Hub operators can sign their requests with
 [HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421) (Web Bot Auth). A signed request has the headers
-`Signature`, `Signature-Input` and `Signature-Agent`. The last one names the operator's hub, which publishes its public
-key at `/.well-known/http-message-signatures-directory`. An unsigned request could come from anyone.
+`Signature`, `Signature-Input` and `Signature-Agent`. The last one names the operator's hub, which publishes a bot
+documentation page at `/bot`, policy metadata at `/.well-known/edgefetch-bot.json`, and its public key at
+`/.well-known/http-message-signatures-directory`. An unsigned request could come from anyone.
 
 ## Contact
 
