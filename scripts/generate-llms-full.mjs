@@ -44,7 +44,6 @@ const pages = [
   { slug: 'adapters/write', url: 'https://edgefetch.dev/adapters/write/' },
   { slug: 'adapters/playground', url: 'https://edgefetch.dev/adapters/playground/' },
   { slug: 'concepts/architecture', url: 'https://edgefetch.dev/concepts/architecture/' },
-  { slug: 'concepts/code-architecture', url: 'https://edgefetch.dev/concepts/code-architecture/' },
   { slug: 'concepts/politeness', url: 'https://edgefetch.dev/concepts/politeness/' },
   { slug: 'concepts/search', url: 'https://edgefetch.dev/concepts/search/' },
   { slug: 'concepts/security', url: 'https://edgefetch.dev/concepts/security/' },
