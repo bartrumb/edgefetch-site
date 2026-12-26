@@ -3,6 +3,16 @@
   "releaseDate": "December 25, 2026",
   "adapters": 491,
   "platformAdapters": 160,
+  "adapterStatus": {
+    "checkedAt": "2026-12-25",
+    "summary": {
+      "works": 397,
+      "needs_key": 46,
+      "blocked_by_site": 25,
+      "robots": 11,
+      "broken": 12
+    }
+  },
   "categories": {
     "public-records": 120,
     "developer": 85,

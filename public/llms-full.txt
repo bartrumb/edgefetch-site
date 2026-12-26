@@ -316,7 +316,9 @@ This basic deployment keeps its state in a Durable Object. Comments in
 | `INGEST`, `CRAWL` | Workflows | Indexing and large crawls in the background |
 
 To update, update your nodes first, download the new archive, carry over your changes to `wrangler.toml`, and deploy
-again. Secrets stay. Since 2.9.4, the OCR, Firecrawl, Crawl4AI and page-key settings belong on the nodes, not the hub;
+again. Secrets stay. Releases older than `2.9.14` were retired from GitHub Releases, so an older hub directory cannot
+download its matching WebAssembly engine during `npm run deploy` — download the latest `edgefetch-hub.tar.gz` archive
+first. Since 2.9.4, the OCR, Firecrawl, Crawl4AI and page-key settings belong on the nodes, not the hub;
 see [Run nodes](/guides/workers/#settings-you-may-want).
 
 ## Add search and a language model
@@ -1016,8 +1018,9 @@ If no node is available, the Go hub fetches the page itself unless you turned th
 
 ## More
 
-[docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) explains the code, and
-[docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md) the messages between hub and node.
+[docs/ARCHITECTURE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ARCHITECTURE.md) has codebase Mermaid diagrams and a package-by-package map,
+[docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) explains the cross-package invariants, and
+[docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md) specifies the messages between hub and node.
 
 ---
 
