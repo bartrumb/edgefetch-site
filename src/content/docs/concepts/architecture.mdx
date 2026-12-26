@@ -5,6 +5,7 @@ description: What the command line, the hub and the nodes do, and what happens t
 
 import HubMap from '../../../components/visuals/HubMap.astro';
 import StepFlow from '../../../components/visuals/StepFlow.astro';
+import ArchDiagram from '../../../components/visuals/ArchDiagram.astro';
 
 EdgeFetch is one Go program with several roles.
 
@@ -59,8 +60,33 @@ If no node is available, the Go hub fetches the page itself unless you turned th
 | Response body | 8 MiB by default, 16 MiB at most |
 | PDF | 64 MiB by default |
 
-## More
+## Code-level blueprints
 
-[docs/ARCHITECTURE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ARCHITECTURE.md) has codebase Mermaid diagrams and a package-by-package map,
-[docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) explains the cross-package invariants, and
-[docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md) specifies the messages between hub and node.
+Want to inspect every Go package, WASI memory cap, security guard, and wire flow? The interactive [Code architecture](/concepts/code-architecture/) atlas embeds all seven animated SVG blueprints (with full-screen pan &amp; zoom and `Ctrl+F` searchable package names) alongside the complete 58-package Go and 10-subsystem Cloudflare Worker directory map.
+
+<ArchDiagram
+  num="03"
+  anchorId="preview-03"
+  file="03-hub-node-relay-dispatch.svg"
+  title="Cloudflare Hub ↔ AgentHubDO ↔ Go Node (relay & dispatch)"
+  summary="How the Cloudflare Worker delegates page work over outbound WebSockets without ever fetching third-party pages itself."
+  sources={[
+    { label: 'hub/src/agent-hub-do.ts', href: 'https://github.com/bartrumb/edgefetch/blob/main/hub/src/agent-hub-do.ts' },
+    { label: 'hub/src/node-relay.ts', href: 'https://github.com/bartrumb/edgefetch/blob/main/hub/src/node-relay.ts' },
+    { label: 'internal/agent/relay.go', href: 'https://github.com/bartrumb/edgefetch/blob/main/internal/agent/relay.go' },
+    { label: 'internal/agent/slots.go', href: 'https://github.com/bartrumb/edgefetch/blob/main/internal/agent/slots.go' },
+  ]}
+/>
+
+Jump straight to any blueprint on [Code architecture](/concepts/code-architecture/):
+
+- [01 · Build targets, runtime modes &amp; WASI boundary](/concepts/code-architecture/#blueprint-01)
+- [02 · Layered Go package map (4 `cmd/` + 54 `internal/`)](/concepts/code-architecture/#blueprint-02)
+- [03 · Cloudflare Hub ↔ `AgentHubDO` ↔ Go Node (`relay` &amp; `dispatch`)](/concepts/code-architecture/#blueprint-03)
+- [04 · Life of a scrape request &amp; adapter-first decision pipeline](/concepts/code-architecture/#blueprint-04)
+- [05 · Declarative YAML adapter pipeline ({{adapters}} pure-data adapters)](/concepts/code-architecture/#blueprint-05)
+- [06 · Sandboxed Chromium &amp; OS privilege-drop confinement](/concepts/code-architecture/#blueprint-06)
+- [07 · Storage, tenant isolation &amp; vault AAD cryptography](/concepts/code-architecture/#blueprint-07)
+- [Complete codebase directory index (58 Go packages + 10 Worker subsystems)](/concepts/code-architecture/#complete-codebase-directory-index)
+
+In the GitHub repository: [docs/ARCHITECTURE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ARCHITECTURE.md) renders the same seven animated SVGs directly on GitHub, [docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) documents cross-package invariants, and [docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md) specifies the hub-to-node wire protocol.

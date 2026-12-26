@@ -6,6 +6,7 @@
 //   hub/package.json, hub/src/mcp.ts, internal/hub/mcp_tools.go, cmd/edgefetch/mcp_stdio.go
 //                                             -> src/data/edgefetch.json (version, adapter and tool counts)
 //   docs/openapi.json                         -> public/openapi.json
+//   docs/assets/arch/*.svg                    -> public/diagrams/arch/*.svg (7 animated architectural blueprints)
 //   internal/extract/adapters/*/*/{adapter.yaml,fixtures/} -> public/playground/<id>.json (recipe and sample responses)
 //   the version                               -> public/.well-known/edgefetch-bot.json
 // Usage: EDGEFETCH_REPO=../edgefetch node scripts/sync-edgefetch-data.mjs
@@ -213,10 +214,30 @@ const data = {
 };
 writeFileSync(join(out, 'edgefetch.json'), JSON.stringify(data, null, 2) + '\n');
 writeFileSync(resolve('public/openapi.json'), read('docs/openapi.json'));
+
+// Animated architectural blueprints generated in bartrumb/edgefetch (docs/assets/arch/*.svg).
+const archSrcDir = join(repo, 'docs/assets/arch');
+if (!existsSync(archSrcDir)) {
+  throw new Error(`missing architectural diagrams directory: ${archSrcDir}`);
+}
+const archFiles = readdirSync(archSrcDir)
+  .filter((f) => f.endsWith('.svg'))
+  .sort((a, b) => a.localeCompare(b));
+if (archFiles.length < 7) {
+  throw new Error(`expected at least 7 architectural SVGs in ${archSrcDir}, found ${archFiles.length}`);
+}
+const archOutDir = resolve('public/diagrams/arch');
+rmSync(archOutDir, { recursive: true, force: true });
+mkdirSync(archOutDir, { recursive: true });
+for (const file of archFiles) {
+  const svg = readFileSync(join(archSrcDir, file), 'utf8').replace(/\r\n/g, '\n');
+  writeFileSync(join(archOutDir, file), svg, 'utf8');
+}
+
 const botFile = resolve('public/.well-known/edgefetch-bot.json');
 writeFileSync(botFile, JSON.stringify({ ...JSON.parse(readFileSync(botFile, 'utf8')), version }, null, 2) + '\n');
 
 console.log(
   `synced v${version}: ${keys.keys.length} keys, ${adapters.length} adapters (${pureDataCount} pure data, ${withSamples} with samples), ` +
-    `tools ${tools.cloudflare.length} Cloudflare / ${tools.go.length} Go / ${tools.local.length} local`,
+    `${archFiles.length} arch diagrams, tools ${tools.cloudflare.length} Cloudflare / ${tools.go.length} Go / ${tools.local.length} local`,
 );

@@ -1,0 +1,547 @@
+---
+// Embeds one of EdgeFetch's animated architectural SVG blueprints inline with scoped IDs
+// (so Ctrl+F text search, real SMIL+CSS Pause/Play, and zero <defs> collisions all work)
+// plus a full-screen zoom & pan lightbox and direct GitHub source links.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+export interface SourceLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  num: string;
+  file: string;
+  title: string;
+  summary: string;
+  sources?: SourceLink[];
+  anchorId?: string;
+}
+
+const { num, file, title, summary, sources = [], anchorId = `blueprint-${num}` } = Astro.props;
+const prefix = anchorId.replace(/[^a-z0-9_-]/gi, '-');
+
+const rawSvg = readFileSync(resolve('public/diagrams/arch', file), 'utf8');
+const scopedSvg = rawSvg
+  .replace(
+    /^<svg\b([^>]*)>/,
+    (_, attrs: string) =>
+      `<svg${attrs
+        .replace(/\s+(?:width|height)="[^"]*"/g, '')
+        .replace(/aria-labelledby="title desc"/, `aria-labelledby="${prefix}-title ${prefix}-desc"`)} class="ef-arch-svg">`,
+  )
+  .replace(/\bid="([^"]+)"/g, `id="${prefix}-$1"`)
+  .replace(/url\(#([^)]+)\)/g, `url(#${prefix}-$1)`)
+  .replace(/\bhref="#([^"]+)"/g, `href="#${prefix}-$1"`);
+
+const rawHref = `/diagrams/arch/${file}`;
+---
+
+<figure
+  id={anchorId}
+  class="ef-arch-card not-content"
+  data-arch-card
+  data-arch-prefix={prefix}
+  data-arch-num={num}
+  data-arch-title={title}
+  data-arch-summary={summary}
+  data-arch-raw={rawHref}
+>
+  <div class="ef-arch-head">
+    <div class="ef-arch-head__meta">
+      <div class="ef-arch-head__row">
+        <span class="ef-arch-badge">BLUEPRINT {num}</span>
+        <strong class="ef-arch-title">{title}</strong>
+      </div>
+      <p class="ef-arch-summary">{summary}</p>
+    </div>
+    <div class="ef-arch-actions">
+      <button type="button" class="ef-arch-btn" data-arch-pause aria-label={`Pause or play blueprint ${num} animation`}>
+        Pause
+      </button>
+      <button type="button" class="ef-arch-btn ef-arch-btn--primary" data-arch-expand>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2H2v4M10 2h4v4M14 10v4h-4M2 10v4h4" />
+        </svg>
+        Full screen &amp; zoom
+      </button>
+      <a class="ef-arch-btn" href={rawHref} target="_blank" rel="noopener">Raw SVG ↗</a>
+    </div>
+  </div>
+
+  <div
+    class="ef-arch-stage"
+    data-arch-open
+    tabindex="0"
+    role="button"
+    aria-label={`Open blueprint ${num} (${title}) in full-screen zoom viewer`}
+  >
+    <Fragment set:html={scopedSvg} />
+    <span class="ef-arch-stage__hint" aria-hidden="true">Click to zoom &amp; pan · Ctrl+F searchable</span>
+  </div>
+
+  {
+    sources.length > 0 && (
+      <figcaption class="ef-arch-foot">
+        <span class="ef-arch-foot__label">Key code:</span>
+        <div class="ef-arch-sources">
+          {sources.map((s) => (
+            <a class="ef-arch-chip" href={s.href} target="_blank" rel="noopener">
+              {s.label}
+            </a>
+          ))}
+        </div>
+      </figcaption>
+    )
+  }
+</figure>
+
+<script>
+  import '../../lib/arch-viewer';
+</script>
+
+<style>
+  .ef-arch-card {
+    margin: 1.4rem 0 2rem;
+    border: 1px solid #23354c;
+    border-radius: 14px;
+    background: #0b111a;
+    color: #e6edf5;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(4, 9, 18, 0.32);
+    scroll-margin-top: 5.5rem;
+  }
+
+  .ef-arch-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 0.9rem 1.1rem;
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.09), rgba(167, 139, 250, 0.04) 55%, rgba(52, 211, 153, 0.07));
+    border-bottom: 1px solid #1d2d42;
+  }
+
+  .ef-arch-head__meta {
+    min-width: 0;
+    flex: 1 1 22rem;
+  }
+
+  .ef-arch-head__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .ef-arch-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    font-family: var(--sl-font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .ef-arch-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: -0.01em;
+  }
+
+  .ef-arch-summary {
+    margin: 0.3rem 0 0;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: #9fb0c4;
+  }
+
+  .ef-arch-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    flex: none;
+  }
+
+  .ef-arch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.36rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid #2b405a;
+    background: #101b2a;
+    color: #dbe7f4;
+    font-family: var(--sl-font);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ef-arch-btn:hover {
+    border-color: #3fc6e0;
+    background: #14253a;
+    color: #ffffff;
+  }
+
+  .ef-arch-btn[hidden] {
+    display: none;
+  }
+
+  .ef-arch-btn--primary {
+    border-color: rgba(63, 198, 224, 0.55);
+    background: rgba(63, 198, 224, 0.14);
+    color: #a8ecf8;
+  }
+
+  .ef-arch-btn--primary:hover {
+    border-color: #7dd3fc;
+    background: rgba(63, 198, 224, 0.24);
+    color: #ffffff;
+  }
+
+  .ef-arch-stage {
+    position: relative;
+    padding: 0.75rem;
+    background: #0b111a;
+    cursor: zoom-in;
+    outline: none;
+  }
+
+  .ef-arch-stage:focus-visible {
+    box-shadow: inset 0 0 0 2px #3fc6e0;
+  }
+
+  .ef-arch-stage :global(svg.ef-arch-svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .ef-arch-card.is-paused :global(.flow-line) {
+    animation-play-state: paused !important;
+  }
+
+  .ef-arch-stage__hint {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.15rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(11, 17, 26, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #93c5fd;
+    font-family: var(--sl-font-mono);
+    font-size: 0.72rem;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+
+  .ef-arch-stage:hover .ef-arch-stage__hint,
+  .ef-arch-stage:focus-visible .ef-arch-stage__hint {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .ef-arch-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.7rem 1.1rem;
+    border-top: 1px solid #1c2c40;
+    background: #0e1623;
+    font-size: 0.8rem;
+  }
+
+  .ef-arch-foot__label {
+    color: #8a9bb0;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .ef-arch-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .ef-arch-chip {
+    display: inline-block;
+    padding: 0.18rem 0.52rem;
+    border-radius: 6px;
+    border: 1px solid #253951;
+    background: #0a121d;
+    color: #7dd3fc;
+    font-family: var(--sl-font-mono);
+    font-size: 0.74rem;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ef-arch-chip:hover {
+    border-color: #f2a93b;
+    color: #fde68a;
+  }
+
+  @media (max-width: 48rem) {
+    .ef-arch-head,
+    .ef-arch-foot {
+      padding: 0.75rem 0.85rem;
+    }
+    .ef-arch-stage {
+      padding: 0.4rem;
+    }
+    .ef-arch-stage__hint {
+      display: none;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Full-screen interactive blueprint dialog (appended to document.body) */
+  dialog.ef-arch-dialog {
+    width: min(96vw, 1960px);
+    height: min(92vh, 1280px);
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #2b415c;
+    border-radius: 14px;
+    background: #070c14;
+    color: #e6edf5;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+    overflow: hidden;
+  }
+
+  dialog.ef-arch-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dialog.ef-arch-dialog::backdrop {
+    background: rgba(4, 9, 18, 0.84);
+    backdrop-filter: blur(5px);
+  }
+
+  .ef-arch-dlg__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.75rem 1rem;
+    background: #0d1624;
+    border-bottom: 1px solid #203249;
+    flex: none;
+  }
+
+  .ef-arch-dlg__id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .ef-arch-dlg__nav {
+    display: inline-flex;
+    gap: 0.3rem;
+  }
+
+  .ef-arch-dlg__nav[hidden] {
+    display: none;
+  }
+
+  .ef-arch-dlg__titles {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ef-arch-dlg__titles strong {
+    font-size: 0.96rem;
+    color: #f8fafc;
+    line-height: 1.2;
+  }
+
+  .ef-arch-dlg__titles span {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 44ch;
+  }
+
+  .ef-arch-dlg__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .ef-arch-zoom-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.18rem;
+    border-radius: 9px;
+    background: #08101b;
+    border: 1px solid #1f3147;
+  }
+
+  dialog.ef-arch-dialog .ef-arch-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    font-family: var(--sl-font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  dialog.ef-arch-dialog .ef-arch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.34rem 0.65rem;
+    border-radius: 7px;
+    border: 1px solid #2b405a;
+    background: #101b2a;
+    color: #dbe7f4;
+    font-family: var(--sl-font);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  dialog.ef-arch-dialog .ef-arch-btn:hover {
+    border-color: #3fc6e0;
+    background: #16283e;
+    color: #ffffff;
+  }
+
+  dialog.ef-arch-dialog .ef-arch-btn.is-active {
+    border-color: #3fc6e0;
+    background: rgba(63, 198, 224, 0.22);
+    color: #a8ecf8;
+  }
+
+  dialog.ef-arch-dialog .ef-arch-btn--close {
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fecaca;
+  }
+
+  dialog.ef-arch-dialog .ef-arch-btn--close:hover {
+    border-color: #f87171;
+    background: rgba(248, 113, 113, 0.18);
+    color: #ffffff;
+  }
+
+  dialog.ef-arch-dialog .ef-arch-btn[hidden] {
+    display: none;
+  }
+
+  .ef-arch-dlg__viewport {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.05), transparent 55%), #070c14;
+  }
+
+  .ef-arch-dlg__viewport.is-zoomed {
+    display: block;
+    cursor: grab;
+  }
+
+  .ef-arch-dlg__viewport.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .ef-arch-dlg__canvas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .ef-arch-dlg__viewport.is-zoomed .ef-arch-dlg__canvas {
+    display: block;
+    max-width: none;
+    max-height: none;
+    margin: 0 auto;
+  }
+
+  .ef-arch-dlg__canvas svg.ef-arch-svg {
+    display: block;
+    max-width: 100%;
+    max-height: calc(92vh - 9.2rem);
+    width: auto;
+    height: auto;
+  }
+
+  .ef-arch-dlg__viewport.is-zoomed .ef-arch-dlg__canvas svg.ef-arch-svg {
+    max-width: none;
+    max-height: none;
+  }
+
+  dialog.ef-arch-dialog.is-paused .flow-line {
+    animation-play-state: paused !important;
+  }
+
+  .ef-arch-dlg__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.55rem 1rem;
+    border-top: 1px solid #1c2c40;
+    background: #0b121e;
+    color: #8a9bb0;
+    font-size: 0.76rem;
+    flex: none;
+  }
+
+  .ef-arch-dlg__scale {
+    font-family: var(--sl-font-mono);
+    color: #7dd3fc;
+  }
+
+  @media (max-width: 56rem) {
+    .ef-arch-dlg__titles span,
+    .ef-arch-dlg__foot span:first-child {
+      display: none;
+    }
+  }
+</style>

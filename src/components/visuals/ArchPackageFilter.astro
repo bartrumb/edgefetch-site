@@ -1,0 +1,218 @@
+---
+// Progressive-enhancement live search & layer filter for the Markdown directory tables
+// below #complete-codebase-directory-index. Without JS, all tables render normally.
+const layers = [
+  { id: 'all', label: 'All (68)' },
+  { id: 'cmd', label: 'cmd/ (4)' },
+  { id: 'Control Plane & Auth', label: 'Control Plane' },
+  { id: 'Fleet & Transport', label: 'Fleet & Transport' },
+  { id: 'Crawl & Network', label: 'Crawl & Network' },
+  { id: 'Browser & Classify', label: 'Browser & Classify' },
+  { id: 'Adapters & Extract', label: 'Adapters & Extract' },
+  { id: 'Domain Workflows', label: 'Domain Workflows' },
+  { id: 'Storage, Priv & OTel', label: 'Storage, Priv & OTel' },
+  { id: 'hub', label: 'Cloudflare Hub (10)' },
+];
+---
+
+<div class="ef-pkg-filter not-content" data-arch-pkg-filter>
+  <div class="ef-pkg-filter__top">
+    <label class="ef-pkg-search">
+      <span class="sr-only">Filter packages and subsystems</span>
+      <input
+        type="search"
+        data-pkg-input
+        placeholder="Filter 58 Go packages and 10 Worker subsystems (e.g. politeness, wasm, vault, pdf, chromium)..."
+        autocomplete="off"
+      />
+    </label>
+    <span class="ef-pkg-count" data-pkg-count aria-live="polite">Showing 68 entries</span>
+  </div>
+  <div class="ef-pkg-chips" role="group" aria-label="Filter by architectural layer">
+    {
+      layers.map((layer, i) => (
+        <button
+          type="button"
+          class:list={['ef-pkg-chip', { 'is-active': i === 0 }]}
+          data-pkg-layer={layer.id}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          {layer.label}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-arch-pkg-filter]');
+  if (root && root.dataset.ready !== 'yes') {
+    root.dataset.ready = 'yes';
+    const input = root.querySelector<HTMLInputElement>('[data-pkg-input]')!;
+    const countEl = root.querySelector<HTMLElement>('[data-pkg-count]')!;
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pkg-layer]'));
+
+    // Collect the three directory tables following this filter bar in the document.
+    // Starlight wraps headings in <div class="sl-heading-wrapper level-h3"><h3>...</h3></div>.
+    const sections: Array<{
+      kind: 'cmd' | 'internal' | 'hub';
+      heading: Element | null;
+      tableWrap: Element;
+      rows: HTMLTableRowElement[];
+    }> = [];
+    let cursor: Element | null = root.nextElementSibling;
+    let lastHeading: Element | null = null;
+    while (cursor) {
+      const h2 = cursor.tagName === 'H2' ? cursor : cursor.querySelector(':scope > h2');
+      if (h2) break;
+      const h3 = cursor.tagName === 'H3' ? cursor : cursor.querySelector(':scope > h3');
+      if (h3) {
+        lastHeading = cursor;
+        cursor = cursor.nextElementSibling;
+        continue;
+      }
+      const table = cursor.tagName === 'TABLE' ? (cursor as HTMLTableElement) : cursor.querySelector('table');
+      if (table) {
+        const headingText = (lastHeading?.textContent || '').toLowerCase();
+        const kind = headingText.includes('cmd/') ? 'cmd' : headingText.includes('hub/src') ? 'hub' : 'internal';
+        const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>('tbody tr'));
+        sections.push({ kind, heading: lastHeading, tableWrap: cursor, rows });
+      }
+      cursor = cursor.nextElementSibling;
+    }
+
+    let activeLayer = 'all';
+
+    function applyFilter() {
+      const q = input.value.trim().toLowerCase();
+      let shown = 0;
+      let total = 0;
+
+      for (const sec of sections) {
+        let secShown = 0;
+        for (const row of sec.rows) {
+          total++;
+          const text = (row.textContent || '').toLowerCase();
+          const layerCell = sec.kind === 'internal' ? (row.cells[0]?.textContent || '').trim() : sec.kind;
+          const layerMatch = activeLayer === 'all' || layerCell === activeLayer;
+          const queryMatch = !q || text.includes(q);
+          const visible = layerMatch && queryMatch;
+          row.style.display = visible ? '' : 'none';
+          if (visible) {
+            shown++;
+            secShown++;
+          }
+        }
+        (sec.tableWrap as HTMLElement).style.display = secShown === 0 ? 'none' : '';
+        if (sec.heading) (sec.heading as HTMLElement).style.display = secShown === 0 ? 'none' : '';
+      }
+
+      countEl.textContent = shown === total ? `Showing ${total} entries` : `Showing ${shown} of ${total} entries`;
+    }
+
+    input.addEventListener('input', applyFilter);
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeLayer = chip.dataset.pkgLayer || 'all';
+        chips.forEach((c) => {
+          const on = c === chip;
+          c.classList.toggle('is-active', on);
+          c.setAttribute('aria-pressed', String(on));
+        });
+        applyFilter();
+      });
+    });
+
+    applyFilter();
+  }
+</script>
+
+<style>
+  .ef-pkg-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin: 1rem 0 1.25rem;
+    padding: 0.85rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--sl-color-gray-6) 55%, transparent);
+  }
+
+  .ef-pkg-filter__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+  }
+
+  .ef-pkg-search {
+    flex: 1 1 20rem;
+  }
+
+  .ef-pkg-search input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 8px;
+    background: var(--sl-color-black);
+    color: var(--sl-color-white);
+    font-family: var(--sl-font);
+    font-size: 0.9rem;
+  }
+
+  .ef-pkg-search input:focus {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 1px;
+    border-color: var(--sl-color-accent);
+  }
+
+  .ef-pkg-count {
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-3);
+    white-space: nowrap;
+  }
+
+  .ef-pkg-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+  }
+
+  .ef-pkg-chip {
+    padding: 0.26rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-black);
+    color: var(--sl-color-gray-2);
+    font-family: var(--sl-font);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ef-pkg-chip:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+  }
+
+  .ef-pkg-chip.is-active {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
