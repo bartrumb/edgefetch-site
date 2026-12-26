@@ -6,8 +6,7 @@
   "category": "user-triggered-agent-retrieval",
   "robotsTxt": "rfc9309",
   "robotsTxtExceptions": [
-    "hosts that the operator of a deployment has listed as their own or as permitted",
-    "the optional browser extension node, which does not read robots.txt"
+    "hosts that the operator of a deployment has listed as their own or as permitted"
   ],
   "contentSignals": "honored (ai-input)",
   "markdownNegotiation": "Accept: text/markdown",
