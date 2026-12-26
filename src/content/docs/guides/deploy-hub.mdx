@@ -128,6 +128,10 @@ Scraping needs no third-party key. `search` needs at least one provider: `SERPER
 `TAVILY_API_KEY`, or the address of your own SearXNG in `SEARXNG_URL`. The `agent` tool needs a language model.
 [Keys and secrets](/reference/api-keys/) lists them all.
 
+To sign outbound requests from connected nodes with Web Bot Auth and submit your hub to Cloudflare BotBase, set
+`BOT_SIGNING_PRIVATE_KEY` on the hub only. Every hub serves `/bot`, `/.well-known/edgefetch-bot.json`, and
+`/.well-known/http-message-signatures-directory`. See [Sign your requests](/guides/workers/#sign-your-requests).
+
 ## More than one user
 
 Create a GitHub OAuth app and set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and a `SESSION_SECRET` of at least 24
