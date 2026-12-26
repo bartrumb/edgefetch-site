@@ -1,6 +1,6 @@
 # EdgeFetch
 
-> EdgeFetch turns web pages into clean Markdown or JSON for AI agents. It is a command-line tool, an MCP server and a self-hosted hub, written in Go. It checks robots.txt for every page and redirect; callers cannot turn that off, but the owner of a hub can exempt sites they run or have permission to crawl. The optional browser extension node does not read robots.txt. MIT license; the Cloudflare hub is FSL-1.1-MIT.
+> EdgeFetch turns web pages into clean Markdown or JSON for AI agents. It is a single static Go binary (`edgefetch scrape` and local `edgefetch mcp`) with an optional self-hosted Go or Cloudflare Worker hub. It checks robots.txt for every page and redirect; callers cannot turn that off, though a hub operator can explicitly exempt hosts they run or have permission to crawl. Pure MIT license across the core binary and hub.
 
 - [Full documentation in one file](https://edgefetch.dev/llms-full.txt): Complete Markdown reference for AI agents
 
@@ -28,7 +28,7 @@
 
 ## How it works
 
-- [Architecture](https://edgefetch.dev/concepts/architecture/): Runtime roles, seven animated blueprints, request pipeline, limits, and the 58-package Go and Cloudflare Worker directory
+- [Architecture](https://edgefetch.dev/concepts/architecture/): Runtime roles, seven light/dark architecture diagrams, request pipeline, limits, and the 58-package Go and Cloudflare Worker directory
 - [robots.txt and politeness](https://edgefetch.dev/concepts/politeness/): The rules, the speed limits and the exceptions
 - [Search](https://edgefetch.dev/concepts/search/): Providers, merging, reranking, costs
 - [Security](https://edgefetch.dev/concepts/security/): Private addresses, the browser, tokens
