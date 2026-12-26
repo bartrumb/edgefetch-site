@@ -16,11 +16,21 @@ export interface PlaygroundSample {
   body: string;
 }
 
+export interface PlaygroundPreRendered {
+  markdown: string;
+  title: string;
+  description: string;
+  author: string;
+  links: string[];
+  records: unknown[];
+}
+
 /** public/playground/<id>.json, written by scripts/sync-edgefetch-data.mjs. */
 export interface PlaygroundAdapterFile {
   yaml: string;
   samples: PlaygroundSample[];
   errorBody?: string;
+  preRendered?: PlaygroundPreRendered;
 }
 
 const files = new Map<string, Promise<PlaygroundAdapterFile>>();

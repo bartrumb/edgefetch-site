@@ -1,6 +1,6 @@
 ---
-// Wide-canvas blueprint atlas header for /concepts/code-architecture/.
-// Widens Starlight's content column so all 7 animated SVG blueprints render crisp and legible inline.
+// Wide-canvas diagram header for /concepts/architecture/.
+// Widens Starlight's content column so 1080px vector diagrams render near 1:1 scale.
 import edgefetch from '../../data/edgefetch.json';
 
 const jumps = [
@@ -40,7 +40,7 @@ const jumps = [
     </div>
   </dl>
 
-  <nav class="ef-arch-jumpbar" aria-label="Jump to architecture blueprint">
+  <nav class="ef-arch-jumpbar" aria-label="Jump to architecture diagram">
     <div class="ef-arch-jumps">
       {
         jumps.map((j) => (
@@ -51,23 +51,22 @@ const jumps = [
         ))
       }
     </div>
-    <button type="button" class="ef-arch-global-btn" data-arch-pause-all>
-      Pause all motion
+    <button type="button" class="ef-arch-global-btn" data-arch-pause-all aria-pressed="true">
+      Animate all flow
     </button>
   </nav>
 
   <p class="ef-arch-tip">
-    <strong>Tip:</strong> Click any blueprint to open the full-screen zoom &amp; pan viewer, or press{' '}
-    <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>⌘</kbd>+<kbd>F</kbd> to search package and function names directly inside the
-    vector diagrams. Every SVG is generated deterministically with zero <code>&lt;script&gt;</code> tags and respects{' '}
-    <code>prefers-reduced-motion</code>.
+    <strong>Tip:</strong> Diagrams 01 and 04 are shown inline; deep-dive diagrams 02, 03, 05–07 expand below. Click any
+    diagram to open the full-screen zoom &amp; pan viewer, or press <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>⌘</kbd>+<kbd>F</kbd>
+    to search package names inside the SVGs. Animations are paused by default and respect <code>prefers-reduced-motion</code>.
   </p>
 </div>
 
 <style is:global>
-  /* Blueprints need wide horizontal room so 1440px pure-vector diagrams render near 1:1 scale. */
+  /* Give 1080px vector diagrams comfortable width near 1:1 scale on laptops. */
   main:has(.ef-arch-atlas) .content-panel {
-    --sl-content-width: 84rem;
+    --sl-content-width: 72rem;
   }
 </style>
 

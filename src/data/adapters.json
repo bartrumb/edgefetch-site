@@ -1,8 +1,8 @@
 {
- "count": 491,
+ "count": 492,
  "statusCheckedAt": "2026-12-25",
  "statusSummary": {
-  "works": 397,
+  "works": 398,
   "needs_key": 46,
   "blocked_by_site": 25,
   "robots": 11,
@@ -253,7 +253,7 @@
     "www.bazaarvoice.com"
    ],
    "examples": [
-    "https://api.bazaarvoice.com/data/reviews.json?apiversion=5.4&passkey=lgnkpccztvv6hpje273tu0cx8&Filter=ProductId:YWSHTS&Include=Products&Stats=Reviews&Limit=5"
+    "https://api.bazaarvoice.com/data/reviews.json?apiversion=5.4&passkey=YOUR_PASSKEY&Filter=ProductId:YWSHTS&Include=Products&Stats=Reviews&Limit=5"
    ],
    "kind": "api+html",
    "engine": true,
@@ -1426,7 +1426,7 @@
     "news.ycombinator.com"
    ],
    "examples": [
-    "https://news.ycombinator.com/item?id=41000000"
+    "https://news.ycombinator.com/item?id=8863"
    ],
    "kind": "api",
    "engine": false,
@@ -2538,7 +2538,7 @@
     "www.skechers.com"
    ],
    "examples": [
-    "https://readservices-b2c.powerreviews.com/m/8162/l/en_US/product/177197/reviews?apikey=412df53d-8be4-4d9e-8657-e8c846f08b1d"
+    "https://readservices-b2c.powerreviews.com/m/8162/l/en_US/product/177197/reviews?apikey=YOUR_API_KEY"
    ],
    "kind": "api+html",
    "engine": true,
@@ -3343,7 +3343,7 @@
     "storefront-api.loox.io"
    ],
    "examples": [
-    "https://stamped.io/api/widget/reviews?sId=291293&apiKey=a23ad1ea-e527-4a21-9a95-37fefe0ff5cd&productId=8317758832957&page=1&take=10"
+    "https://stamped.io/api/widget/reviews?sId=291293&apiKey=YOUR_API_KEY&productId=8317758832957&page=1&take=10"
    ],
    "kind": "api+html",
    "engine": true,
@@ -4130,7 +4130,7 @@
     "locations.chipotle.com"
    ],
    "examples": [
-    "https://cdn.yextapis.com/v2/accounts/me/answers/query?api_key=01db1d1e5ebbaa7ea2e6807ad2196ab3&v=20220511&experienceKey=yext-help-hitchhikers&input=locator"
+    "https://cdn.yextapis.com/v2/accounts/me/answers/query?api_key=YOUR_API_KEY&v=20220511&experienceKey=yext-help-hitchhikers&input=locator"
    ],
    "kind": "api+html",
    "engine": true,
@@ -4604,7 +4604,7 @@
     "platform.cloud.coveo.com"
    ],
    "examples": [
-    "https://platform.cloud.coveo.com/rest/search/v2?organizationId=mycoveocloudv2organizationg8tp8wu3&access_token=xx564559b1-0045-48e1-953c-3addd1ee4457&q=coveo&numberOfResults=10"
+    "https://platform.cloud.coveo.com/rest/search/v2?organizationId=mycoveocloudv2organizationg8tp8wu3&access_token=YOUR_ACCESS_TOKEN&q=coveo&numberOfResults=10"
    ],
    "kind": "api+html",
    "engine": true,
@@ -4840,6 +4840,27 @@
    "status": "works",
    "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.23/internal/extract/adapters/developer/github-gist/adapter.yaml",
+   "formatters": []
+  },
+  {
+   "id": "github-repo",
+   "name": "GitHub Repositories, Issues, PRs & Releases",
+   "category": "developer",
+   "description": "Resolves github.com/<owner>/<repo> to the repository README via api.github.com/repos/<owner>/<repo>/readme (falling back to HTML when absent or rate-limited), and upgrades /issues/<n>, /pull/<n>, and /releases/tag/<tag> to the public REST API.",
+   "domains": [
+    "github.com",
+    "www.github.com"
+   ],
+   "examples": [
+    "https://github.com/bartrumb/edgefetch",
+    "https://github.com/golang/go/issues/1"
+   ],
+   "kind": "api",
+   "engine": false,
+   "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-26",
+   "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.23/internal/extract/adapters/developer/github-repo/adapter.yaml",
    "formatters": []
   },
   {
@@ -6327,7 +6348,7 @@
    ],
    "examples": [
     "https://mtr.q4web.com/feed/PressRelease.svc/GetPressReleaseList?LanguageId=1&bodyType=0&pressReleaseDateFilter=3&pageSize=5&pageNumber=0",
-    "https://investors.braze.com/feed/Event.svc/GetEventList?apiKey=BF185719B0464B3AB809D2E68A89D240&LanguageId=1&eventDateFilter=3&pageSize=5&pageNumber=0"
+    "https://investors.braze.com/feed/Event.svc/GetEventList?apiKey=YOUR_API_KEY&LanguageId=1&eventDateFilter=3&pageSize=5&pageNumber=0"
    ],
    "kind": "api+html",
    "engine": true,

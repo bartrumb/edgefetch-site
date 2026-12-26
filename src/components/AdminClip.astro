@@ -8,7 +8,7 @@ const { file, caption } = Astro.props;
 ---
 
 <figure class="admin-clip">
-	<video controls playsinline preload="metadata" width="1600" height="1000" aria-label={caption}>
+	<video muted controls playsinline preload="metadata" width="1600" height="1000" aria-label={caption}>
 		<source src={`/videos/admin/${file}.mp4`} type="video/mp4" />
 		<track kind="captions" src={`/videos/admin/${file}.vtt`} srclang="en" label="English" default />
 	</video>

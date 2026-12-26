@@ -3,34 +3,53 @@ import { Image } from 'astro:assets';
 import raven from '../assets/edgefetch-raven.png';
 import { version } from '../data/edgefetch.json';
 
-const install = 'brew install bartrumb/tap/edgefetch';
+const installOptions = [
+	{ id: 'brew', label: 'Homebrew', cmd: 'brew install bartrumb/tap/edgefetch' },
+	{ id: 'go', label: 'Go', cmd: 'go install github.com/bartrumb/edgefetch/v2/cmd/edgefetch@latest' },
+	{ id: 'run', label: 'Try it', cmd: 'edgefetch scrape https://crates.io/crates/serde' },
+];
+const install = installOptions[0]!.cmd;
 ---
 
 <section class="ef-hero not-content" id="_top" aria-labelledby="ef-hero-title">
 	<div class="ef-hero__inner">
 		<div class="ef-hero__copy">
-			<h1 id="ef-hero-title">Web pages for AI agents, read politely.</h1>
+			<h1 id="ef-hero-title">Turn any public URL into clean Markdown.</h1>
 			<p class="ef-hero__lede">
-				EdgeFetch turns a web page into clean Markdown or JSON. Use it from the command line, give it
-				to your AI agent as an MCP server, or run a hub for several machines. It runs on your own
-				hardware, and you need no account.
+				A single static Go binary (<code>edgefetch scrape</code> and local <code>edgefetch mcp</code>) that reads
+				official site APIs first, falls back to polite HTTP/1.1 extraction or local Chrome, and checks
+				<code>robots.txt</code> plus resolved IPs on every hop.
 			</p>
 
+			<div class="ef-install-tabs" role="tablist" aria-label="Install method">
+				{installOptions.map((opt, idx) => (
+					<button
+						type="button"
+						role="tab"
+						class="ef-install-tab"
+						aria-selected={idx === 0 ? 'true' : 'false'}
+						data-cmd={opt.cmd}
+					>
+						{opt.label}
+					</button>
+				))}
+			</div>
 			<div class="ef-install">
 				<code id="ef-install-cmd">{install}</code>
-				<button type="button" class="ef-copy" data-copy={install} aria-label="Copy install command">
+				<button type="button" class="ef-copy" id="ef-install-copy" data-copy={install} aria-label="Copy install command">
 					Copy
 				</button>
 			</div>
 
 			<div class="ef-hero__actions">
-				<a class="ef-btn ef-btn--primary" href="/start/quick-start/">Read the quick start</a>
-				<a class="ef-btn" href="https://github.com/bartrumb/edgefetch">Source on GitHub</a>
+				<a class="ef-btn ef-btn--primary" href="/start/quick-start/">Quick start</a>
+				<a class="ef-btn" href="/adapters/playground/">Adapter playground</a>
+				<a class="ef-btn" href="https://github.com/bartrumb/edgefetch">GitHub</a>
 			</div>
 
 			<p class="ef-hero__facts">
-				Version {version} for Linux, macOS, Windows and FreeBSD. MIT license; the Cloudflare hub is FSL-1.1-MIT.{' '}
-				<a href="/start/install/">Other ways to install</a>
+				Version {version} for Linux, macOS, Windows and FreeBSD. MIT license.{' '}
+				<a href="/start/install/">All downloads</a>
 			</p>
 		</div>
 
@@ -48,6 +67,17 @@ const install = 'brew install bartrumb/tap/edgefetch';
 </section>
 
 <script>
+	const cmdEl = document.getElementById('ef-install-cmd');
+	const copyBtn = document.getElementById('ef-install-copy') as HTMLButtonElement | null;
+	const tabs = document.querySelectorAll<HTMLButtonElement>('.ef-install-tab');
+	for (const tab of tabs) {
+		tab.addEventListener('click', () => {
+			for (const t of tabs) t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+			const next = tab.dataset.cmd ?? '';
+			if (cmdEl) cmdEl.textContent = next;
+			if (copyBtn) copyBtn.dataset.copy = next;
+		});
+	}
 	for (const btn of document.querySelectorAll<HTMLButtonElement>('.ef-copy')) {
 		btn.addEventListener('click', async () => {
 			try {
@@ -96,13 +126,33 @@ const install = 'brew install bartrumb/tap/edgefetch';
 		color: #b9c7d6;
 		max-width: 36rem;
 	}
+	.ef-install-tabs {
+		margin-top: 1.5rem;
+		display: inline-flex;
+		gap: 0.35rem;
+	}
+	.ef-install-tab {
+		padding: 0.25rem 0.65rem;
+		border-radius: 6px 6px 0 0;
+		border: 1px solid #2a4560;
+		border-bottom: 0;
+		background: #0d1928;
+		color: #8a9bb0;
+		font: 600 0.78rem var(--sl-font);
+		cursor: pointer;
+	}
+	.ef-install-tab[aria-selected='true'] {
+		background: #13253a;
+		color: #a8ecf8;
+		border-color: #3fc6e0;
+	}
 	.ef-install {
-		margin-top: 1.75rem;
+		margin-top: 0;
 		display: flex;
 		align-items: stretch;
 		max-width: 36rem;
 		border: 1px solid #2a4560;
-		border-radius: 8px;
+		border-radius: 0 8px 8px 8px;
 		background: #0b1522;
 		overflow: hidden;
 	}

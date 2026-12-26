@@ -76,8 +76,9 @@ const rules = [
 		<div class="ef-section__head">
 			<h2 id="ef-rules-title">Polite to the sites it reads</h2>
 			<p>
-				Sites see a clear user agent and can block it. The optional browser extension is the exception: it
-				does not read robots.txt when it runs as a node.
+				Sites see a clear user agent and can block it. Every hop checks <code>robots.txt</code>,
+				<code>Content-Signal</code>, and resolved public IP addresses (note: when an operator configures a
+				<code>socks5h://</code> proxy, DNS resolves on the proxy, so the proxy must enforce egress rules).
 			</p>
 			<p><a href="/concepts/politeness/">All the rules, and who can make exceptions</a></p>
 		</div>
@@ -112,7 +113,7 @@ const rules = [
 			nodes={['Raspberry Pi', 'Home Assistant', 'Docker, NAS']}
 		/>
 		<p class="ef-more">
-			<a href="/concepts/architecture/">Architecture, animated blueprints, and 58-package map</a>
+			<a href="/concepts/architecture/">Architecture diagrams and 58-package map</a>
 		</p>
 	</section>
 
@@ -124,8 +125,8 @@ const rules = [
 		</div>
 		<dl class="ef-rules">
 			<div>
-				<dt>{edgefetch.adapters} site adapters</dt>
-				<dd>Package registries, public records, research databases, job boards and online shops. Most need no key.</dd>
+				<dt>{edgefetch.adapterStatus.summary.works} of {edgefetch.adapters} adapters verified keyless</dt>
+				<dd>Measured in the {edgefetch.adapterStatus.checkedAt} live sweep (package registries, public records, research databases, job boards, storefronts). Remaining definitions need a key, hit bot blocks, or obey <code>robots.txt</code>.</dd>
 			</div>
 			<div>
 				<dt>Pages that need JavaScript</dt>

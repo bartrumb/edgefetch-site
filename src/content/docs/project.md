@@ -1,26 +1,28 @@
 ---
 title: Status, license and contact
-description: Where the project stands, what the licenses allow, where the documentation is, and how to get in touch.
+description: Where the project stands, what the MIT license allows, where the documentation is, and how to get in touch.
 ---
 
 ## Status
 
-EdgeFetch started in November 2026. One person maintains it, and most changes were written and merged by AI coding agents.
-Pull requests to `main` must pass nine automated checks, though no human review is required and the maintainer can bypass
-the rules. Releases are signed in CI with a key that only jobs running from a version tag can use, and published version
-tags cannot be moved or deleted. The current version is {{version}}. Releases are frequent; the
-[changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md) lists them.
+EdgeFetch started in November 2026. One person maintains it, and AI coding agents write most changes. Automated review
+rounds also tested it for vulnerabilities; each confirmed bug and fix is documented in the
+[security log](https://github.com/bartrumb/edgefetch/blob/main/docs/SECURITY-LOG.md). There has been **no independent
+third-party security audit** yet.
+
+Because GitHub does not let a solo maintainer self-approve pull requests, branch protection relies on automated checks in
+[`.github/workflows/ci.yml`](https://github.com/bartrumb/edgefetch/blob/main/.github/workflows/ci.yml) rather than
+mandatory human review, and the maintainer can bypass the rules. Releases are signed in CI with a key that only jobs
+running from a version tag can use, and published version tags cannot be moved or deleted. The current version is
+{{version}}. See the [changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md) for release notes.
 
 ## License
 
-The command line, self-hosted Go hub (`internal/hub/`), nodes, SDKs and site adapters (`internal/extract/adapters/`) are
-[MIT](https://github.com/bartrumb/edgefetch/blob/main/LICENSE).
+The entire repository — CLI, worker nodes, self-hosted Go hub (`internal/hub/`), Cloudflare Workers hub (`hub/`), SDKs,
+and site adapters (`internal/extract/adapters/`) — is open source under the
+[MIT License](https://github.com/bartrumb/edgefetch/blob/main/LICENSE).
 
-The Cloudflare Workers hub (`hub/`) is [FSL-1.1-MIT](https://github.com/bartrumb/edgefetch/blob/main/hub/LICENSE). You can
-read, change and run it yourself or inside your organization, but not sell it as a competing service. Each release becomes
-MIT two years after it ships. This is not an open source license by the OSI's definition.
-
-EdgeFetch and its raven logo are trademarks of Brett Bartrum. The licenses do not cover the name or the logo.
+EdgeFetch and its raven logo are trademarks of Brett Bartrum. The license does not cover the name or the logo.
 
 ## Documentation in the repository
 
@@ -40,5 +42,4 @@ EdgeFetch and its raven logo are trademarks of Brett Bartrum. The licenses do no
 
 ## Support
 
-EdgeFetch is free. You can [sponsor it on GitHub](https://github.com/sponsors/bartrumb) or buy something with the raven on
-it from the [merch shop](https://merch.edgefetch.dev).
+EdgeFetch is free and MIT-licensed. You can [sponsor development on GitHub](https://github.com/sponsors/bartrumb).

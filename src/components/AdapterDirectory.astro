@@ -28,7 +28,48 @@ interface Adapter {
   source: string | null;
   formatters: AdapterFormatter[];
 }
-const adapters = data.adapters as Adapter[];
+const featuredOrder = new Map(
+  [
+    'github-repo',
+    'hackernews',
+    'npm-registry',
+    'pypi-project',
+    'crates-io',
+    'stackexchange-qa',
+    'sec-edgar',
+    'arxiv',
+    'huggingface',
+    'docker-hub',
+    'wikipedia',
+    'weather-gov',
+  ].map((id, i) => [id, i]),
+);
+const statusRank: Record<LiveStatus, number> = {
+  works: 0,
+  needs_key: 1,
+  blocked_by_site: 2,
+  robots: 3,
+  broken: 4,
+};
+const catRank: Record<string, number> = {
+  developer: 0,
+  'research-health': 1,
+  genai: 2,
+  finance: 3,
+  'public-records': 4,
+  jobs: 5,
+  'commerce-social': 6,
+};
+const adapters = [...(data.adapters as Adapter[])].sort((a, b) => {
+  const fa = featuredOrder.get(a.id) ?? 999;
+  const fb = featuredOrder.get(b.id) ?? 999;
+  if (fa !== fb) return fa - fb;
+  if (statusRank[a.status] !== statusRank[b.status]) return statusRank[a.status] - statusRank[b.status];
+  const ca = catRank[a.category] ?? 99;
+  const cb = catRank[b.category] ?? 99;
+  if (ca !== cb) return ca - cb;
+  return a.name.localeCompare(b.name);
+});
 const statusCheckedAt = (data as { statusCheckedAt?: string }).statusCheckedAt || '';
 const statusSummary = (data as { statusSummary?: Record<LiveStatus, number> }).statusSummary || {
   works: adapters.filter((a) => a.status === 'works').length,
@@ -163,6 +204,13 @@ const statusLabel: Record<LiveStatus, string> = {
   }
 </ul>
 
+<div class="ef-pager not-content" id="ef-pager">
+  <button type="button" id="ef-prev">Previous</button>
+  <span id="ef-page-info">Page 1</span>
+  <button type="button" id="ef-next">Next</button>
+  <button type="button" id="ef-show-all">Show all</button>
+</div>
+
 <script>
   const q = document.getElementById('ef-q') as HTMLInputElement;
   const cat = document.getElementById('ef-cat') as HTMLSelectElement;
@@ -170,10 +218,20 @@ const statusLabel: Record<LiveStatus, string> = {
   const kind = document.getElementById('ef-kind') as HTMLSelectElement;
   const tier = document.getElementById('ef-tier') as HTMLSelectElement;
   const count = document.getElementById('ef-count') as HTMLElement;
+  const prevBtn = document.getElementById('ef-prev') as HTMLButtonElement;
+  const nextBtn = document.getElementById('ef-next') as HTMLButtonElement;
+  const showAllBtn = document.getElementById('ef-show-all') as HTMLButtonElement;
+  const pageInfo = document.getElementById('ef-page-info') as HTMLElement;
+  const pager = document.getElementById('ef-pager') as HTMLElement;
   const items = Array.from(document.querySelectorAll<HTMLLIElement>('#ef-list > li'));
-  function apply() {
+  const PAGE_SIZE = 50;
+  let page = 1;
+  let showAll = false;
+
+  function apply(resetPage = false) {
+    if (resetPage) page = 1;
     const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean);
-    let shown = 0;
+    const matched: HTMLLIElement[] = [];
     for (const li of items) {
       const k = li.dataset.kind || '';
       const ok =
@@ -182,16 +240,46 @@ const statusLabel: Record<LiveStatus, string> = {
         (!kind.value || (kind.value === 'api' ? k.startsWith('api') : k === 'html')) &&
         (!tier.value || li.dataset.tier === tier.value) &&
         terms.every((t) => (li.dataset.text || '').includes(t));
-      li.hidden = !ok;
-      if (ok) shown++;
+      if (ok) matched.push(li);
+      else li.hidden = true;
     }
-    count.textContent = `${shown} of ${items.length} adapters`;
+    const totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+    if (page > totalPages) page = totalPages;
+    const start = showAll ? 0 : (page - 1) * PAGE_SIZE;
+    const end = showAll ? matched.length : start + PAGE_SIZE;
+    matched.forEach((li, idx) => {
+      li.hidden = idx < start || idx >= end;
+    });
+    count.textContent = showAll
+      ? `${matched.length} of ${items.length} adapters`
+      : `Showing ${matched.length ? start + 1 : 0}–${Math.min(end, matched.length)} of ${matched.length} adapters`;
+    pager.hidden = matched.length <= PAGE_SIZE;
+    prevBtn.disabled = showAll || page <= 1;
+    nextBtn.disabled = showAll || page >= totalPages;
+    pageInfo.textContent = showAll ? `All ${matched.length}` : `Page ${page} of ${totalPages}`;
+    showAllBtn.textContent = showAll ? 'Paginate (50/page)' : `Show all (${matched.length})`;
   }
-  q.addEventListener('input', apply);
-  cat.addEventListener('change', apply);
-  status.addEventListener('change', apply);
-  kind.addEventListener('change', apply);
-  tier.addEventListener('change', apply);
+
+  q.addEventListener('input', () => apply(true));
+  cat.addEventListener('change', () => apply(true));
+  status.addEventListener('change', () => apply(true));
+  kind.addEventListener('change', () => apply(true));
+  tier.addEventListener('change', () => apply(true));
+  prevBtn.addEventListener('click', () => {
+    page = Math.max(1, page - 1);
+    apply(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  nextBtn.addEventListener('click', () => {
+    page += 1;
+    apply(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  showAllBtn.addEventListener('click', () => {
+    showAll = !showAll;
+    apply(false);
+  });
+  apply(true);
 </script>
 
 <style>
@@ -290,5 +378,30 @@ const statusLabel: Record<LiveStatus, string> = {
   }
   .ef-formatters code {
     font-size: var(--sl-text-xs);
+  }
+  .ef-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1rem 0 2rem;
+  }
+  .ef-pager button {
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+    cursor: pointer;
+  }
+  .ef-pager button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  #ef-page-info {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
   }
 </style>
