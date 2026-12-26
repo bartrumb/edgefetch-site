@@ -28,8 +28,7 @@
 
 ## How it works
 
-- [Architecture](https://edgefetch.dev/concepts/architecture/): Command line, hub and nodes
-- [Code architecture](https://edgefetch.dev/concepts/code-architecture/): Seven animated blueprints and the complete 58-package Go and Cloudflare Worker map
+- [Architecture](https://edgefetch.dev/concepts/architecture/): Runtime roles, seven animated blueprints, request pipeline, limits, and the 58-package Go and Cloudflare Worker directory
 - [robots.txt and politeness](https://edgefetch.dev/concepts/politeness/): The rules, the speed limits and the exceptions
 - [Search](https://edgefetch.dev/concepts/search/): Providers, merging, reranking, costs
 - [Security](https://edgefetch.dev/concepts/security/): Private addresses, the browser, tokens

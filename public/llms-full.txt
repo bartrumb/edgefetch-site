@@ -976,36 +976,37 @@ Ready to make one? [Write an adapter](/adapters/write/) has the steps. To read a
 
 Source: https://edgefetch.dev/concepts/architecture/
 
-> What the command line, the hub and the nodes do, and what happens to one request.
+> How the Go binary, WASI WebAssembly module, Cloudflare Worker hub, and outbound worker nodes fit together, plus all 58 Go packages and 10 Worker subsystems.
 
-EdgeFetch is one Go program with several roles.
+EdgeFetch is one Go program with several roles: on its own it runs as a CLI or local stdio MCP server; in hub mode it serves the HTTP API, MCP server, and storage; in node mode it dials out to a hub over a WebSocket so it needs no open inbound port. A second hub for Cloudflare Workers wraps the same Go code compiled to WebAssembly (`cmd/edgefetch-wasm`) and never fetches third-party pages itself.
 
-- On its own it is a command-line tool and a local MCP server. It needs no hub.
-- A hub takes requests over HTTP and MCP, keeps the stored pages and the users, and hands the fetching to nodes.
-- A node fetches pages, renders them when needed, and turns them into Markdown or JSON. It connects out to the hub over a
-  WebSocket, so it needs no open port.
+## 1. Roles and the WebAssembly boundary
 
-There is a second hub for Cloudflare Workers. It is a thin TypeScript layer around the same Go code, compiled to
-WebAssembly, so both hubs convert a page the same way. It does not fetch pages. Only nodes do that. The Cloudflare hub
-itself calls the services you connect: search providers, language models, MCP servers, and official APIs used by
-`company` and `catalog`.
+Compiling one Go core into both the static binary and the WASI reactor keeps parsing, sanitization, classification, and access policy identical across hubs. `cmd/edgefetch-wasm` never imports `crypto/*`, `net/http`, or `crypto/x509` (Go's FIPS random generator alone reserves ~32 MiB inside a 128 MiB Worker isolate), so encryption runs in WebCrypto on inputs prepared by Go.
 
-## One request
+## 2. Package layers
 
-The same steps in more detail:
+Every Go package belongs to one of seven downward-only layers. `cmd/edgefetch/architecture_doc_test.go` enforces in CI that every package under `cmd/` and `internal/` stays documented.
 
-1. An agent calls `scrape` with a URL.
-2. The hub returns a stored copy if it has a fresh one.
-3. If an [adapter](/adapters/) knows the site, it turns the page URL into a request to the site's API or feed.
-4. The hub picks a node. One host stays with one node for a while, so the site sees one address.
-5. The node checks `robots.txt`, waits for its turn, looks up the name, and connects only if the address is public. Each
-   redirect goes through the same steps.
-6. If the page needs JavaScript, a node with Chromium renders it.
-7. The content is cleaned and converted to Markdown. A long result is stored, and the answer has an `artifactId` to read
-   the rest with.
+## 3. Hub and node split
 
-If no node is available, the Go hub fetches the page itself unless you turned that off. The Cloudflare hub answers
-`503 no_agents`.
+The Cloudflare Worker authenticates callers, holds storage and API keys (search providers, LLMs, connected MCP servers, keyed APIs), and delegates all public page fetches to connected Go nodes over outbound WebSockets. If no node is connected, the Cloudflare hub answers `503 no_agents`, while the self-hosted Go hub falls back to fetching locally unless turned off.
+
+## 4. One scrape request
+
+Redirects are followed manually hop-by-hop rather than by `net/http.Client` so every hop re-checks `PublicHTTPS`, host locks, `robots.txt`, and the post-DNS peer address. When a site-specific [adapter](/adapters/) matches, it runs first; on a CAPTCHA, WAF block, or HTTP `402`, the request stops immediately without retrying another node or browser.
+
+## 5. Site adapters
+
+EdgeFetch ships 491 pure-data YAML adapters compiled into an embedded bundle and decoded lazily (at most 64 decoded specs at a time) so Cloudflare Workers and the [browser playground](/adapters/playground/) stay well within memory limits.
+
+## 6. Browser and process confinement
+
+Containerized nodes lock `/data` secrets and drop irreversibly to UID `65532` before serving traffic. Headless Chromium receives no hub tokens, speaks DevTools over inherited pipes, and sends every subresource through a loopback CONNECT proxy enforcing the same `RejectNonPublicPeer` dial check and EasyPrivacy tracker list.
+
+## 7. Storage and secrets
+
+Both hubs share `internal/callerinput` (`IsPrivate`) so any request with caller headers, cookies, API keys, MCP servers, or a non-owner user stays isolated under `private/<userId>/`. Vault secrets are encrypted with AES-GCM associated data bound to user, row, and origin so swapping ciphertexts across rows fails decryption.
 
 ## Limits
 
@@ -1014,92 +1015,11 @@ If no node is available, the Go hub fetches the page itself unless you turned th
 | Jobs on one node | 1 to 4, never two for one site |
 | Calls to one host at once, all nodes of a Cloudflare hub | 5 |
 | Response body | 8 MiB by default, 16 MiB at most |
-| PDF | 64 MiB by default |
+| PDF streamed to disk | 64 MiB by default |
 
-## Code-level blueprints
+## Package directory
 
-Want to inspect every Go package, WASI memory cap, security guard, and wire flow? The interactive [Code architecture](/concepts/code-architecture/) atlas embeds all seven animated SVG blueprints (with full-screen pan &amp; zoom and `Ctrl+F` searchable package names) alongside the complete 58-package Go and 10-subsystem Cloudflare Worker directory map.
-
-Jump straight to any blueprint on [Code architecture](/concepts/code-architecture/):
-
-- [01 · Build targets, runtime modes &amp; WASI boundary](/concepts/code-architecture/#blueprint-01)
-- [02 · Layered Go package map (4 `cmd/` + 54 `internal/`)](/concepts/code-architecture/#blueprint-02)
-- [03 · Cloudflare Hub ↔ `AgentHubDO` ↔ Go Node (`relay` &amp; `dispatch`)](/concepts/code-architecture/#blueprint-03)
-- [04 · Life of a scrape request &amp; adapter-first decision pipeline](/concepts/code-architecture/#blueprint-04)
-- [05 · Declarative YAML adapter pipeline (491 pure-data adapters)](/concepts/code-architecture/#blueprint-05)
-- [06 · Sandboxed Chromium &amp; OS privilege-drop confinement](/concepts/code-architecture/#blueprint-06)
-- [07 · Storage, tenant isolation &amp; vault AAD cryptography](/concepts/code-architecture/#blueprint-07)
-- [Complete codebase directory index (58 Go packages + 10 Worker subsystems)](/concepts/code-architecture/#complete-codebase-directory-index)
-
-In the GitHub repository: [docs/ARCHITECTURE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ARCHITECTURE.md) renders the same seven animated SVGs directly on GitHub, [docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) documents cross-package invariants, and [docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md) specifies the hub-to-node wire protocol.
-
----
-
-# Code architecture
-
-Source: https://edgefetch.dev/concepts/code-architecture/
-
-> Interactive animated blueprints of EdgeFetch's Go engine, WASI WebAssembly boundary, Cloudflare Worker hub, 491 YAML adapters, sandboxed Chromium, and 58-package directory map.
-
-A code-level map of EdgeFetch: how the single Go engine compiles to both a static native binary and a WASI WebAssembly reactor, how the Cloudflare Worker hub coordinates outbound worker nodes over WebSockets, where every security and politeness boundary sits, and which package owns each invariant.
-
-For a high-level introduction first, start on [Architecture](/concepts/architecture/). For cross-package invariants and wire formats, see [docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md), [docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md), and [docs/ARCHITECTURE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ARCHITECTURE.md).
-
-## 01 · Build targets, runtime modes and the WASI boundary
-
-EdgeFetch is written once in Go with a single external Go dependency (`github.com/coder/websocket`, `CGO_ENABLED=0`) and compiled into **two distinct targets** so parsing, sanitization, classification, and policy can never drift between the native binary and Cloudflare Workers.
-
-- **Zero `crypto/*` or `net/http` inside WASM:** `cmd/edgefetch-wasm` never imports `crypto/*`, `net/http`, `crypto/x509`, or `internal/fallbackroots` (Go's FIPS DRBG alone reserves ~32 MiB of static memory). Where crypto is needed on both hubs, Go uses a `!wasip1` build tag while the Worker runs native WebCrypto on inputs prepared by Go.
-- **Strict isolate memory ceilings:** `cmd/edgefetch-wasm/reactor.go` enforces `debug.SetMemoryLimit(48 << 20)` and `hub/src/wasm-bridge.ts` evicts and recycles the WASI instance if linear memory exceeds `64 MiB` or a reply exceeds `8 MiB`.
-- **Fast control-plane routes:** Lightweight management endpoints on the Cloudflare Worker avoid instantiating WASM so control-plane latency stays minimal.
-
-## 02 · Layered Go package map (4 `cmd/` + 54 `internal/`)
-
-Every package in `cmd/` and `internal/` belongs to one of seven architectural layers. Dependency arrows flow downward; lower layers never depend on hub or agent orchestration.
-
-- **CI-enforced package coverage:** `cmd/edgefetch/architecture_doc_test.go` fails CI whenever a new Go package is added under `cmd/` or `internal/` without being documented in `docs/ARCHITECTURE.md`, keeping the map locked to the real tree.
-
-## 03 · Cloudflare Hub ↔ `AgentHubDO` ↔ Go Node (`relay` & `dispatch`)
-
-The Cloudflare Worker **never fetches third-party web pages**. It authenticates callers, enforces scopes, quotas, and access policies, holds secrets and storage (D1/R2/Workflows), and delegates page work to connected Go nodes over outbound WebSockets using two complementary protocols.
-
-- **High-level `relay`:** Used for `/v1/scrape`, `/v1/extract`, `/v1/map`, `/v1/jobs`, `/v1/company`, `/v1/catalog`, `/v1/interact`, and `/mcp`. The node runs the request through its embedded Go hub (`cmd/edgefetch/hub_relay.go`) while hub secrets remain strictly on Cloudflare.
-- **Low-level `dispatch`:** Used for raw `/fetch` batches, direct content-addressed uploads (`PUT /agent/artifacts/:blobSha256`), and chunked `artifact-sets-v1` downloads up to 256 MiB in 1 MiB blocks.
-- **No inbound ports required:** Nodes dial out over hardened `wss://` (`internal/ws/client.go`) with HTTP/1.1 ALPN, classic TLS curves, disabled `permessage-deflate`, and 1 MiB frame caps.
-
-## 04 · Life of a scrape request & adapter-first decision pipeline
-
-Inside `internal/crawl/crawl.go` and `internal/extract`, every URL follows a strict, fail-closed pipeline. Redirects are handled manually hop-by-hop rather than by `net/http.Client` so every redirect re-runs URL validation, `robots.txt`, host pacing, and post-DNS peer checks.
-
-- **Adapter-first, fail-closed on blocks:** When a site-specific adapter matches a URL, it runs first. If it returns nothing, EdgeFetch falls back to companion Markdown (`index.md` / `Accept: text/markdown`) and then normal HTML extraction. If the origin blocks the first request with a CAPTCHA, WAF, or `402` paywall, the request terminates cleanly instead of trying to bypass it.
-- **Rebinding-proof dial hook:** `politeness.RejectNonPublicPeer` verifies the resolved peer IP at TCP connect time on every hop, blocking RFC 1918, loopback, link-local, metadata, CGNAT, and IPv6 transition ranges.
-
-## 05 · Declarative YAML adapter pipeline (491 pure-data adapters)
-
-EdgeFetch ships 491 declarative adapters under `internal/extract/adapters`. Adapters are pure data—YAML anchors, aliases, merge keys, and custom tags are rejected at compile time—and run inside linear time and memory bounds.
-
-- **Deterministic route priority & lazy loading:** Domain and path patterns are pre-screened before unmarshaling full adapter definitions (`lazy.go`, `lazy_screen.go`), keeping cold memory footprint low inside both Cloudflare Workers and the [browser adapter playground](/adapters/playground/).
-- **Guaranteed output bounds:** Every template, selector, and JSON path operates under explicit step and output caps before passing through the HTML/Markdown sanitizer.
-
-## 06 · Sandboxed Chromium & OS privilege-drop confinement
-
-On worker nodes and containers, untrusted web pages and headless Chromium are isolated behind multiple defense-in-depth boundaries spanning OS privilege drop, seccomp filtering, a loopback CONNECT proxy, and pre-script challenge detection.
-
-- **Irreversible privilege drop:** Containerized entrypoints lock down `/data` secrets, drop to unprivileged UID `65532`, set `PR_SET_NO_NEW_PRIVS`, and disable core dumps (`PR_SET_DUMPABLE=0`) before serving traffic.
-- **No direct browser network access:** Chromium routes all subresource traffic through EdgeFetch's loopback CONNECT proxy (`internal/browser/proxy.go`), which enforces the same post-DNS public-IP dialer and EasyPrivacy tracker list as static HTTP fetches.
-
-## 07 · Storage, tenant isolation & vault AAD cryptography
-
-Both the Cloudflare Hub (`hub/src/storage.ts`, D1, R2, Workflows) and the pure-Go self-hosted Hub (`internal/hub/hubstore`) enforce identical visibility partitioning and tamper-resistant secret storage.
-
-- **Single `IsPrivate` source of truth:** `internal/callerinput` decides whenever caller headers, cookies, custom prompts, or authenticated requests require `private/<userId>/` key partitioning so private data can never leak into the shared public cache.
-- **Tamper-resistant AAD binding:** Connector tokens and hub secret overrides are encrypted with AES-GCM using authenticated additional data (AAD) bound to tenant, owner, and record identity, preventing cross-tenant ciphertext swapping.
-
----
-
-## Complete codebase directory index
-
-Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) with direct source links on `main`.
+Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) with source links on `main`. For cross-package invariants and wire envelopes, see [docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) and [docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md).
 
 ### `cmd/` — Binaries & build targets (4)
 

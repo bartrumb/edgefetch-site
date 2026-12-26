@@ -19,6 +19,7 @@ export default defineConfig({
       '/adapters/why-pure-data/': '/adapters/write/',
       '/reference/github-docs/': '/project/',
       '/registries/': '/site-owners/',
+      '/concepts/code-architecture/': '/concepts/architecture/',
   },
 
   integrations: [
@@ -81,7 +82,6 @@ export default defineConfig({
                   label: 'How it works',
                   items: [
                       { label: 'Architecture', slug: 'concepts/architecture' },
-                      { label: 'Code architecture', slug: 'concepts/code-architecture' },
                       { label: 'robots.txt and politeness', slug: 'concepts/politeness' },
                       { label: 'Search', slug: 'concepts/search' },
                       { label: 'Security', slug: 'concepts/security' },
