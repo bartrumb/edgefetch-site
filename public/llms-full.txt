@@ -1016,11 +1016,173 @@ If no node is available, the Go hub fetches the page itself unless you turned th
 | Response body | 8 MiB by default, 16 MiB at most |
 | PDF | 64 MiB by default |
 
-## More
+## Code-level blueprints
 
-[docs/ARCHITECTURE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ARCHITECTURE.md) has codebase Mermaid diagrams and a package-by-package map,
-[docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) explains the cross-package invariants, and
-[docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md) specifies the messages between hub and node.
+Want to inspect every Go package, WASI memory cap, security guard, and wire flow? The interactive [Code architecture](/concepts/code-architecture/) atlas embeds all seven animated SVG blueprints (with full-screen pan &amp; zoom and `Ctrl+F` searchable package names) alongside the complete 58-package Go and 10-subsystem Cloudflare Worker directory map.
+
+Jump straight to any blueprint on [Code architecture](/concepts/code-architecture/):
+
+- [01 · Build targets, runtime modes &amp; WASI boundary](/concepts/code-architecture/#blueprint-01)
+- [02 · Layered Go package map (4 `cmd/` + 54 `internal/`)](/concepts/code-architecture/#blueprint-02)
+- [03 · Cloudflare Hub ↔ `AgentHubDO` ↔ Go Node (`relay` &amp; `dispatch`)](/concepts/code-architecture/#blueprint-03)
+- [04 · Life of a scrape request &amp; adapter-first decision pipeline](/concepts/code-architecture/#blueprint-04)
+- [05 · Declarative YAML adapter pipeline (491 pure-data adapters)](/concepts/code-architecture/#blueprint-05)
+- [06 · Sandboxed Chromium &amp; OS privilege-drop confinement](/concepts/code-architecture/#blueprint-06)
+- [07 · Storage, tenant isolation &amp; vault AAD cryptography](/concepts/code-architecture/#blueprint-07)
+- [Complete codebase directory index (58 Go packages + 10 Worker subsystems)](/concepts/code-architecture/#complete-codebase-directory-index)
+
+In the GitHub repository: [docs/ARCHITECTURE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ARCHITECTURE.md) renders the same seven animated SVGs directly on GitHub, [docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) documents cross-package invariants, and [docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md) specifies the hub-to-node wire protocol.
+
+---
+
+# Code architecture
+
+Source: https://edgefetch.dev/concepts/code-architecture/
+
+> Interactive animated blueprints of EdgeFetch's Go engine, WASI WebAssembly boundary, Cloudflare Worker hub, 491 YAML adapters, sandboxed Chromium, and 58-package directory map.
+
+A code-level map of EdgeFetch: how the single Go engine compiles to both a static native binary and a WASI WebAssembly reactor, how the Cloudflare Worker hub coordinates outbound worker nodes over WebSockets, where every security and politeness boundary sits, and which package owns each invariant.
+
+For a high-level introduction first, start on [Architecture](/concepts/architecture/). For cross-package invariants and wire formats, see [docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md), [docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md), and [docs/ARCHITECTURE.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ARCHITECTURE.md).
+
+## 01 · Build targets, runtime modes and the WASI boundary
+
+EdgeFetch is written once in Go with a single external Go dependency (`github.com/coder/websocket`, `CGO_ENABLED=0`) and compiled into **two distinct targets** so parsing, sanitization, classification, and policy can never drift between the native binary and Cloudflare Workers.
+
+- **Zero `crypto/*` or `net/http` inside WASM:** `cmd/edgefetch-wasm` never imports `crypto/*`, `net/http`, `crypto/x509`, or `internal/fallbackroots` (Go's FIPS DRBG alone reserves ~32 MiB of static memory). Where crypto is needed on both hubs, Go uses a `!wasip1` build tag while the Worker runs native WebCrypto on inputs prepared by Go.
+- **Strict isolate memory ceilings:** `cmd/edgefetch-wasm/reactor.go` enforces `debug.SetMemoryLimit(48 << 20)` and `hub/src/wasm-bridge.ts` evicts and recycles the WASI instance if linear memory exceeds `64 MiB` or a reply exceeds `8 MiB`.
+- **Fast control-plane routes:** Lightweight management endpoints on the Cloudflare Worker avoid instantiating WASM so control-plane latency stays minimal.
+
+## 02 · Layered Go package map (4 `cmd/` + 54 `internal/`)
+
+Every package in `cmd/` and `internal/` belongs to one of seven architectural layers. Dependency arrows flow downward; lower layers never depend on hub or agent orchestration.
+
+- **CI-enforced package coverage:** `cmd/edgefetch/architecture_doc_test.go` fails CI whenever a new Go package is added under `cmd/` or `internal/` without being documented in `docs/ARCHITECTURE.md`, keeping the map locked to the real tree.
+
+## 03 · Cloudflare Hub ↔ `AgentHubDO` ↔ Go Node (`relay` & `dispatch`)
+
+The Cloudflare Worker **never fetches third-party web pages**. It authenticates callers, enforces scopes, quotas, and access policies, holds secrets and storage (D1/R2/Workflows), and delegates page work to connected Go nodes over outbound WebSockets using two complementary protocols.
+
+- **High-level `relay`:** Used for `/v1/scrape`, `/v1/extract`, `/v1/map`, `/v1/jobs`, `/v1/company`, `/v1/catalog`, `/v1/interact`, and `/mcp`. The node runs the request through its embedded Go hub (`cmd/edgefetch/hub_relay.go`) while hub secrets remain strictly on Cloudflare.
+- **Low-level `dispatch`:** Used for raw `/fetch` batches, direct content-addressed uploads (`PUT /agent/artifacts/:blobSha256`), and chunked `artifact-sets-v1` downloads up to 256 MiB in 1 MiB blocks.
+- **No inbound ports required:** Nodes dial out over hardened `wss://` (`internal/ws/client.go`) with HTTP/1.1 ALPN, classic TLS curves, disabled `permessage-deflate`, and 1 MiB frame caps.
+
+## 04 · Life of a scrape request & adapter-first decision pipeline
+
+Inside `internal/crawl/crawl.go` and `internal/extract`, every URL follows a strict, fail-closed pipeline. Redirects are handled manually hop-by-hop rather than by `net/http.Client` so every redirect re-runs URL validation, `robots.txt`, host pacing, and post-DNS peer checks.
+
+- **Adapter-first, fail-closed on blocks:** When a site-specific adapter matches a URL, it runs first. If it returns nothing, EdgeFetch falls back to companion Markdown (`index.md` / `Accept: text/markdown`) and then normal HTML extraction. If the origin blocks the first request with a CAPTCHA, WAF, or `402` paywall, the request terminates cleanly instead of trying to bypass it.
+- **Rebinding-proof dial hook:** `politeness.RejectNonPublicPeer` verifies the resolved peer IP at TCP connect time on every hop, blocking RFC 1918, loopback, link-local, metadata, CGNAT, and IPv6 transition ranges.
+
+## 05 · Declarative YAML adapter pipeline (491 pure-data adapters)
+
+EdgeFetch ships 491 declarative adapters under `internal/extract/adapters`. Adapters are pure data—YAML anchors, aliases, merge keys, and custom tags are rejected at compile time—and run inside linear time and memory bounds.
+
+- **Deterministic route priority & lazy loading:** Domain and path patterns are pre-screened before unmarshaling full adapter definitions (`lazy.go`, `lazy_screen.go`), keeping cold memory footprint low inside both Cloudflare Workers and the [browser adapter playground](/adapters/playground/).
+- **Guaranteed output bounds:** Every template, selector, and JSON path operates under explicit step and output caps before passing through the HTML/Markdown sanitizer.
+
+## 06 · Sandboxed Chromium & OS privilege-drop confinement
+
+On worker nodes and containers, untrusted web pages and headless Chromium are isolated behind multiple defense-in-depth boundaries spanning OS privilege drop, seccomp filtering, a loopback CONNECT proxy, and pre-script challenge detection.
+
+- **Irreversible privilege drop:** Containerized entrypoints lock down `/data` secrets, drop to unprivileged UID `65532`, set `PR_SET_NO_NEW_PRIVS`, and disable core dumps (`PR_SET_DUMPABLE=0`) before serving traffic.
+- **No direct browser network access:** Chromium routes all subresource traffic through EdgeFetch's loopback CONNECT proxy (`internal/browser/proxy.go`), which enforces the same post-DNS public-IP dialer and EasyPrivacy tracker list as static HTTP fetches.
+
+## 07 · Storage, tenant isolation & vault AAD cryptography
+
+Both the Cloudflare Hub (`hub/src/storage.ts`, D1, R2, Workflows) and the pure-Go self-hosted Hub (`internal/hub/hubstore`) enforce identical visibility partitioning and tamper-resistant secret storage.
+
+- **Single `IsPrivate` source of truth:** `internal/callerinput` decides whenever caller headers, cookies, custom prompts, or authenticated requests require `private/<userId>/` key partitioning so private data can never leak into the shared public cache.
+- **Tamper-resistant AAD binding:** Connector tokens and hub secret overrides are encrypted with AES-GCM using authenticated additional data (AAD) bound to tenant, owner, and record identity, preventing cross-tenant ciphertext swapping.
+
+---
+
+## Complete codebase directory index
+
+Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) with direct source links on `main`.
+
+### `cmd/` — Binaries & build targets (4)
+
+| Path | Role |
+|---|---|
+| [`cmd/edgefetch`](https://github.com/bartrumb/edgefetch/tree/main/cmd/edgefetch) | Unified native binary: CLI (`cli.go`), stdio MCP (`mcp_stdio.go`), HTTP `/fetch` server (`main.go`), worker node (`--mode=agent`), self-hosted Go hub (`--mode=hub`), and relay adapter (`hub_relay.go`). |
+| [`cmd/edgefetch-wasm`](https://github.com/bartrumb/edgefetch/tree/main/cmd/edgefetch-wasm) | WASI WebAssembly reactor (`reactor.go`) exporting linear-memory JSON and raw-text RPC handlers consumed by `hub/src/wasm-bridge.ts`. Zero `crypto/*` or `net/http` imports. |
+| [`cmd/adaptercompile`](https://github.com/bartrumb/edgefetch/tree/main/cmd/adaptercompile) | Native Go CLI entrypoint for compiling and validating declarative YAML adapters (`internal/adaptercompile`). |
+| [`cmd/adapterrecord`](https://github.com/bartrumb/edgefetch/tree/main/cmd/adapterrecord) | Developer fixture-recording helper for capturing real adapter test payloads and redacting sensitive fields. |
+
+### `internal/` — Go packages (54)
+
+| Layer | Package | Responsibility |
+|---|---|---|
+| **Control Plane & Auth** | [`internal/hub`](https://github.com/bartrumb/edgefetch/tree/main/internal/hub) | Self-hosted pure-Go Hub HTTP/MCP server (`/v1/*`, `/mcp`, `/admin`, `/oauth/*`), batch scrape, crawl, challenge-finality (`challenge_final.go`), scrape envelope (`scrape_envelope.go`), plus sub-packages `internal/hub/hubauth` and `internal/hub/hubstore`. |
+| **Control Plane & Auth** | [`internal/hubrules`](https://github.com/bartrumb/edgefetch/tree/main/internal/hubrules) | Shared Hub policy, caller keys, caller limits, admin ops, capabilities, and lineage rules shared with WASM. |
+| **Control Plane & Auth** | [`internal/hubpages`](https://github.com/bartrumb/edgefetch/tree/main/internal/hubpages) | Hub-rendered public status, landing, and bot-documentation HTML/JSON pages. |
+| **Control Plane & Auth** | [`internal/hubevent`](https://github.com/bartrumb/edgefetch/tree/main/internal/hubevent) | Bounded audit trail and node telemetry event formatting. |
+| **Control Plane & Auth** | [`internal/mcpserver`](https://github.com/bartrumb/edgefetch/tree/main/internal/mcpserver) | Core MCP JSON-RPC protocol framing, tool definitions, and session lifecycle. |
+| **Control Plane & Auth** | [`internal/mcpfed`](https://github.com/bartrumb/edgefetch/tree/main/internal/mcpfed) | Remote MCP server federation, access policy (`access_policy.go`), API key & connector vault envelopes (`vault_envelope.go`, `!wasip1` `vault_crypto.go`), schema sanitization, and `robots_bypass.go`. |
+| **Control Plane & Auth** | [`internal/compat`](https://github.com/bartrumb/edgefetch/tree/main/internal/compat) | Compatibility shims and response translation for legacy/third-party API shapes. |
+| **Control Plane & Auth** | [`internal/tenant`](https://github.com/bartrumb/edgefetch/tree/main/internal/tenant) | Multi-tenant principal resolution, owner vs. member scoping, and isolation helpers. |
+| **Control Plane & Auth** | [`internal/callerinput`](https://github.com/bartrumb/edgefetch/tree/main/internal/callerinput) | Single source of truth (`IsPrivate`) deciding when caller inputs force private storage isolation. |
+| **Fleet & Transport** | [`internal/agent`](https://github.com/bartrumb/edgefetch/tree/main/internal/agent) | Outbound standby worker node (`agent.go`), job slot rules (`slots.go`), dispatch queue, artifact-set chunk uploader, and high-level relay handler (`relay.go`). |
+| **Fleet & Transport** | [`internal/fleet`](https://github.com/bartrumb/edgefetch/tree/main/internal/fleet) | Fleet registry, node health views, capability filtering, and sticky-host node selection shared with WASM. |
+| **Fleet & Transport** | [`internal/nodecall`](https://github.com/bartrumb/edgefetch/tree/main/internal/nodecall) | Job assignment, reply validation, and unanswered-job bookkeeping between hub and nodes. |
+| **Fleet & Transport** | [`internal/noderequest`](https://github.com/bartrumb/edgefetch/tree/main/internal/noderequest) | Request shaping and scrape payload translation from hub routes to node jobs. |
+| **Fleet & Transport** | [`internal/ws`](https://github.com/bartrumb/edgefetch/tree/main/internal/ws) | Hardened WebSocket dialer (`client.go`) pinning HTTP/1.1 ALPN, classic TLS curves, disabled permessage-deflate, and 1 MiB frame caps. |
+| **Fleet & Transport** | [`internal/uploadclaim`](https://github.com/bartrumb/edgefetch/tree/main/internal/uploadclaim) | Authorization checks for node artifact upload claims and content-hash binding. |
+| **Crawl & Network** | [`internal/crawl`](https://github.com/bartrumb/edgefetch/tree/main/internal/crawl) | Core HTTP/2 batch crawler (`crawl.go`), manual hop-by-hop redirect loop, `llms.txt` & companion Markdown discovery, and Nostr helper. |
+| **Crawl & Network** | [`internal/crawljob`](https://github.com/bartrumb/edgefetch/tree/main/internal/crawljob) | Multi-page crawl state machine, frontier batching, preview, progress tracking, and webhook notifications. |
+| **Crawl & Network** | [`internal/fetchtool`](https://github.com/bartrumb/edgefetch/tree/main/internal/fetchtool) | High-level `fetch_url` / `fetch_batch` planning, content-kind auto-detection, and response assembly. |
+| **Crawl & Network** | [`internal/politeness`](https://github.com/bartrumb/edgefetch/tree/main/internal/politeness) | Per-host channel locks, `nextAllowed`/`penaltyUntil` pacing, circuit breaker, RFC 9309 `robots.txt` + `Content-Signal` engine, and post-DNS `RejectNonPublicPeer` dial hook (`politeness.go`). |
+| **Crawl & Network** | [`internal/publichost`](https://github.com/bartrumb/edgefetch/tree/main/internal/publichost) | Public IP/IPv6 classification (`2000::/3` allowlist, RFC 1918/CGNAT/metadata/NAT64/6to4/Teredo rejection) and client address extraction. |
+| **Crawl & Network** | [`internal/socks5`](https://github.com/bartrumb/edgefetch/tree/main/internal/socks5) | Optional SOCKS5/SOCKS5h egress dialer with SSRF checks and redacted error reporting. |
+| **Crawl & Network** | [`internal/botauth`](https://github.com/bartrumb/edgefetch/tree/main/internal/botauth) | Optional RFC 9421 HTTP Message Signatures (`Signature` / `Signature-Input`) for verifiable crawler identity. |
+| **Crawl & Network** | [`internal/weburl`](https://github.com/bartrumb/edgefetch/tree/main/internal/weburl) | URL canonicalization, normalization, and origin/host helpers. |
+| **Crawl & Network** | [`internal/pathpattern`](https://github.com/bartrumb/edgefetch/tree/main/internal/pathpattern) | Bounded linear URL path-pattern matching used by adapters and crawl filters. |
+| **Crawl & Network** | [`internal/hostgaps`](https://github.com/bartrumb/edgefetch/tree/main/internal/hostgaps) | Gap-radar tracking for hosts that repeatedly fail or lack dedicated adapter coverage. |
+| **Crawl & Network** | [`internal/fallbackroots`](https://github.com/bartrumb/edgefetch/tree/main/internal/fallbackroots) | Embedded Mozilla NSS root CA bundle (`fallbackroots.go`) registered via `x509.SetFallbackRoots` for minimal containers without `ca-certificates` (native only). |
+| **Browser & Classify** | [`internal/browser`](https://github.com/bartrumb/edgefetch/tree/main/internal/browser) | Headless Chrome/Chromium CDP controller, `interact` ref/observe/action runner, loopback CONNECT proxy (`proxy.go`), and pre-script challenge guard (`challenge_guard.go`). |
+| **Browser & Classify** | [`internal/trackerlist`](https://github.com/bartrumb/edgefetch/tree/main/internal/trackerlist) | EasyPrivacy tracker host list parsing and transfer for blocking tracking subresources in Chromium. |
+| **Browser & Classify** | [`internal/classify`](https://github.com/bartrumb/edgefetch/tree/main/internal/classify) | WAF, CAPTCHA, login-wall, 402 payment-wall, thin-JS shell detection (`browser_check.go`), and node failover rules (`failover.go`). |
+| **Adapters & Extract** | [`internal/extract`](https://github.com/bartrumb/edgefetch/tree/main/internal/extract) | 491 declarative YAML adapters (`internal/extract/adapters`), compiled bundle (`internal/extract/manifests`), HTML-to-Markdown, Markdown/slice sanitizer, and `internal/extract/dsl` bounded v2 execution engine (`lazy.go`, `lazy_screen.go`). |
+| **Adapters & Extract** | [`internal/adaptercompile`](https://github.com/bartrumb/edgefetch/tree/main/internal/adaptercompile) | Go-side YAML adapter parser, JSON Schema agreement verifier, route ordering, and compilation logic. |
+| **Adapters & Extract** | [`internal/pdftext`](https://github.com/bartrumb/edgefetch/tree/main/internal/pdftext) | Bounded pure-Go PDF text and table extractor (with optional `poppler-pdftotext` integration on nodes). |
+| **Adapters & Extract** | [`internal/docformat`](https://github.com/bartrumb/edgefetch/tree/main/internal/docformat) | Non-HTML document formatters (RSS/Atom feeds, OpenAPI specs, Jupyter notebooks, CSV/JSON/XML). |
+| **Adapters & Extract** | [`internal/charset`](https://github.com/bartrumb/edgefetch/tree/main/internal/charset) | Character-encoding sniffing and bounded UTF-8 decoding for legacy HTML/text responses. |
+| **Adapters & Extract** | [`internal/htmlquote`](https://github.com/bartrumb/edgefetch/tree/main/internal/htmlquote) | Safe HTML/Markdown escaping and unquoting primitives shared with the DSL emitter. |
+| **Adapters & Extract** | [`internal/inlinebody`](https://github.com/bartrumb/edgefetch/tree/main/internal/inlinebody) | Inline preview truncation and `nextOffset` / `remainingChars` pagination envelopes. |
+| **Adapters & Extract** | [`internal/passages`](https://github.com/bartrumb/edgefetch/tree/main/internal/passages) | Query-focused passage chunking and BM25/term relevance scoring for `extract`. |
+| **Adapters & Extract** | [`internal/pagechange`](https://github.com/bartrumb/edgefetch/tree/main/internal/pagechange) | Structured diffing and change-tracking across scrape snapshots. |
+| **Adapters & Extract** | [`internal/ingest`](https://github.com/bartrumb/edgefetch/tree/main/internal/ingest) | Document chunk preparation for full-text search collection ingestion. |
+| **Domain Workflows** | [`internal/agentloop`](https://github.com/bartrumb/edgefetch/tree/main/internal/agentloop) | Multi-step LLM research loop (`agent` tool), tool call mediation, JSON Schema validation, and isolated LLM API key routing (`llm_config.go`). |
+| **Domain Workflows** | [`internal/websearch`](https://github.com/bartrumb/edgefetch/tree/main/internal/websearch) | Multi-provider search fan-out (Serper, Brave, Tavily, SearXNG, Wikipedia, site-map) and Reciprocal Rank Fusion. |
+| **Domain Workflows** | [`internal/rerank`](https://github.com/bartrumb/edgefetch/tree/main/internal/rerank) | Optional Cohere / cross-encoder reranking client and trigger policy. |
+| **Domain Workflows** | [`internal/jobs`](https://github.com/bartrumb/edgefetch/tree/main/internal/jobs) | ATS job-board discovery (Greenhouse, Lever, Ashby, Workday, Gem, etc.), pay normalization, and salary aggregation. |
+| **Domain Workflows** | [`internal/company`](https://github.com/bartrumb/edgefetch/tree/main/internal/company) | Multi-source company profile synthesis (homepage, JSON-LD, Wikidata, GitHub, SEC EDGAR, ATS roles, Google Places). |
+| **Domain Workflows** | [`internal/catalog`](https://github.com/bartrumb/edgefetch/tree/main/internal/catalog) | E-commerce store catalog crawling, product/variant normalization (Shopify, WooCommerce, BigCommerce, etc.), and catalog diffing. |
+| **Storage, Priv & OTel** | [`internal/storagekeys`](https://github.com/bartrumb/edgefetch/tree/main/internal/storagekeys) | Deterministic content-addressed R2/D1/disk key generation enforcing public vs. `private/<userId>/` separation. |
+| **Storage, Priv & OTel** | [`internal/artifactpage`](https://github.com/bartrumb/edgefetch/tree/main/internal/artifactpage) | Offset/limit paging over raw and derived Markdown artifacts (byte vs. UTF-16 offset aware). |
+| **Storage, Priv & OTel** | [`internal/artifactsearch`](https://github.com/bartrumb/edgefetch/tree/main/internal/artifactsearch) | Linear-time regex/substring artifact scanner with resumable cursor tokens. |
+| **Storage, Priv & OTel** | [`internal/artifactset`](https://github.com/bartrumb/edgefetch/tree/main/internal/artifactset) | Chunked 1 MiB block + `set-index` manifest validation for large downloads up to 256 MiB. |
+| **Storage, Priv & OTel** | [`internal/priv`](https://github.com/bartrumb/edgefetch/tree/main/internal/priv) | Linux root-to-UID-65532 privilege drop, `/data` secret lockdown, `PR_SET_NO_NEW_PRIVS`, and `PR_SET_DUMPABLE=0` (`priv_linux.go`). |
+| **Storage, Priv & OTel** | [`internal/release`](https://github.com/bartrumb/edgefetch/tree/main/internal/release) | Pinned Ed25519 release-manifest signature verification for `edgefetch update` (`release.go`). |
+| **Storage, Priv & OTel** | [`internal/otel`](https://github.com/bartrumb/edgefetch/tree/main/internal/otel) | Trace context propagation, span lifecycle, and opt-in developer telemetry helpers. |
+| **Storage, Priv & OTel** | [`internal/otlp`](https://github.com/bartrumb/edgefetch/tree/main/internal/otlp) | OTLP/HTTP trace exporter with secret redaction and audience filtering. |
+| **Storage, Priv & OTel** | [`internal/errorreport`](https://github.com/bartrumb/edgefetch/tree/main/internal/errorreport) | Structured opt-in error reporting payload builder (disabled by default and under `DO_NOT_TRACK=1`). |
+
+### `hub/src/` — Cloudflare Worker Hub subsystems (10)
+
+| Path | Responsibility |
+|---|---|
+| [`hub/src/index.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/index.ts) & [`hub/src/routes`](https://github.com/bartrumb/edgefetch/tree/main/hub/src/routes) | Worker `fetch()` entrypoint, `/admin` secret overlay, and ordered route dispatch (`NODE_ROUTES` → `ROUTES` → fallback auth). |
+| [`hub/src/wasm-bridge.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/wasm-bridge.ts) | Singleton WASI reactor loader, linear-memory marshaling, and 64 MiB / 8 MiB eviction guard. |
+| [`hub/src/agent-hub-do.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/agent-hub-do.ts), `agent-hub.ts`, `job-queue.ts` | Hibernating WebSocket Durable Object (`AgentHubDO`), per-host sorted locking, 30-minute sticky affinity, and slot/cooldown scheduling. |
+| [`hub/src/node-relay.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/node-relay.ts) & [`fetch-dispatch.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/fetch-dispatch.ts) | High-level `relay` envelope and low-level `dispatch` batch protocol over WebSocket + HTTP callbacks. |
+| [`hub/src/storage.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/storage.ts) | D1 (`META`, `SEARCH`) + R2 (`ARTIFACTS`) persistence, `SCRAPE_PIPELINE_VERSION` cache keying, and SHA-256 upload verification. |
+| [`hub/src/oauth.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/oauth.ts), [`hub/src/oauth`](https://github.com/bartrumb/edgefetch/tree/main/hub/src/oauth), `caller-keys.ts`, `hub-secrets.ts` | OAuth 2.1 + PKCE dynamic client registration, rotating refresh tokens, scoped caller keys, and encrypted runtime secret overrides. |
+| [`hub/src/admin`](https://github.com/bartrumb/edgefetch/tree/main/hub/src/admin) | `/admin` console APIs and UI (fleet health, node tokens, caller keys, OAuth clients, connector vault, access policies, logs). |
+| [`hub/src/mcp.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/mcp.ts), `mcp-federation.ts`, `mcp-vault.ts` | Streamable HTTP `/mcp` server (20 canonical tools), remote MCP federation, and WebCrypto AAD-bound vault storage. |
+| [`hub/src/web-search.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/web-search.ts), `crawl-job.ts`, `ingest.ts` | Hub-side keyed search fan-out + rerank, background `CrawlWorkflow`, and `IngestWorkflow`. |
+| [`extensions/browser-clipper`](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) | Optional browser-extension node (no `robots.txt` or post-DNS SSRF dialer; never handles browser-render jobs). |
 
 ---
 

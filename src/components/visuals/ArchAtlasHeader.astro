@@ -1,0 +1,232 @@
+---
+// Wide-canvas blueprint atlas header for /concepts/code-architecture/.
+// Widens Starlight's content column so all 7 animated SVG blueprints render crisp and legible inline.
+import edgefetch from '../../data/edgefetch.json';
+
+const jumps = [
+  { href: '#blueprint-01', num: '01', label: 'WASI boundary' },
+  { href: '#blueprint-02', num: '02', label: '58-package map' },
+  { href: '#blueprint-03', num: '03', label: 'Hub ↔ node relay' },
+  { href: '#blueprint-04', num: '04', label: 'Scrape pipeline' },
+  { href: '#blueprint-05', num: '05', label: 'Adapter engine' },
+  { href: '#blueprint-06', num: '06', label: 'Chromium sandbox' },
+  { href: '#blueprint-07', num: '07', label: 'Storage & vault' },
+  { href: '#complete-codebase-directory-index', num: 'Index', label: 'All 68 modules' },
+];
+---
+
+<div class="ef-arch-atlas not-content">
+  <dl class="ef-arch-stats" aria-label="Codebase summary metrics">
+    <div>
+      <dt>Go engine</dt>
+      <dd><strong>1</strong><span>dep (<code>coder/websocket</code>)</span></dd>
+    </div>
+    <div>
+      <dt>Build targets</dt>
+      <dd><strong>2</strong><span>Native + <code>wasip1/wasm</code></span></dd>
+    </div>
+    <div>
+      <dt>Go packages</dt>
+      <dd><strong>58</strong><span>4 <code>cmd/</code> + 54 <code>internal/</code></span></dd>
+    </div>
+    <div>
+      <dt>YAML adapters</dt>
+      <dd><strong>{edgefetch.adapters}</strong><span>declarative &amp; bounded</span></dd>
+    </div>
+    <div>
+      <dt>Worker hub</dt>
+      <dd><strong>10</strong><span>Cloudflare subsystems</span></dd>
+    </div>
+  </dl>
+
+  <nav class="ef-arch-jumpbar" aria-label="Jump to architecture blueprint">
+    <div class="ef-arch-jumps">
+      {
+        jumps.map((j) => (
+          <a class="ef-arch-jump" href={j.href}>
+            <span class="ef-arch-jump__num">{j.num}</span>
+            <span>{j.label}</span>
+          </a>
+        ))
+      }
+    </div>
+    <button type="button" class="ef-arch-global-btn" data-arch-pause-all>
+      Pause all motion
+    </button>
+  </nav>
+
+  <p class="ef-arch-tip">
+    <strong>Tip:</strong> Click any blueprint to open the full-screen zoom &amp; pan viewer, or press{' '}
+    <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>⌘</kbd>+<kbd>F</kbd> to search package and function names directly inside the
+    vector diagrams. Every SVG is generated deterministically with zero <code>&lt;script&gt;</code> tags and respects{' '}
+    <code>prefers-reduced-motion</code>.
+  </p>
+</div>
+
+<style is:global>
+  /* Blueprints need wide horizontal room so package chips and flow labels read crisply inline. */
+  main:has(.ef-arch-atlas) .content-panel {
+    --sl-content-width: 82rem;
+  }
+</style>
+
+<style>
+  .ef-arch-atlas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin: 0.5rem 0 2rem;
+  }
+
+  .ef-arch-stats {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .ef-arch-stats > div {
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--sl-color-gray-6) 55%, transparent);
+  }
+
+  .ef-arch-stats dt {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sl-color-gray-3);
+  }
+
+  .ef-arch-stats dd {
+    margin: 0.25rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+
+  .ef-arch-stats strong {
+    font-size: 1.45rem;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--sl-color-white);
+  }
+
+  .ef-arch-stats span {
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .ef-arch-stats code {
+    font-family: var(--sl-font-mono);
+    font-size: 0.88em;
+  }
+
+  .ef-arch-jumpbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--sl-color-gray-6) 65%, transparent);
+  }
+
+  .ef-arch-jumps {
+    display: flex;
+    flex: 1 1 32rem;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .ef-arch-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.28rem 0.56rem;
+    border-radius: 8px;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-black);
+    color: var(--sl-color-gray-1);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ef-arch-jump:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+
+  .ef-arch-jump__num {
+    font-family: var(--sl-font-mono);
+    font-size: 0.72rem;
+    color: var(--sl-color-accent);
+  }
+
+  .ef-arch-global-btn {
+    flex: none;
+    padding: 0.36rem 0.72rem;
+    border-radius: 8px;
+    border: 1px solid var(--sl-color-gray-4);
+    background: transparent;
+    color: var(--sl-color-gray-1);
+    font-family: var(--sl-font);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ef-arch-global-btn:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+
+  .ef-arch-global-btn[hidden] {
+    display: none;
+  }
+
+  .ef-arch-tip {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--sl-color-gray-2);
+  }
+
+  .ef-arch-tip kbd {
+    display: inline-block;
+    padding: 0.05rem 0.35rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 5px;
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+    font-family: var(--sl-font-mono);
+    font-size: 0.78em;
+  }
+
+  .ef-arch-tip code {
+    font-family: var(--sl-font-mono);
+    font-size: 0.88em;
+  }
+
+  @media (max-width: 64rem) {
+    .ef-arch-stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .ef-arch-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ef-arch-stats > div:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
