@@ -6,7 +6,7 @@
 //   hub/package.json, hub/src/mcp.ts, internal/hub/mcp_tools.go, cmd/edgefetch/mcp_stdio.go
 //                                             -> src/data/edgefetch.json (version, adapter and tool counts)
 //   docs/openapi.json                         -> public/openapi.json
-//   docs/assets/arch/*.svg                    -> public/diagrams/arch/*.svg (7 animated architectural blueprints)
+//   docs/assets/arch/*.svg                    -> public/diagrams/arch/*.svg (7 SVG architecture diagrams)
 //   internal/extract/adapters/*/*/{adapter.yaml,fixtures/} -> public/playground/<id>.json (recipe and sample responses)
 //   the version                               -> public/.well-known/edgefetch-bot.json
 // Usage: EDGEFETCH_REPO=../edgefetch node scripts/sync-edgefetch-data.mjs
@@ -155,6 +155,16 @@ writeFileSync(
 // are the adapter's own test fixtures.
 const playgroundDir = resolve('public/playground');
 const maxSampleBytes = 150_000;
+const featuredPresets = new Set([
+  'hackernews',
+  'npm-registry',
+  'stackexchange-qa',
+  'weather-gov',
+  'sec-edgar',
+  'github-repo',
+  'crates-io',
+  'arxiv',
+]);
 rmSync(playgroundDir, { recursive: true, force: true });
 mkdirSync(playgroundDir, { recursive: true });
 let withSamples = 0;
@@ -173,8 +183,29 @@ for (const { id } of adapters) {
     if (samples.length === 4 || (samples.length && fx.mockPayload.length > maxSampleBytes)) continue;
     samples.push({ name: f.replace(/\.json$/, ''), url: fx.inputUrl, mode: fx.mode, body: fx.mockPayload });
   }
+  const payload = { yaml: read(relPath), samples, errorBody };
+  if (featuredPresets.has(id) && samples.length) {
+    const goldenPath = join(repo, 'internal/extract/testdata/adapter_goldens', `${id}.golden.json`);
+    if (existsSync(goldenPath)) {
+      const goldens = JSON.parse(readFileSync(goldenPath, 'utf8'));
+      const firstFile = `${samples[0].name}.json`;
+      const hit = goldens.find((g) => g.case === 'positive' && g.ok && g.doc && g.fixture === firstFile)
+        ?? goldens.find((g) => g.case === 'positive' && g.ok && g.doc);
+      if (hit?.doc) {
+        const d = hit.doc;
+        payload.preRendered = {
+          markdown: d.markdown || '',
+          title: d.title || '',
+          description: d.description || '',
+          author: d.author || '',
+          links: d.links || [],
+          records: d.records || [],
+        };
+      }
+    }
+  }
   if (samples.length) withSamples++;
-  writeFileSync(join(playgroundDir, `${id}.json`), JSON.stringify({ yaml: read(relPath), samples, errorBody }) + '\n');
+  writeFileSync(join(playgroundDir, `${id}.json`), JSON.stringify(payload) + '\n');
 }
 
 const countBy = (key) => {
@@ -186,13 +217,13 @@ const countBy = (key) => {
   return counts;
 };
 
-// Tool names come from the canonical MCP tool schema shared by both hubs (docs/mcp-tools.json) and the local stdio server.
+// Tool names come from the shared MCP tool schema used by both hubs (docs/mcp-tools.json) and the local stdio server.
 const names = (text, pattern) => [...new Set([...text.matchAll(pattern)].map((m) => m[1]))];
-const canonicalTools = JSON.parse(read('docs/mcp-tools.json')).map((t) => t.name);
-const goSwitchTools = names(read('internal/hub/mcp_tools.go'), /"([a-z_]+)"/g).filter((n) => canonicalTools.includes(n));
+const hubTools = JSON.parse(read('docs/mcp-tools.json')).map((t) => t.name);
+const goSwitchTools = names(read('internal/hub/mcp_tools.go'), /"([a-z_]+)"/g).filter((n) => hubTools.includes(n));
 const tools = {
-  cloudflare: canonicalTools,
-  go: goSwitchTools.length === canonicalTools.length ? canonicalTools : goSwitchTools,
+  cloudflare: hubTools,
+  go: goSwitchTools.length === hubTools.length ? hubTools : goSwitchTools,
   local: names(read('cmd/edgefetch/mcp_stdio.go'), /^\t+"name": +"([a-z_]+)",$/gm),
 };
 for (const [where, list] of Object.entries(tools)) {
@@ -215,7 +246,7 @@ const data = {
 writeFileSync(join(out, 'edgefetch.json'), JSON.stringify(data, null, 2) + '\n');
 writeFileSync(resolve('public/openapi.json'), read('docs/openapi.json'));
 
-// Animated architectural blueprints generated in bartrumb/edgefetch (docs/assets/arch/*.svg).
+// Architecture SVG diagrams generated in bartrumb/edgefetch (docs/assets/arch/*.svg).
 const archSrcDir = join(repo, 'docs/assets/arch');
 if (!existsSync(archSrcDir)) {
   throw new Error(`missing architectural diagrams directory: ${archSrcDir}`);

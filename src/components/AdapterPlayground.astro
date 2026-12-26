@@ -8,14 +8,14 @@ const index: PlaygroundAdapterEntry[] = data.adapters
   .map((a) => ({ id: a.id, name: a.name, category: a.category, domains: a.domains, example: a.examples[0] }))
   .sort((a, b) => a.name.localeCompare(b.name));
 const popular = [
-  ['steam-store', 'Steam'],
-  ['reddit-thread', 'Reddit'],
-  ['npm-registry', 'npm'],
-  ['arxiv', 'arXiv'],
   ['hackernews', 'Hacker News'],
+  ['npm-registry', 'npm'],
   ['stackexchange-qa', 'Stack Overflow'],
   ['weather-gov', 'Weather.gov'],
   ['sec-edgar', 'SEC filings'],
+  ['github-repo', 'GitHub'],
+  ['crates-io', 'crates.io'],
+  ['arxiv', 'arXiv'],
 ];
 for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error(`playground: no adapter ${id}`);
 ---
@@ -34,7 +34,7 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
         aria-expanded="false"
         aria-controls="ef-pg-list"
         aria-autocomplete="list"
-        placeholder="https://www.reddit.com/r/… or Shopify"
+        placeholder="https://news.ycombinator.com/item?id=8863 or https://www.npmjs.com/package/zod"
         spellcheck="false"
         autocomplete="off"
         autocapitalize="off"
@@ -66,9 +66,9 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
 
   <p id="ef-pg-live-note" class="ef-pg-note" role="status" hidden></p>
 
-  <div id="ef-pg-status" class="ef-pg-status" data-state="loading" role="status">
-    <strong id="ef-pg-status-head">Loading the engine…</strong>
-    <span id="ef-pg-status-text">About 7 MB, once per visit.</span>
+  <div id="ef-pg-status" class="ef-pg-status" data-state="ok" role="status">
+    <strong id="ef-pg-status-head">Ready</strong>
+    <span id="ef-pg-status-text">Loading saved sample…</span>
   </div>
 
   <div class="ef-pg-grid">
@@ -196,7 +196,7 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
 
     // ── Run the sample ──────────────────────────────────────────────────────────────────────────
 
-    async function run() {
+    async function run(usePreRendered = false) {
       window.clearTimeout(timer);
       const id = ++runId;
       if (!body.value.trim()) {
@@ -204,11 +204,35 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
         noResult('Nothing yet.');
         return;
       }
+      if (usePreRendered && source === 'sample' && current?.file.preRendered) {
+        const doc = current.file.preRendered;
+        setStatus(
+          'ok',
+          'Saved sample (local fixture, not a live fetch).',
+          'Edit YAML or click Fetch live to load the ~7 MB Go WASM engine.',
+        );
+        const links = doc.links ?? [];
+        views = {
+          markdown: doc.markdown || '',
+          records: doc.records?.length ? JSON.stringify(doc.records, null, 2) : 'This adapter returns no data rows.',
+          details: [
+            `Title: ${doc.title || 'none'}`,
+            `Author: ${doc.author || 'none'}`,
+            `Published: none`,
+            `Description: ${doc.description || 'none'}`,
+            '',
+            links.length ? `Links:\n${links.join('\n')}` : 'Links: none',
+          ].join('\n'),
+        };
+        showView();
+        return;
+      }
       const parsed = parseRecipe(yaml.value);
       if (!parsed.json) {
         recipeMistake(parsed.error || 'The YAML is not valid.');
         return;
       }
+      setStatus('loading', 'Loading the Go WASM engine…', 'About 7 MB, once per visit.');
       try {
         await loadPlaygroundWasmReactor();
       } catch (err) {
@@ -233,8 +257,16 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
         }
         const doc = response.doc;
         if (response.extracted && doc) {
-          const what = { sample: 'the saved sample', live: 'the live response', error: 'the error page', edited: 'your edited response' }[source];
-          setStatus('ok', 'It worked.', `Converted ${what} in ${Math.max(1, Math.round(wasmMs))} ms.`);
+          const ms = Math.max(1, Math.round(wasmMs));
+          if (source === 'live') {
+            setStatus('ok', `Fetched live and converted in ${ms} ms.`, '');
+          } else if (source === 'sample') {
+            setStatus('ok', `Converted saved sample in ${ms} ms`, '(local fixture, not a live fetch).');
+          } else if (source === 'error') {
+            setStatus('ok', `Converted error page in ${ms} ms.`, '');
+          } else {
+            setStatus('ok', `Converted your edited input in ${ms} ms.`, '');
+          }
           const links = doc.links ?? [];
           views = {
             markdown: doc.markdown || '',
@@ -290,9 +322,13 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
       setSource('sample', 'Saved sample');
       samplePick.value = String(i);
       pageUrl = sample?.url || current.entry.example || '';
+      if (pageUrl) {
+        real.hidden = false;
+        command.textContent = scrapeCommand(pageUrl);
+      }
       body.value = readable(sample?.body ?? '');
       body.scrollTop = 0;
-      void run();
+      void run(i === 0);
     }
 
     // Asks the website from this browser: the data feed that the engine names for the address, or the page itself.
@@ -365,8 +401,9 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
       current = { entry, file };
       name.textContent = entry.name;
       about.textContent = text;
-      real.hidden = !address;
-      command.textContent = scrapeCommand(address);
+      const initialUrl = address || file.samples[sample]?.url || entry.example || '';
+      real.hidden = !initialUrl;
+      command.textContent = initialUrl ? scrapeCommand(initialUrl) : '';
       for (const b of popular) b.setAttribute('aria-pressed', String(b.dataset.id === entry.id));
       const urls = file.samples.map((s) => s.url);
       samplePick.replaceChildren(

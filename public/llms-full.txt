@@ -53,7 +53,7 @@ A hub adds search, crawling into collections, an HTTP API, a remote MCP endpoint
 
 ```bash
 git clone https://github.com/bartrumb/edgefetch.git && cd edgefetch
-export CALLER_TOKEN="$(openssl rand -hex 24)" AGENT_TOKEN="$(openssl rand -hex 24)"
+export CALLER_TOKEN="$(openssl rand -hex 24)" AGENT_TOKEN="$(openssl rand -hex 24)" VAULT_MASTER_KEY="$(openssl rand -hex 32)"  # VAULT_MASTER_KEY optional unless using the secrets vault
 docker compose up --build -d
 ```
 
@@ -148,8 +148,8 @@ Source: https://edgefetch.dev/start/mcp-clients/
 
 > Use EdgeFetch from Claude Code, Claude Desktop, Cursor, Codex and other MCP clients.
 
-There are two ways to connect. A local server runs on your machine, needs no account and has five tools. A hub serves
-the full set over HTTP.
+There are two ways to connect. A local server runs on your machine, needs no account and has 8 tools. A hub serves
+the full set (20 tools) over HTTP.
 
 ## Local server
 
@@ -175,7 +175,7 @@ claude mcp add edgefetch -- edgefetch mcp
 
 To install in **Cursor** with one click (after installing the `edgefetch` binary):
 
-[Add local EdgeFetch to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=edgefetch&config=eyJjb21tYW5kIjoiZWRnZWZldGNoIiwiYXJncyI6WyJtY3AiXX0=)
+Add local EdgeFetch to Cursor: `cursor://anysphere.cursor-deeplink/mcp/install?name=edgefetch&config=eyJjb21tYW5kIjoiZWRnZWZldGNoIiwiYXJncyI6WyJtY3AiXX0=`
 
 For any other client (**Claude Desktop**, **Codex**, **Windsurf**), add this to its MCP configuration:
 
@@ -183,13 +183,14 @@ For any other client (**Claude Desktop**, **Codex**, **Windsurf**), add this to 
 { "mcpServers": { "edgefetch": { "command": "edgefetch", "args": ["mcp"] } } }
 ```
 
-The client starts `edgefetch mcp` itself, and nothing listens on a port. The tools are `scrape`, `map`, `fetch_url`,
-`fetch_batch` and `doctor`.
+The client starts `edgefetch mcp` itself, and nothing listens on a port. The 8 local tools are `scrape`,
+`extract`, `fetch_url`, `fetch_batch`, `map`, `read_artifact`, `search_artifact` and `doctor` (backed by a bounded
+16 MiB in-memory artifact store).
 
-With Docker instead of a binary, use this command:
+With Docker instead of a binary, use the lightweight image (no Chromium required):
 
 ```bash
-docker run -i --rm ghcr.io/bartrumb/edgefetch-agent:2.9.23 mcp
+docker run -i --rm ghcr.io/bartrumb/edgefetch-agent:2.9.23-lite mcp
 ```
 
 The [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=edgefetch) entry
@@ -316,9 +317,9 @@ This basic deployment keeps its state in a Durable Object. Comments in
 | `INGEST`, `CRAWL` | Workflows | Indexing and large crawls in the background |
 
 To update, update your nodes first, download the new archive, carry over your changes to `wrangler.toml`, and deploy
-again. Secrets stay. Releases older than `2.9.14` were retired from GitHub Releases, so an older hub directory cannot
-download its matching WebAssembly engine during `npm run deploy` — download the latest `edgefetch-hub.tar.gz` archive
-first. Since 2.9.4, the OCR, Firecrawl, Crawl4AI and page-key settings belong on the nodes, not the hub;
+again. Secrets stay. **Release retention:** every release published from launch onward, plus the latest patch of each
+minor version, is kept permanently on GitHub Releases and GHCR. Earlier pre-launch releases (older than `2.9.14`) were
+pruned from GitHub Releases, so an older hub directory should download the latest `edgefetch-hub.tar.gz` archive first. Since 2.9.4, the OCR, Firecrawl, Crawl4AI and page-key settings belong on the nodes, not the hub;
 see [Run nodes](/guides/workers/#settings-you-may-want).
 
 ## Add search and a language model
@@ -431,7 +432,7 @@ needs the shared `AGENT_TOKEN`.
 | `EDGEFETCH_HUB_URLS` | none | Several hubs, separated by commas. They share the node's delays. |
 | `PDF_OCR_URL`, `PDF_OCR_TOKEN` | none | An OCR service for scanned PDFs |
 | `FIRECRAWL_API_URL`, `FIRECRAWL_API_KEY`, `CRAWL4AI_API_URL`, `CRAWL4AI_API_TOKEN` | none | An outside renderer for pages that came back without content |
-| `EDGEFETCH_ALLOW_PAGE_KEY_TWINS` | on | `0` stops using the API key some sites put in their public pages |
+| `EDGEFETCH_ALLOW_PAGE_KEY_TWINS` | off | `1` opts in to API keys that some sites embed in their public pages |
 
 A node uses these last settings when it answers for a hub. For a Cloudflare hub, the node's settings are the only ones.
 
@@ -541,7 +542,7 @@ The videos show a hub on Cloudflare, version 2.9.6. A self-hosted Go hub has the
 keys, the list of active MCP clients, access rules, connector sharing, provider keys or the adapter gap list. See
 [Run a hub](/guides/deploy-hub/) for more about the two kinds of hub.
 
-The videos have a computer-generated voice and captions, which you can turn off in the player. They were recorded on a local demo hub: the names, addresses, keys and tokens are made up.
+Videos start muted with captions enabled; unmute for voice narration (recorded on v2.9.6; layout applies to v2.9.x). They were recorded on a local demo hub: the names, addresses, keys and tokens are made up.
 
 ## Overview tab
 
@@ -819,8 +820,7 @@ Source: https://edgefetch.dev/adapters/
 Many sites offer the same content in a cleaner form than their web page: a JSON API, a feed, or structured data inside
 the page. An adapter is a small YAML file that tells EdgeFetch where that is and how to turn it into Markdown.
 
-EdgeFetch 2.9.23 comes with 491 adapters. Of these, 160 recognize a platform, such as
-Shopify, Discourse or MediaWiki, on any domain. The [directory](/adapters/directory/) lists them all.
+In the 2026-12-25 live sweep, **398 of 492** adapters worked keyless out of the box (of which 160 recognize a platform such as Shopify, Discourse or MediaWiki on any domain). The [directory](/adapters/directory/) lists them all with their live status.
 
 For example, `edgefetch scrape https://crates.io/crates/serde` reads the crates.io API instead of a page that needs
 JavaScript. To see which adapter handles an address:
@@ -833,7 +833,7 @@ To watch one work, open the [playground](/adapters/playground/).
 
 ## What to expect
 
-- An adapter file contains no code. It cannot read your keys or run commands.
+- Adapter definitions are declarative YAML manifests (no user-supplied scripts); a small set of vetted built-in Go parsers handle binary and feed formats. They cannot read your keys or run commands.
 - Its requests follow the same [politeness rules](/concepts/politeness/) as any other, including `robots.txt` for the API
   address.
 - If a site changes and the adapter finds nothing, EdgeFetch reads the ordinary page instead.
@@ -842,14 +842,14 @@ To watch one work, open the [playground](/adapters/playground/).
 
 | `auth_mode` | Adapters | Source |
 |---|---:|---|
-| `pub` | 206 | A public API, feed or Markdown file |
-| `html` | 111 | The page itself, often because `robots.txt` disallows the site's API |
+| `pub` | 268 | A public API, feed or Markdown file |
+| `html` | 138 | The page itself, often because `robots.txt` disallows the site's API |
 | `key` | 69 | An official API that needs your key. Without one, the ordinary page is read. |
-| `page-key` | 17 | An API that the page itself calls, with the public key found in the page |
-| not set | 88 | A public source without a key |
+| `page-key` | 17 | An API that the page itself calls, with the public key found in the page (off by default). |
 
-To switch off `page-key` requests, pass `allowPageKeyTwins: false` in a call or set
-`EDGEFETCH_ALLOW_PAGE_KEY_TWINS=false` on the hub.
+More adapters declare `auth_mode: key` (69) than require a key in the live sweep because those with a keyless HTML fallback still return content without credentials.
+
+`page-key` adapters are **off by default** and fall back to HTML/JSON-LD extraction unless you opt in with `allowPageKeyTwins: true` in a call or `EDGEFETCH_ALLOW_PAGE_KEY_TWINS=true` on the hub/node.
 
 ## Categories
 
@@ -857,7 +857,7 @@ To switch off `page-key` requests, pass `allowPageKeyTwins: false` in a call or 
 |---|---:|---|
 | `commerce-social` | 189 | Shopify, WooCommerce, Hacker News, Bluesky, Wikipedia |
 | `public-records` | 120 | Federal Register, Congress.gov, data.gov, EUR-Lex |
-| `developer` | 85 | npm, PyPI, crates.io, Docker Hub, Stack Exchange |
+| `developer` | 86 | npm, PyPI, crates.io, Docker Hub, Stack Exchange |
 | `research-health` | 45 | arXiv, PubMed, OpenAlex, ClinicalTrials.gov |
 | `jobs` | 28 | Greenhouse, Lever, Workable, USAJOBS |
 | `finance` | 20 | SEC EDGAR, FRED, FDIC |
@@ -1043,13 +1043,23 @@ EdgeFetch is one Go program with several roles: on its own it runs as a CLI or l
 
 Compiling one Go core into both the static binary and the WASI reactor keeps parsing, sanitization, classification, and access policy identical across hubs. `cmd/edgefetch-wasm` never imports `crypto/*`, `net/http`, or `crypto/x509` (Go's FIPS random generator alone reserves ~32 MiB inside a 128 MiB Worker isolate), so encryption runs in WebCrypto on inputs prepared by Go.
 
-## 2. Package layers
+## 2. Package groups
 
-Every Go package belongs to one of seven downward-only layers. `cmd/edgefetch/architecture_doc_test.go` enforces in CI that every package under `cmd/` and `internal/` stays documented.
+Every Go package belongs to one of seven functional groups (with domain workflows shown above `crawl` and `extract`). `cmd/edgefetch/architecture_doc_test.go` checks in CI that every package under `cmd/` and `internal/` stays documented and enforces the core-engine and WASI import boundaries via `go list`.
+
+<details class="ef-arch-drawer">
+<summary>Show diagram 02: Functional Go Package Map (58 packages)</summary>
+
+</details>
 
 ## 3. Hub and node split
 
 The Cloudflare Worker authenticates callers, holds storage and API keys (search providers, LLMs, connected MCP servers, keyed APIs), and delegates all public page fetches to connected Go nodes over outbound WebSockets. If no node is connected, the Cloudflare hub answers `503 no_agents`, while the self-hosted Go hub falls back to fetching locally unless turned off.
+
+<details class="ef-arch-drawer">
+<summary>Show diagram 03: Hub ↔ AgentHubDO ↔ Go Node</summary>
+
+</details>
 
 ## 4. One scrape request
 
@@ -1057,15 +1067,30 @@ Redirects are followed manually hop-by-hop rather than by `net/http.Client` so e
 
 ## 5. Site adapters
 
-EdgeFetch ships 491 pure-data YAML adapters compiled into an embedded bundle and decoded lazily (at most 64 decoded specs at a time) so Cloudflare Workers and the [browser playground](/adapters/playground/) stay well within memory limits.
+EdgeFetch ships 492 pure-data YAML adapters compiled into an embedded bundle and decoded lazily (at most 64 decoded specs at a time) so Cloudflare Workers and the [browser playground](/adapters/playground/) stay well within memory limits.
+
+<details class="ef-arch-drawer">
+<summary>Show diagram 05: Declarative YAML Adapter Pipeline</summary>
+
+</details>
 
 ## 6. Browser and process confinement
 
 Containerized nodes lock `/data` secrets and drop irreversibly to UID `65532` before serving traffic. Headless Chromium receives no hub tokens, speaks DevTools over inherited pipes, and sends every subresource through a loopback CONNECT proxy enforcing the same `RejectNonPublicPeer` dial check and EasyPrivacy tracker list.
 
+<details class="ef-arch-drawer">
+<summary>Show diagram 06: Chromium Confinement & Privilege Drop</summary>
+
+</details>
+
 ## 7. Storage and secrets
 
 Both hubs share `internal/callerinput` (`IsPrivate`) so any request with caller headers, cookies, API keys, MCP servers, or a non-owner user stays isolated under `private/<userId>/`. Vault secrets are encrypted with AES-GCM associated data bound to user, row, and origin so swapping ciphertexts across rows fails decryption.
+
+<details class="ef-arch-drawer">
+<summary>Show diagram 07: Storage, Tenant Isolation & Vault Crypto</summary>
+
+</details>
 
 ## Limits
 
@@ -1159,9 +1184,9 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) wi
 | [`hub/src/storage.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/storage.ts) | D1 (`META`, `SEARCH`) + R2 (`ARTIFACTS`) persistence, `SCRAPE_PIPELINE_VERSION` cache keying, and SHA-256 upload verification. |
 | [`hub/src/oauth.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/oauth.ts), [`hub/src/oauth`](https://github.com/bartrumb/edgefetch/tree/main/hub/src/oauth), `caller-keys.ts`, `hub-secrets.ts` | OAuth 2.1 + PKCE dynamic client registration, rotating refresh tokens, scoped caller keys, and encrypted runtime secret overrides. |
 | [`hub/src/admin`](https://github.com/bartrumb/edgefetch/tree/main/hub/src/admin) | `/admin` console APIs and UI (fleet health, node tokens, caller keys, OAuth clients, connector vault, access policies, logs). |
-| [`hub/src/mcp.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/mcp.ts), `mcp-federation.ts`, `mcp-vault.ts` | Streamable HTTP `/mcp` server (20 canonical tools), remote MCP federation, and WebCrypto AAD-bound vault storage. |
+| [`hub/src/mcp.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/mcp.ts), `mcp-federation.ts`, `mcp-vault.ts` | Streamable HTTP `/mcp` server (20 tools), remote MCP federation, and WebCrypto AAD-bound vault storage. |
 | [`hub/src/web-search.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/web-search.ts), `crawl-job.ts`, `ingest.ts` | Hub-side keyed search fan-out + rerank, background `CrawlWorkflow`, and `IngestWorkflow`. |
-| [`extensions/browser-clipper`](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) | Optional browser-extension node (no `robots.txt` or post-DNS SSRF dialer; never handles browser-render jobs). |
+| [`extensions/browser-clipper`](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) | User-initiated Tab Clipper extension posting the active tab DOM to `/v1/ingest-tab` over HTTPS or loopback HTTP. |
 
 ---
 
@@ -1176,14 +1201,13 @@ not collect training data.
 
 ## Who can skip robots.txt
 
-Someone who calls a tool or the API cannot turn the `robots.txt` check off. There are two exceptions, and both belong to
-the person who runs the software:
+Someone who calls a tool or the API cannot turn the `robots.txt` check off. The owner of a hub or node can list hosts
+they run or have permission to crawl: for those hosts, a request with `respectRobots: false` skips `robots.txt`, and each
+such fetch is recorded in the response's `trace` and in the hub's log. EdgeFetch does not check who owns the host.
 
-- The owner of a hub or node can list hosts they run or have permission to crawl. For those hosts, a request with
-  `respectRobots: false` skips `robots.txt`. Each such fetch is recorded in the response's `trace` and in the hub's log.
-  EdgeFetch does not check who owns the host.
-- The optional [browser extension](https://github.com/bartrumb/edgefetch/tree/v2.9.23/extensions/browser-clipper)
-  can act as a node. It does not read `robots.txt` at all. This mode is off until the user turns it on.
+The optional [Tab Clipper extension](https://github.com/bartrumb/edgefetch/tree/v2.9.23/extensions/browser-clipper)
+only sends the active browser tab you click to ingest to `/v1/ingest-tab` over HTTPS or loopback HTTP; it does not run as
+a remote worker node.
 
 To list your own sites, set `ROBOTS_BYPASS_HOSTS` on the hub or add them under **Settings** in `/admin`. The node needs
 the same hosts in `EDGEFETCH_ROBOTS_BYPASS_HOSTS` (the Home Assistant add-on calls it `robots_bypass_hosts`). Both accept
@@ -1202,8 +1226,8 @@ adapter uses, and for each page a browser opens.
 | 2xx | Parsed, up to 1 MiB, and cached for up to 24 hours |
 | 4xx other than 429 | Everything is allowed |
 | More than five redirects | Everything is allowed |
-| 429 or 5xx | Everything is disallowed for 60 seconds |
-| Timeout or network error | Allowed (only rules that arrived apply) |
+| 429, 5xx, or mid-stream read error | Everything is disallowed for 60 seconds |
+| Timeout (5 s tarpit deadline) | Complete lines already received apply |
 
 `Content-Signal: ai-input=no` is treated as a refusal for the user agents it applies to.
 
@@ -1348,8 +1372,10 @@ web the power to do something you cannot undo.
   (`EDGEFETCH_ALLOW_UNAUTHENTICATED=1`). Use that only inside an isolated container network.
 - Each node can have its own token, bound to its name. A hub accepts a result only for a job that node holds.
 - Private results, collections and connected services are stored per user.
-- Credentials for connected MCP servers and provider keys are encrypted with `VAULT_MASTER_KEY`. `/admin` shows only a
-  fingerprint of them.
+- Credentials for connected MCP servers and provider keys are encrypted with `VAULT_MASTER_KEY` (AES-256-GCM via
+  HKDF-SHA256; AAD binds user ID, row ID, and origin to detect cross-user/cross-row substitution, not same-row snapshot
+  rollback). `VAULT_MASTER_KEY` must be high-entropy random bytes (`openssl rand -hex 32`), never a passphrase. `/admin`
+  shows only a fingerprint of them.
 - OAuth refresh tokens change on each use. Using an old one ends the grant.
 
 ## Adapters and dependencies
@@ -1362,11 +1388,10 @@ the Cloudflare hub has two at run time. [Releases are signed](/guides/verify-rel
 `robots.txt` is a courtesy to sites, not a protection for you. [Who can skip it](/concepts/politeness/#who-can-skip-robotstxt)
 is described with the politeness rules.
 
-## Browser extension
+## Tab Clipper extension
 
-The optional browser extension can act as a node. It sends no cookies, but a browser does not tell an extension which
-address a name resolved to, so it cannot check for private addresses the way a node does. It also does not read
-`robots.txt`.
+The optional Tab Clipper extension only posts the active tab you click to ingest to `/v1/ingest-tab` over HTTPS or
+loopback HTTP (it does not run as a remote worker node and sends no cookies).
 
 ## Report a vulnerability
 
@@ -1679,26 +1704,28 @@ Do not open a public issue. Use the
 
 Source: https://edgefetch.dev/project/
 
-> Where the project stands, what the licenses allow, where the documentation is, and how to get in touch.
+> Where the project stands, what the MIT license allows, where the documentation is, and how to get in touch.
 
 ## Status
 
-EdgeFetch started in November 2026. One person maintains it, and most changes were written and merged by AI coding agents.
-Pull requests to `main` must pass nine automated checks, though no human review is required and the maintainer can bypass
-the rules. Releases are signed in CI with a key that only jobs running from a version tag can use, and published version
-tags cannot be moved or deleted. The current version is 2.9.23. Releases are frequent; the
-[changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md) lists them.
+EdgeFetch started in November 2026. One person maintains it, and AI coding agents write most changes. Automated review
+rounds also tested it for vulnerabilities; each confirmed bug and fix is documented in the
+[security log](https://github.com/bartrumb/edgefetch/blob/main/docs/SECURITY-LOG.md). There has been **no independent
+third-party security audit** yet.
+
+Because GitHub does not let a solo maintainer self-approve pull requests, branch protection relies on automated checks in
+[`.github/workflows/ci.yml`](https://github.com/bartrumb/edgefetch/blob/main/.github/workflows/ci.yml) rather than
+mandatory human review, and the maintainer can bypass the rules. Releases are signed in CI with a key that only jobs
+running from a version tag can use, and published version tags cannot be moved or deleted. The current version is
+2.9.23. See the [changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md) for release notes.
 
 ## License
 
-The command line, self-hosted Go hub (`internal/hub/`), nodes, SDKs and site adapters (`internal/extract/adapters/`) are
-[MIT](https://github.com/bartrumb/edgefetch/blob/main/LICENSE).
+The entire repository — CLI, worker nodes, self-hosted Go hub (`internal/hub/`), Cloudflare Workers hub (`hub/`), SDKs,
+and site adapters (`internal/extract/adapters/`) — is open source under the
+[MIT License](https://github.com/bartrumb/edgefetch/blob/main/LICENSE).
 
-The Cloudflare Workers hub (`hub/`) is [FSL-1.1-MIT](https://github.com/bartrumb/edgefetch/blob/main/hub/LICENSE). You can
-read, change and run it yourself or inside your organization, but not sell it as a competing service. Each release becomes
-MIT two years after it ships. This is not an open source license by the OSI's definition.
-
-EdgeFetch and its raven logo are trademarks of Brett Bartrum. The licenses do not cover the name or the logo.
+EdgeFetch and its raven logo are trademarks of Brett Bartrum. The license does not cover the name or the logo.
 
 ## Documentation in the repository
 
@@ -1718,5 +1745,4 @@ EdgeFetch and its raven logo are trademarks of Brett Bartrum. The licenses do no
 
 ## Support
 
-EdgeFetch is free. You can [sponsor it on GitHub](https://github.com/sponsors/bartrumb) or buy something with the raven on
-it from the [merch shop](https://merch.edgefetch.dev).
+EdgeFetch is free and MIT-licensed. You can [sponsor development on GitHub](https://github.com/sponsors/bartrumb).

@@ -8,8 +8,7 @@ import Lanes from '../../../components/visuals/Lanes.astro';
 Many sites offer the same content in a cleaner form than their web page: a JSON API, a feed, or structured data inside
 the page. An adapter is a small YAML file that tells EdgeFetch where that is and how to turn it into Markdown.
 
-EdgeFetch {{version}} comes with {{adapters}} adapters. Of these, {{platformAdapters}} recognize a platform, such as
-Shopify, Discourse or MediaWiki, on any domain. The [directory](/adapters/directory/) lists them all.
+In the {{adapterCheckedAt}} live sweep, **{{adapterWorks}} of {{adapters}}** adapters worked keyless out of the box (of which {{platformAdapters}} recognize a platform such as Shopify, Discourse or MediaWiki on any domain). The [directory](/adapters/directory/) lists them all with their live status.
 
 For example, `edgefetch scrape https://crates.io/crates/serde` reads the crates.io API instead of a page that needs
 JavaScript. To see which adapter handles an address:
@@ -46,7 +45,7 @@ To watch one work, open the [playground](/adapters/playground/).
 
 ## What to expect
 
-- An adapter file contains no code. It cannot read your keys or run commands.
+- Adapter definitions are declarative YAML manifests (no user-supplied scripts); a small set of vetted built-in Go parsers handle binary and feed formats. They cannot read your keys or run commands.
 - Its requests follow the same [politeness rules](/concepts/politeness/) as any other, including `robots.txt` for the API
   address.
 - If a site changes and the adapter finds nothing, EdgeFetch reads the ordinary page instead.
@@ -58,11 +57,11 @@ To watch one work, open the [playground](/adapters/playground/).
 | `pub` | {{auth.pub}} | A public API, feed or Markdown file |
 | `html` | {{auth.html}} | The page itself, often because `robots.txt` disallows the site's API |
 | `key` | {{auth.key}} | An official API that needs your key. Without one, the ordinary page is read. |
-| `page-key` | {{auth.page-key}} | An API that the page itself calls, with the public key found in the page |
-| not set | {{auth.unset}} | A public source without a key |
+| `page-key` | {{auth.page-key}} | An API that the page itself calls, with the public key found in the page (off by default). |
 
-To switch off `page-key` requests, pass `allowPageKeyTwins: false` in a call or set
-`EDGEFETCH_ALLOW_PAGE_KEY_TWINS=false` on the hub.
+More adapters declare `auth_mode: key` ({{auth.key}}) than require a key in the live sweep because those with a keyless HTML fallback still return content without credentials.
+
+`page-key` adapters are **off by default** and fall back to HTML/JSON-LD extraction unless you opt in with `allowPageKeyTwins: true` in a call or `EDGEFETCH_ALLOW_PAGE_KEY_TWINS=true` on the hub/node.
 
 ## Categories
 

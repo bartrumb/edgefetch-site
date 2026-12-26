@@ -63,8 +63,10 @@ web the power to do something you cannot undo.
   (`EDGEFETCH_ALLOW_UNAUTHENTICATED=1`). Use that only inside an isolated container network.
 - Each node can have its own token, bound to its name. A hub accepts a result only for a job that node holds.
 - Private results, collections and connected services are stored per user.
-- Credentials for connected MCP servers and provider keys are encrypted with `VAULT_MASTER_KEY`. `/admin` shows only a
-  fingerprint of them.
+- Credentials for connected MCP servers and provider keys are encrypted with `VAULT_MASTER_KEY` (AES-256-GCM via
+  HKDF-SHA256; AAD binds user ID, row ID, and origin to detect cross-user/cross-row substitution, not same-row snapshot
+  rollback). `VAULT_MASTER_KEY` must be high-entropy random bytes (`openssl rand -hex 32`), never a passphrase. `/admin`
+  shows only a fingerprint of them.
 - OAuth refresh tokens change on each use. Using an old one ends the grant.
 
 ## Adapters and dependencies
@@ -77,11 +79,10 @@ the Cloudflare hub has two at run time. [Releases are signed](/guides/verify-rel
 `robots.txt` is a courtesy to sites, not a protection for you. [Who can skip it](/concepts/politeness/#who-can-skip-robotstxt)
 is described with the politeness rules.
 
-## Browser extension
+## Tab Clipper extension
 
-The optional browser extension can act as a node. It sends no cookies, but a browser does not tell an extension which
-address a name resolved to, so it cannot check for private addresses the way a node does. It also does not read
-`robots.txt`.
+The optional Tab Clipper extension only posts the active tab you click to ingest to `/v1/ingest-tab` over HTTPS or
+loopback HTTP (it does not run as a remote worker node and sends no cookies).
 
 ## Report a vulnerability
 

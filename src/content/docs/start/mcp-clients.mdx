@@ -5,14 +5,14 @@ description: Use EdgeFetch from Claude Code, Claude Desktop, Cursor, Codex and o
 
 import Lanes from '../../../components/visuals/Lanes.astro';
 
-There are two ways to connect. A local server runs on your machine, needs no account and has five tools. A hub serves
-the full set over HTTP.
+There are two ways to connect. A local server runs on your machine, needs no account and has {{localTools}} tools. A hub serves
+the full set ({{cloudflareTools}} tools) over HTTP.
 
 <Lanes
   caption="Two ways to connect"
   lanes={[
     {
-      title: 'Local server', href: '#local-server', note: 'one person, no account, five tools',
+      title: 'Local server', href: '#local-server', note: 'one person, no account, {{localTools}} tools',
       steps: [
         { icon: 'agent', title: 'Your AI app', text: 'on your machine' },
         { icon: 'terminal', title: 'edgefetch mcp', text: 'started by the app' },
@@ -63,13 +63,14 @@ For any other client (**Claude Desktop**, **Codex**, **Windsurf**), add this to 
 { "mcpServers": { "edgefetch": { "command": "edgefetch", "args": ["mcp"] } } }
 ```
 
-The client starts `edgefetch mcp` itself, and nothing listens on a port. The tools are `scrape`, `map`, `fetch_url`,
-`fetch_batch` and `doctor`.
+The client starts `edgefetch mcp` itself, and nothing listens on a port. The {{localTools}} local tools are `scrape`,
+`extract`, `fetch_url`, `fetch_batch`, `map`, `read_artifact`, `search_artifact` and `doctor` (backed by a bounded
+16 MiB in-memory artifact store).
 
-With Docker instead of a binary, use this command:
+With Docker instead of a binary, use the lightweight image (no Chromium required):
 
 ```bash
-docker run -i --rm ghcr.io/bartrumb/edgefetch-agent:{{version}} mcp
+docker run -i --rm ghcr.io/bartrumb/edgefetch-agent:{{version}}-lite mcp
 ```
 
 The [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=edgefetch) entry

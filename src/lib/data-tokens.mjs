@@ -8,8 +8,11 @@ const values = {
   releaseDate: data.releaseDate,
   adapters: data.adapters,
   platformAdapters: data.platformAdapters,
+  adapterWorks: data.adapterStatus?.summary?.works ?? 0,
+  adapterCheckedAt: data.adapterStatus?.checkedAt ?? '',
   cloudflareTools: data.tools.cloudflare.length,
   goTools: data.tools.go.length,
+  localTools: data.tools.local.length,
 };
 for (const [name, count] of Object.entries(data.categories)) values[`category.${name}`] = count;
 for (const [name, count] of Object.entries(data.authModes)) values[`auth.${name}`] = count;

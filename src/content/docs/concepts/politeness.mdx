@@ -21,14 +21,13 @@ not collect training data.
 
 ## Who can skip robots.txt
 
-Someone who calls a tool or the API cannot turn the `robots.txt` check off. There are two exceptions, and both belong to
-the person who runs the software:
+Someone who calls a tool or the API cannot turn the `robots.txt` check off. The owner of a hub or node can list hosts
+they run or have permission to crawl: for those hosts, a request with `respectRobots: false` skips `robots.txt`, and each
+such fetch is recorded in the response's `trace` and in the hub's log. EdgeFetch does not check who owns the host.
 
-- The owner of a hub or node can list hosts they run or have permission to crawl. For those hosts, a request with
-  `respectRobots: false` skips `robots.txt`. Each such fetch is recorded in the response's `trace` and in the hub's log.
-  EdgeFetch does not check who owns the host.
-- The optional [browser extension](https://github.com/bartrumb/edgefetch/tree/v{{version}}/extensions/browser-clipper)
-  can act as a node. It does not read `robots.txt` at all. This mode is off until the user turns it on.
+The optional [Tab Clipper extension](https://github.com/bartrumb/edgefetch/tree/v{{version}}/extensions/browser-clipper)
+only sends the active browser tab you click to ingest to `/v1/ingest-tab` over HTTPS or loopback HTTP; it does not run as
+a remote worker node.
 
 To list your own sites, set `ROBOTS_BYPASS_HOSTS` on the hub or add them under **Settings** in `/admin`. The node needs
 the same hosts in `EDGEFETCH_ROBOTS_BYPASS_HOSTS` (the Home Assistant add-on calls it `robots_bypass_hosts`). Both accept
@@ -47,8 +46,8 @@ adapter uses, and for each page a browser opens.
 | 2xx | Parsed, up to 1 MiB, and cached for up to 24 hours |
 | 4xx other than 429 | Everything is allowed |
 | More than five redirects | Everything is allowed |
-| 429 or 5xx | Everything is disallowed for 60 seconds |
-| Timeout or network error | Allowed (only rules that arrived apply) |
+| 429, 5xx, or mid-stream read error | Everything is disallowed for 60 seconds |
+| Timeout (5 s tarpit deadline) | Complete lines already received apply |
 
 `Content-Signal: ai-input=no` is treated as a refusal for the user agents it applies to.
 

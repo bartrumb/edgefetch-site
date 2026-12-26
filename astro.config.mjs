@@ -26,7 +26,7 @@ export default defineConfig({
       starlight({
           title: 'EdgeFetch',
           description:
-              'Reads web pages for AI agents and returns clean Markdown or JSON. Runs on your own machine as a command-line tool, an MCP server or a hub.',
+              'Turn any public URL into clean Markdown or JSON for AI agents. Single static Go binary with CLI and local stdio MCP server (MIT).',
           social: [{ icon: 'github', label: 'GitHub', href: repo }],
           logo: { src: './src/assets/edgefetch-raven-mark.png', alt: 'EdgeFetch' },
           favicon: '/favicon.png',
@@ -36,15 +36,6 @@ export default defineConfig({
               Hero: './src/components/Hero.astro',
           },
           head: [
-              { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
-              { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' } },
-              {
-                  tag: 'link',
-                  attrs: {
-                      rel: 'stylesheet',
-                      href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap',
-                  },
-              },
               { tag: 'meta', attrs: { property: 'og:image', content: 'https://edgefetch.dev/og.png' } },
               { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
               { tag: 'meta', attrs: { name: 'theme-color', content: '#101c2c' } },
@@ -102,7 +93,6 @@ export default defineConfig({
                       { label: 'Contributing', slug: 'contributing' },
                       { label: 'Status, license, contact', slug: 'project' },
                       { label: 'Sponsor on GitHub', link: 'https://github.com/sponsors/bartrumb', attrs: { target: '_blank', rel: 'noopener' } },
-                      { label: 'Raven merch shop', link: 'https://merch.edgefetch.dev', attrs: { target: '_blank', rel: 'noopener' } },
                   ],
               },
           ],

@@ -1,12 +1,12 @@
 {
   "version": "2.9.23",
   "releaseDate": "December 26, 2026",
-  "adapters": 491,
+  "adapters": 492,
   "platformAdapters": 160,
   "adapterStatus": {
     "checkedAt": "2026-12-25",
     "summary": {
-      "works": 397,
+      "works": 398,
       "needs_key": 46,
       "blocked_by_site": 25,
       "robots": 11,
@@ -15,7 +15,7 @@
   },
   "categories": {
     "public-records": 120,
-    "developer": 85,
+    "developer": 86,
     "commerce-social": 189,
     "research-health": 45,
     "jobs": 28,
@@ -23,11 +23,10 @@
     "genai": 4
   },
   "authModes": {
-    "html": 111,
-    "pub": 206,
+    "html": 138,
+    "pub": 268,
     "key": 69,
-    "page-key": 17,
-    "unset": 88
+    "page-key": 17
   },
   "tools": {
     "cloudflare": [
@@ -79,6 +78,9 @@
       "fetch_url",
       "fetch_batch",
       "map",
+      "extract",
+      "read_artifact",
+      "search_artifact",
       "doctor"
     ]
   }

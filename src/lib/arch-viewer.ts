@@ -1,7 +1,7 @@
-// Interactive controller for EdgeFetch animated architecture blueprints:
-// - Pauses off-screen SVG SMIL + CSS dash animations via IntersectionObserver to save GPU/CPU.
-// - Respects prefers-reduced-motion, per-blueprint Pause/Play, and page-wide Pause/Play all.
-// - Provides a full-viewport <dialog> zoom & pan lightbox with keyboard navigation across blueprints.
+// Interactive controller for EdgeFetch architecture diagrams:
+// - Animations start paused by default; users opt in per diagram or page-wide.
+// - Syncs SVG data-theme with Starlight's light/dark toggle.
+// - Provides a full-viewport <dialog> zoom & pan lightbox with keyboard navigation.
 
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -19,23 +19,41 @@ interface CardState {
 }
 
 const cards: CardState[] = [];
-let globalPaused = false;
+let globalPaused = true;
+
+function currentTheme(): 'light' | 'dark' {
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+function setSvgMotion(svg: SVGSVGElement | null, paused: boolean) {
+  if (!svg) return;
+  svg.dataset.theme = currentTheme();
+  svg.classList.toggle('animate-flow', !paused);
+  try {
+    if (paused) {
+      svg.pauseAnimations();
+    } else {
+      svg.unpauseAnimations();
+      svg.querySelectorAll<SVGAnimationElement>('animateMotion[begin="indefinite"]').forEach((el) => {
+        if (!el.dataset.efStarted) {
+          el.dataset.efStarted = '1';
+          el.beginElement();
+        }
+      });
+    }
+  } catch {
+    // Some non-DOM SVG shims may not implement pauseAnimations/beginElement.
+  }
+}
 
 function syncCard(card: CardState) {
   const paused = calm.matches || globalPaused || card.userPaused || !card.onScreen;
   card.el.classList.toggle('is-paused', paused);
-  if (card.svg) {
-    try {
-      if (paused) card.svg.pauseAnimations();
-      else card.svg.unpauseAnimations();
-    } catch {
-      // Some non-DOM SVG shims may not implement pauseAnimations.
-    }
-  }
+  setSvgMotion(card.svg, paused);
   if (card.pauseBtn) {
     card.pauseBtn.hidden = calm.matches;
     const manualPaused = globalPaused || card.userPaused;
-    card.pauseBtn.textContent = manualPaused ? 'Play' : 'Pause';
+    card.pauseBtn.textContent = manualPaused ? 'Animate flow' : 'Pause';
     card.pauseBtn.setAttribute('aria-pressed', String(manualPaused));
   }
 }
@@ -43,7 +61,7 @@ function syncCard(card: CardState) {
 function syncGlobalButtons() {
   document.querySelectorAll<HTMLButtonElement>('[data-arch-pause-all]').forEach((btn) => {
     btn.hidden = calm.matches;
-    btn.textContent = globalPaused ? 'Play all motion' : 'Pause all motion';
+    btn.textContent = globalPaused ? 'Animate all flow' : 'Pause all flow';
     btn.setAttribute('aria-pressed', String(globalPaused));
   });
 }
@@ -61,13 +79,13 @@ function ensureDialog(): HTMLDialogElement {
   if (dialogEl) return dialogEl;
   const dlg = document.createElement('dialog');
   dlg.className = 'ef-arch-dialog';
-  dlg.setAttribute('aria-label', 'Interactive architecture blueprint viewer');
+  dlg.setAttribute('aria-label', 'Interactive architecture diagram viewer');
   dlg.innerHTML = `
     <div class="ef-arch-dlg__bar">
       <div class="ef-arch-dlg__id">
         <div class="ef-arch-dlg__nav" data-dlg-nav>
-          <button type="button" class="ef-arch-btn" data-dlg-prev aria-label="Previous blueprint" title="Previous blueprint (←)">← Prev</button>
-          <button type="button" class="ef-arch-btn" data-dlg-next aria-label="Next blueprint" title="Next blueprint (→)">Next →</button>
+          <button type="button" class="ef-arch-btn" data-dlg-prev aria-label="Previous diagram" title="Previous diagram (←)">← Prev</button>
+          <button type="button" class="ef-arch-btn" data-dlg-next aria-label="Next diagram" title="Next diagram (→)">Next →</button>
         </div>
         <span class="ef-arch-badge" data-dlg-num>01</span>
         <div class="ef-arch-dlg__titles">
@@ -93,7 +111,7 @@ function ensureDialog(): HTMLDialogElement {
       <div class="ef-arch-dlg__canvas" data-dlg-canvas></div>
     </div>
     <div class="ef-arch-dlg__foot">
-      <span>Drag to pan when zoomed · Ctrl+scroll to zoom · ← / → switch blueprints · Space pause · Esc close</span>
+      <span>Drag to pan when zoomed · Ctrl+scroll to zoom · ← / → switch diagrams · Space animate/pause · Esc close</span>
       <span class="ef-arch-dlg__scale" data-dlg-scale>Fit</span>
     </div>
   `;
@@ -205,18 +223,11 @@ function syncModalMotion() {
   if (!dialogEl) return;
   const paused = calm.matches || modalPaused;
   dialogEl.classList.toggle('is-paused', paused);
-  if (modalSvg) {
-    try {
-      if (paused) modalSvg.pauseAnimations();
-      else modalSvg.unpauseAnimations();
-    } catch {
-      // Ignore if unsupported.
-    }
-  }
+  setSvgMotion(modalSvg, paused);
   const btn = dialogEl.querySelector<HTMLButtonElement>('[data-dlg-pause]');
   if (btn) {
     btn.hidden = calm.matches;
-    btn.textContent = modalPaused ? 'Play' : 'Pause';
+    btn.textContent = modalPaused ? 'Animate flow' : 'Pause';
     btn.setAttribute('aria-pressed', String(modalPaused));
   }
 }
@@ -282,7 +293,7 @@ function renderModalBlueprint(index: number) {
   const nav = dialogEl.querySelector<HTMLElement>('[data-dlg-nav]')!;
   nav.hidden = cards.length <= 1;
 
-  dialogEl.querySelector<HTMLElement>('[data-dlg-num]')!.textContent = `BLUEPRINT ${card.num}`;
+  dialogEl.querySelector<HTMLElement>('[data-dlg-num]')!.textContent = `DIAGRAM ${card.num}`;
   dialogEl.querySelector<HTMLElement>('[data-dlg-title]')!.textContent = card.title;
   dialogEl.querySelector<HTMLElement>('[data-dlg-summary]')!.textContent = card.summary;
   const rawLink = dialogEl.querySelector<HTMLAnchorElement>('[data-dlg-raw]')!;
@@ -407,6 +418,13 @@ function initArchViewer() {
     syncGlobalButtons();
     syncModalMotion();
   });
+
+  new MutationObserver(() => {
+    cards.forEach((c) => {
+      if (c.svg) c.svg.dataset.theme = currentTheme();
+    });
+    if (modalSvg) modalSvg.dataset.theme = currentTheme();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   syncGlobalButtons();
 }
