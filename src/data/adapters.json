@@ -1,11 +1,19 @@
 {
  "count": 491,
+ "statusCheckedAt": "2026-12-25",
+ "statusSummary": {
+  "works": 397,
+  "needs_key": 46,
+  "blocked_by_site": 25,
+  "robots": 11,
+  "broken": 12
+ },
  "adapters": [
   {
    "id": "aftership-tracking-page",
    "name": "AfterShip Order Tracking Pages",
    "category": "commerce-social",
-   "description": "Extracts hydrated AfterShip tracking portals and shipment checkpoints while enforcing strict_robots for *.aftership.com and rejecting Cloudflare/empty shells.",
+   "description": "Extracts hydrated AfterShip tracking portals containing active shipment checkpoints (empty lookup forms and Cloudflare/empty shells are rejected; enforces strict_robots for *.aftership.com).",
    "domains": [
     "*.aftership.com",
     "www.aftership.com"
@@ -16,6 +24,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "broken",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/aftership-tracking-page/adapter.yaml",
    "formatters": []
   },
@@ -33,6 +43,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/appfolio-listings/adapter.yaml",
    "formatters": []
   },
@@ -52,6 +64,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/podcasts-apple-lookup/adapter.yaml",
    "formatters": []
   },
@@ -69,6 +83,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/arc-xp/adapter.yaml",
    "formatters": []
   },
@@ -87,6 +103,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/ap-news/adapter.yaml",
    "formatters": []
   },
@@ -108,6 +126,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/association-ams-pack/adapter.yaml",
    "formatters": []
   },
@@ -126,6 +146,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/auto-dealer-inventory/adapter.yaml",
    "formatters": []
   },
@@ -151,6 +173,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/auto-parts-fitment/adapter.yaml",
    "formatters": []
   },
@@ -172,6 +196,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/back-market-swappa/adapter.yaml",
    "formatters": []
   },
@@ -192,6 +218,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bandcamp/adapter.yaml",
    "formatters": []
   },
@@ -210,6 +238,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/batavus/adapter.yaml",
    "formatters": []
   },
@@ -228,6 +258,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bazaarvoice/adapter.yaml",
    "formatters": []
   },
@@ -249,6 +281,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bentobox/adapter.yaml",
    "formatters": []
   },
@@ -269,6 +303,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bestbuy/adapter.yaml",
    "formatters": []
   },
@@ -287,6 +323,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bbb/adapter.yaml",
    "formatters": []
   },
@@ -306,6 +344,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bicycle-blue-book/adapter.yaml",
    "formatters": []
   },
@@ -331,6 +371,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bicycle-brake-docs/adapter.yaml",
    "formatters": []
   },
@@ -350,6 +392,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bicycleretailer/adapter.yaml",
    "formatters": []
   },
@@ -381,6 +425,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bicycle-tire-specs/adapter.yaml",
    "formatters": []
   },
@@ -406,6 +452,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/wheel-hub-specs/adapter.yaml",
    "formatters": []
   },
@@ -424,6 +472,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/big-cartel/adapter.yaml",
    "formatters": []
   },
@@ -444,6 +494,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": false,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bigcommerce-store/adapter.yaml",
    "formatters": [
     {
@@ -474,6 +526,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bikereg-usacycling/adapter.yaml",
    "formatters": []
   },
@@ -491,6 +545,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bloomreach-discovery/adapter.yaml",
    "formatters": []
   },
@@ -509,6 +565,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bluesky-thread/adapter.yaml",
    "formatters": []
   },
@@ -516,7 +574,7 @@
    "id": "branded-tracking-pack",
    "name": "Branded Tracking Pack (Narvar / Route / ParcelPanel)",
    "category": "commerce-social",
-   "description": "Extracts hydrated Narvar, ParcelPanel, Route, Malomo, and Wonderment tracking pages while strictly rejecting empty CSR shells such as unhydrated Route pages.",
+   "description": "Extracts hydrated Narvar, ParcelPanel, Route, Malomo, and Wonderment tracking pages containing active shipment checkpoints while rejecting empty lookup forms and unhydrated CSR shells.",
    "domains": [
     "*.narvar.com",
     "tracking.route.com"
@@ -527,6 +585,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "broken",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/branded-tracking-pack/adapter.yaml",
    "formatters": []
   },
@@ -546,6 +606,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/brightcove/adapter.yaml",
    "formatters": []
   },
@@ -564,6 +626,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/brightspot/adapter.yaml",
    "formatters": []
   },
@@ -583,6 +647,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/bumm-de/adapter.yaml",
    "formatters": []
   },
@@ -608,6 +674,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/cargo-ebike-oems/adapter.yaml",
    "formatters": []
   },
@@ -629,6 +697,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/chairish-1stdibs/adapter.yaml",
    "formatters": []
   },
@@ -650,6 +720,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "broken",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/chambermaster-growthzone/adapter.yaml",
    "formatters": []
   },
@@ -670,6 +742,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/classic-forum-pack/adapter.yaml",
    "formatters": []
   },
@@ -692,6 +766,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/company-newsrooms/adapter.yaml",
    "formatters": []
   },
@@ -709,6 +785,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/constructor-io/adapter.yaml",
    "formatters": []
   },
@@ -732,6 +810,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/costco-sams-club/adapter.yaml",
    "formatters": []
   },
@@ -757,6 +837,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/local-classifieds-marketplaces/adapter.yaml",
    "formatters": []
   },
@@ -778,6 +860,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "robots",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/dealer-locator-pack/adapter.yaml",
    "formatters": []
   },
@@ -796,6 +880,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/dev-to/adapter.yaml",
    "formatters": []
   },
@@ -819,6 +905,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "broken",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/dining-reservations/adapter.yaml",
    "formatters": []
   },
@@ -826,7 +914,7 @@
    "id": "discogs",
    "name": "Discogs Music Database & Marketplace",
    "category": "commerce-social",
-   "description": "Public and optionally keyed Discogs REST API adapter for releases, masters, artists, labels, and catalog search, with www.discogs.com HTML fallback and Cloudflare challenge rejection.",
+   "description": "Discogs REST API adapter for releases, masters, artists, labels, and catalog search (DISCOGS_TOKEN required when unauthenticated API/HTML requests receive 401 or Cloudflare challenges).",
    "domains": [
     "api.discogs.com",
     "www.discogs.com",
@@ -839,6 +927,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/discogs/adapter.yaml",
    "formatters": []
   },
@@ -859,6 +949,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/discourse-topic/adapter.yaml",
    "formatters": []
   },
@@ -887,6 +979,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/ebike-drive-systems/adapter.yaml",
    "formatters": []
   },
@@ -894,7 +988,7 @@
    "id": "ebay",
    "name": "eBay Official Browse API",
    "category": "commerce-social",
-   "description": "Extracts eBay item pricing, condition, MPN, strict GTIN, and search summaries via the official eBay Browse API.",
+   "description": "Extracts eBay item pricing, condition, MPN, strict GTIN, and search summaries via the official eBay Browse API (requires EBAY_BEARER_TOKEN; unauthenticated storefront HTML is blocked).",
    "domains": [
     "ebay.com",
     "www.ebay.com",
@@ -907,6 +1001,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/ebay/adapter.yaml",
    "formatters": []
   },
@@ -925,6 +1021,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/ecwid/adapter.yaml",
    "formatters": []
   },
@@ -932,7 +1030,7 @@
    "id": "etsy",
    "name": "Etsy Open API v3",
    "category": "commerce-social",
-   "description": "Extracts Etsy listing title, converted price, SKU, quantity, state, and shop search results via the official Etsy Open API v3.",
+   "description": "Extracts Etsy listing title, converted price, SKU, quantity, state, and shop search results via the official Etsy Open API v3 (requires ETSY_API_KEY; unauthenticated storefront HTML is blocked).",
    "domains": [
     "etsy.com",
     "www.etsy.com",
@@ -945,6 +1043,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/etsy/adapter.yaml",
    "formatters": []
   },
@@ -965,6 +1065,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/eventbrite/adapter.yaml",
    "formatters": []
   },
@@ -985,6 +1087,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/farcaster-hub/adapter.yaml",
    "formatters": []
   },
@@ -1005,6 +1109,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/fediverse-pack/adapter.yaml",
    "formatters": []
   },
@@ -1023,6 +1129,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/foursquare-places/adapter.yaml",
    "formatters": []
   },
@@ -1046,6 +1154,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/qbp-frame-brands/adapter.yaml",
    "formatters": []
   },
@@ -1073,6 +1183,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/gannett-usatoday-network/adapter.yaml",
    "formatters": []
   },
@@ -1098,6 +1210,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/genius-lyrics/adapter.yaml",
    "formatters": []
   },
@@ -1118,6 +1232,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/geometrygeeks-99spokes/adapter.yaml",
    "formatters": []
   },
@@ -1141,6 +1257,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/giant-liv-bikes/adapter.yaml",
    "formatters": []
   },
@@ -1160,6 +1278,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/goodreads/adapter.yaml",
    "formatters": []
   },
@@ -1179,6 +1299,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/google-my-maps-kml/adapter.yaml",
    "formatters": []
   },
@@ -1197,6 +1319,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/google-places/adapter.yaml",
    "formatters": []
   },
@@ -1214,6 +1338,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/google-shopping-feed/adapter.yaml",
    "formatters": []
   },
@@ -1234,6 +1360,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/gorgias-reamaze/adapter.yaml",
    "formatters": []
   },
@@ -1256,6 +1384,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/gs1-us-datahub/adapter.yaml",
    "formatters": []
   },
@@ -1282,6 +1412,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/creator-digital-stores/adapter.yaml",
    "formatters": []
   },
@@ -1299,6 +1431,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/hackernews/adapter.yaml",
    "formatters": []
   },
@@ -1319,6 +1453,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/hardware-farm-specs/adapter.yaml",
    "formatters": []
   },
@@ -1336,6 +1472,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/hcl-websphere-commerce/adapter.yaml",
    "formatters": []
   },
@@ -1355,6 +1493,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/headless-commerce/adapter.yaml",
    "formatters": []
   },
@@ -1376,6 +1516,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/home-depot-lowes/adapter.yaml",
    "formatters": []
   },
@@ -1396,6 +1538,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/idx-broker-showcase/adapter.yaml",
    "formatters": []
   },
@@ -1416,6 +1560,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/igdb/adapter.yaml",
    "formatters": []
   },
@@ -1436,6 +1582,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/imdb-datasets/adapter.yaml",
    "formatters": []
   },
@@ -1455,6 +1603,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/judge-me/adapter.yaml",
    "formatters": []
   },
@@ -1474,6 +1624,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/jwplayer/adapter.yaml",
    "formatters": []
   },
@@ -1492,6 +1644,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/kalkhoff-bikes/adapter.yaml",
    "formatters": []
   },
@@ -1512,6 +1666,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/klaviyo-attentive-forms/adapter.yaml",
    "formatters": []
   },
@@ -1529,6 +1685,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/klevu/adapter.yaml",
    "formatters": []
   },
@@ -1549,6 +1707,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/kroger/adapter.yaml",
    "formatters": []
   },
@@ -1569,6 +1729,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/legacy-cart/adapter.yaml",
    "formatters": []
   },
@@ -1590,6 +1752,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/lemmy/adapter.yaml",
    "formatters": []
   },
@@ -1608,6 +1772,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/lightspeed-ecom/adapter.yaml",
    "formatters": []
   },
@@ -1626,6 +1792,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/litespeed/adapter.yaml",
    "formatters": []
   },
@@ -1643,6 +1811,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "robots",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/lobsters/adapter.yaml",
    "formatters": []
   },
@@ -1661,6 +1831,8 @@
    "kind": "html",
    "engine": true,
    "pureData": false,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/shopware-magento/adapter.yaml",
    "formatters": [
     {
@@ -1688,6 +1860,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/mastodon-status/adapter.yaml",
    "formatters": []
   },
@@ -1706,6 +1880,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/medium/adapter.yaml",
    "formatters": []
   },
@@ -1724,6 +1900,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/medusa/adapter.yaml",
    "formatters": []
   },
@@ -1747,6 +1925,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/meetup-luma/adapter.yaml",
    "formatters": []
   },
@@ -1772,6 +1952,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/peer-resale-fashion/adapter.yaml",
    "formatters": []
   },
@@ -1794,6 +1976,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/threads-api/adapter.yaml",
    "formatters": []
   },
@@ -1814,6 +1998,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/mlb-statsapi/adapter.yaml",
    "formatters": []
   },
@@ -1834,6 +2020,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/modern-community-pack/adapter.yaml",
    "formatters": []
   },
@@ -1861,6 +2049,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/mtb-geometry-brands/adapter.yaml",
    "formatters": []
   },
@@ -1883,6 +2073,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/multifamily-portals/adapter.yaml",
    "formatters": []
   },
@@ -1902,6 +2094,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/musicbrainz-coverart/adapter.yaml",
    "formatters": []
   },
@@ -1928,6 +2122,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/ncaa-espn/adapter.yaml",
    "formatters": []
   },
@@ -1948,6 +2144,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/nyt-api/adapter.yaml",
    "formatters": []
   },
@@ -1969,6 +2167,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/newsletter-archives/adapter.yaml",
    "formatters": []
   },
@@ -1992,6 +2192,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/newswire-pack/adapter.yaml",
    "formatters": []
   },
@@ -2012,6 +2214,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/nhl-api/adapter.yaml",
    "formatters": []
   },
@@ -2034,6 +2238,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/nostr-relays/adapter.yaml",
    "formatters": []
   },
@@ -2057,6 +2263,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/npr-pbs/adapter.yaml",
    "formatters": []
   },
@@ -2078,6 +2286,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/carrier-tracking-official/adapter.yaml",
    "formatters": []
   },
@@ -2095,6 +2305,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/okendo/adapter.yaml",
    "formatters": []
   },
@@ -2114,6 +2326,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/openfoodfacts/adapter.yaml",
    "formatters": []
   },
@@ -2136,6 +2350,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/open-icecat/adapter.yaml",
    "formatters": []
   },
@@ -2155,6 +2371,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "robots",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/open-product-wikidata-gtin/adapter.yaml",
    "formatters": []
   },
@@ -2173,6 +2391,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/oracle-commerce/adapter.yaml",
    "formatters": []
   },
@@ -2196,6 +2416,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/outdoor-retail-specs/adapter.yaml",
    "formatters": []
   },
@@ -2215,6 +2437,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/patreon-public/adapter.yaml",
    "formatters": []
   },
@@ -2235,6 +2459,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/peertube/adapter.yaml",
    "formatters": []
   },
@@ -2254,6 +2480,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/pinkbike-buysell/adapter.yaml",
    "formatters": []
   },
@@ -2274,6 +2502,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/podcast-index/adapter.yaml",
    "formatters": []
   },
@@ -2293,6 +2523,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "broken",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/popmenu/adapter.yaml",
    "formatters": []
   },
@@ -2311,6 +2543,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/powerreviews/adapter.yaml",
    "formatters": []
   },
@@ -2328,6 +2562,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/prestashop/adapter.yaml",
    "formatters": []
   },
@@ -2348,6 +2584,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/product-hunt/adapter.yaml",
    "formatters": []
   },
@@ -2368,6 +2606,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/pm-listing-widgets/adapter.yaml",
    "formatters": []
   },
@@ -2389,6 +2629,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/public-booking/adapter.yaml",
    "formatters": []
   },
@@ -2413,6 +2655,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/public-forms/adapter.yaml",
    "formatters": []
   },
@@ -2437,6 +2681,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/public-share-links/adapter.yaml",
    "formatters": []
   },
@@ -2462,6 +2708,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/race-results-pack/adapter.yaml",
    "formatters": []
   },
@@ -2482,6 +2730,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/rebuy-searchanise/adapter.yaml",
    "formatters": []
   },
@@ -2499,6 +2749,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/recharge-bold-subscriptions/adapter.yaml",
    "formatters": []
   },
@@ -2517,6 +2769,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "robots",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/reddit-thread/adapter.yaml",
    "formatters": []
   },
@@ -2537,6 +2791,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/reverb/adapter.yaml",
    "formatters": []
   },
@@ -2559,6 +2815,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/rumble-odysee/adapter.yaml",
    "formatters": []
   },
@@ -2578,6 +2836,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/runsignup/adapter.yaml",
    "formatters": []
   },
@@ -2596,6 +2856,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/saleor/adapter.yaml",
    "formatters": []
   },
@@ -2608,11 +2870,13 @@
     "www.demandware.com"
    ],
    "examples": [
-    "https://www.demandware.com/product/sample"
+    "https://www.underarmour.com/en-us/p/ua_unstoppable_mens_cargo_pants/1390256.html"
    ],
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/sfcc-demandware/adapter.yaml",
    "formatters": []
   },
@@ -2630,6 +2894,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/sap-commerce-occ/adapter.yaml",
    "formatters": []
   },
@@ -2650,6 +2916,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/schema-event/adapter.yaml",
    "formatters": []
   },
@@ -2669,6 +2937,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/schema-localbusiness/adapter.yaml",
    "formatters": []
   },
@@ -2688,6 +2958,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/schema-recipe/adapter.yaml",
    "formatters": []
   },
@@ -2705,6 +2977,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/schema-menu/adapter.yaml",
    "formatters": []
   },
@@ -2722,6 +2996,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/schema-vehicle/adapter.yaml",
    "formatters": []
   },
@@ -2742,6 +3018,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/small-search/adapter.yaml",
    "formatters": []
   },
@@ -2760,6 +3038,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/searchspring/adapter.yaml",
    "formatters": []
   },
@@ -2767,7 +3047,7 @@
    "id": "setlist-lastfm",
    "name": "Setlist.fm & Last.fm Music Metadata",
    "category": "commerce-social",
-   "description": "Official keyed Setlist.fm REST 1.0 (SETLISTFM_API_KEY) and Last.fm Audioscrobbler 2.0 (LASTFM_API_KEY) adapters plus Setlist.fm / Last.fm SSR HTML extraction with Fastly challenge rejection.",
+   "description": "Official keyed Setlist.fm REST 1.0 (SETLISTFM_API_KEY) and Last.fm Audioscrobbler 2.0 (LASTFM_API_KEY) adapters plus SSR HTML extraction (API keys required when unauthenticated HTML hits WAF challenges).",
    "domains": [
     "api.setlist.fm",
     "www.setlist.fm",
@@ -2783,6 +3063,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/setlist-lastfm/adapter.yaml",
    "formatters": []
   },
@@ -2801,6 +3083,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/shopify-filter-apps/adapter.yaml",
    "formatters": []
   },
@@ -2818,6 +3102,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/shopify-hydrogen/adapter.yaml",
    "formatters": []
   },
@@ -2837,6 +3123,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/shopify-storefront-graphql/adapter.yaml",
    "formatters": []
   },
@@ -2855,6 +3143,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/shopify/adapter.yaml",
    "formatters": []
   },
@@ -2876,6 +3166,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/slide-decks/adapter.yaml",
    "formatters": []
   },
@@ -2893,6 +3185,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/smartetailing/adapter.yaml",
    "formatters": []
   },
@@ -2911,6 +3205,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/specialized/adapter.yaml",
    "formatters": []
   },
@@ -2930,6 +3226,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/spotify-web-api/adapter.yaml",
    "formatters": []
   },
@@ -2949,6 +3247,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/spree-solidus/adapter.yaml",
    "formatters": []
   },
@@ -2967,6 +3267,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/square-toast-menu/adapter.yaml",
    "formatters": []
   },
@@ -2984,6 +3286,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/square-online/adapter.yaml",
    "formatters": []
   },
@@ -3001,6 +3305,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/squarespace-commerce/adapter.yaml",
    "formatters": []
   },
@@ -3020,6 +3326,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/sram-models/adapter.yaml",
    "formatters": []
   },
@@ -3040,6 +3348,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/stamped-loox-junip/adapter.yaml",
    "formatters": []
   },
@@ -3059,6 +3369,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/steam-store/adapter.yaml",
    "formatters": []
   },
@@ -3077,6 +3389,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/stockist/adapter.yaml",
    "formatters": []
   },
@@ -3097,6 +3411,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/product-feed-discovery/adapter.yaml",
    "formatters": []
   },
@@ -3115,6 +3431,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/storemapper/adapter.yaml",
    "formatters": []
   },
@@ -3133,6 +3451,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/storerocket/adapter.yaml",
    "formatters": []
   },
@@ -3152,6 +3472,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/strava-segments/adapter.yaml",
    "formatters": []
   },
@@ -3172,6 +3494,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/substack-notes-beehiiv/adapter.yaml",
    "formatters": []
   },
@@ -3197,6 +3521,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/suspension-cockpit-compat/adapter.yaml",
    "formatters": []
   },
@@ -3216,6 +3542,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/target/adapter.yaml",
    "formatters": []
   },
@@ -3236,6 +3564,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/tmdb/adapter.yaml",
    "formatters": []
   },
@@ -3257,6 +3587,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/used-bikes-shopify/adapter.yaml",
    "formatters": []
   },
@@ -3277,6 +3609,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/ticketmaster-discovery/adapter.yaml",
    "formatters": []
   },
@@ -3294,6 +3628,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/townnews-blox/adapter.yaml",
    "formatters": []
   },
@@ -3312,6 +3648,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/tq-ebike/adapter.yaml",
    "formatters": []
   },
@@ -3333,6 +3671,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/trailforks-mtb-project/adapter.yaml",
    "formatters": []
   },
@@ -3351,6 +3691,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "robots",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/trustpilot/adapter.yaml",
    "formatters": []
   },
@@ -3370,6 +3712,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/tumblr/adapter.yaml",
    "formatters": []
   },
@@ -3390,6 +3734,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/tvmaze/adapter.yaml",
    "formatters": []
   },
@@ -3413,6 +3759,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/twitch-kick/adapter.yaml",
    "formatters": []
   },
@@ -3436,6 +3784,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/upcitemdb-barcodelookup/adapter.yaml",
    "formatters": []
   },
@@ -3462,6 +3812,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/us-ebike-oems/adapter.yaml",
    "formatters": []
   },
@@ -3485,6 +3837,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/electronics-retail-specs/adapter.yaml",
    "formatters": []
   },
@@ -3506,6 +3860,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/home-goods-jsonld/adapter.yaml",
    "formatters": []
   },
@@ -3526,6 +3882,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/vanilla-forums/adapter.yaml",
    "formatters": []
   },
@@ -3546,6 +3904,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/vimeo/adapter.yaml",
    "formatters": []
   },
@@ -3563,6 +3923,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/vtex/adapter.yaml",
    "formatters": []
   },
@@ -3583,6 +3945,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/walmart/adapter.yaml",
    "formatters": []
   },
@@ -3601,6 +3965,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/mediawiki/adapter.yaml",
    "formatters": []
   },
@@ -3621,6 +3987,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/wild-apricot/adapter.yaml",
    "formatters": []
   },
@@ -3643,6 +4011,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/wistia/adapter.yaml",
    "formatters": []
   },
@@ -3655,11 +4025,13 @@
     "www.vivietmargot.com"
    ],
    "examples": [
-    "https://www.vivietmargot.com/product-page/bon-appetit-linen-napkin-lin-bleu"
+    "https://www.vivietmargot.com/product-page/artisan-wicker-cutlery-tray"
    ],
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/wix-stores/adapter.yaml",
    "formatters": []
   },
@@ -3677,6 +4049,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/woocommerce/adapter.yaml",
    "formatters": []
   },
@@ -3697,6 +4071,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/wordpress-vip-newspack/adapter.yaml",
    "formatters": []
   },
@@ -3718,6 +4094,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/xenforo-thread/adapter.yaml",
    "formatters": []
   },
@@ -3736,6 +4114,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/yelp-fusion/adapter.yaml",
    "formatters": []
   },
@@ -3755,6 +4135,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/yext-locator/adapter.yaml",
    "formatters": []
   },
@@ -3773,6 +4155,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/yotpo/adapter.yaml",
    "formatters": []
   },
@@ -3791,6 +4175,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/commerce-social/youtube-data-api/adapter.yaml",
    "formatters": []
   },
@@ -3809,6 +4195,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/aem/adapter.yaml",
    "formatters": []
   },
@@ -3816,7 +4204,7 @@
    "id": "algolia",
    "name": "Algolia On-Site Search",
    "category": "developer",
-   "description": "Opt-in page-key adapter for Algolia search index JSON twins; defaults OFF and falls back cleanly to HTML/JSON-LD when disabled.",
+   "description": "Opt-in page-key adapter for Algolia search index JSON twins (requires allowPageKeyTwins and valid app credentials; unauthenticated endpoints return 403 and fall back cleanly to HTML/JSON-LD).",
    "domains": [
     "latency-dsn.algolia.net"
    ],
@@ -3826,6 +4214,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/algolia/adapter.yaml",
    "formatters": []
   },
@@ -3846,6 +4236,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/ansible-puppet-forge/adapter.yaml",
    "formatters": []
   },
@@ -3867,6 +4259,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": false,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/api-docs-portals/adapter.yaml",
    "formatters": [
     {
@@ -3894,6 +4288,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": false,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/apis-guru/adapter.yaml",
    "formatters": [
     {
@@ -3919,6 +4315,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/apple-app-store/adapter.yaml",
    "formatters": []
   },
@@ -3937,6 +4335,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/artifact-hub/adapter.yaml",
    "formatters": []
   },
@@ -3957,6 +4357,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/atlassian-statuspage/adapter.yaml",
    "formatters": []
   },
@@ -3976,6 +4378,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/bgp-asn/adapter.yaml",
    "formatters": []
   },
@@ -3995,6 +4399,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/bitbucket-cloud/adapter.yaml",
    "formatters": []
   },
@@ -4013,6 +4419,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/bosch-ebike-help/adapter.yaml",
    "formatters": []
   },
@@ -4032,6 +4440,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/bugzilla/adapter.yaml",
    "formatters": []
   },
@@ -4051,6 +4461,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/bundlephobia-packagephobia/adapter.yaml",
    "formatters": []
   },
@@ -4069,6 +4481,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/certificate-transparency/adapter.yaml",
    "formatters": []
   },
@@ -4091,6 +4505,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/changelog-roadmap-pack/adapter.yaml",
    "formatters": []
   },
@@ -4109,6 +4525,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/cisa-advisories-ics/adapter.yaml",
    "formatters": []
   },
@@ -4127,6 +4545,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/cisa-kev/adapter.yaml",
    "formatters": []
   },
@@ -4149,6 +4569,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/mcp-directories/adapter.yaml",
    "formatters": []
   },
@@ -4168,6 +4590,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/confluence-public/adapter.yaml",
    "formatters": []
   },
@@ -4175,7 +4599,7 @@
    "id": "coveo",
    "name": "Coveo Cloud Search",
    "category": "developer",
-   "description": "Opt-in page-key adapter for Coveo /rest/search/v2 endpoints; honors robots.txt Allow /rest/search and defaults OFF.",
+   "description": "Opt-in page-key adapter for Coveo /rest/search/v2 endpoints (requires allowPageKeyTwins and a valid access token; expired or missing tokens return 401; honors robots.txt Allow /rest/search).",
    "domains": [
     "platform.cloud.coveo.com"
    ],
@@ -4185,6 +4609,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/coveo/adapter.yaml",
    "formatters": []
   },
@@ -4204,6 +4630,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/cve-org/adapter.yaml",
    "formatters": []
   },
@@ -4222,6 +4650,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/docker-hub/adapter.yaml",
    "formatters": []
   },
@@ -4244,6 +4674,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/edge-cloud-changelogs/adapter.yaml",
    "formatters": []
   },
@@ -4262,6 +4694,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/endoflife-date/adapter.yaml",
    "formatters": []
   },
@@ -4281,6 +4715,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/exploit-db/adapter.yaml",
    "formatters": []
   },
@@ -4300,6 +4736,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/browser-addons-amo-cws/adapter.yaml",
    "formatters": []
   },
@@ -4317,6 +4755,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/first-epss/adapter.yaml",
    "formatters": []
   },
@@ -4337,6 +4777,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/fox-ridefox/adapter.yaml",
    "formatters": []
   },
@@ -4355,6 +4797,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/freshdesk-portal/adapter.yaml",
    "formatters": []
   },
@@ -4374,6 +4818,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/gerrit/adapter.yaml",
    "formatters": []
   },
@@ -4391,6 +4837,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/github-gist/adapter.yaml",
    "formatters": []
   },
@@ -4412,6 +4860,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/gitlab-forgejo/adapter.yaml",
    "formatters": []
   },
@@ -4429,6 +4879,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/pkg-go-dev/adapter.yaml",
    "formatters": []
   },
@@ -4446,6 +4898,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/google-play/adapter.yaml",
    "formatters": []
   },
@@ -4473,6 +4927,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/headless-cms-delivery/adapter.yaml",
    "formatters": []
   },
@@ -4491,6 +4947,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/helpscout-docs/adapter.yaml",
    "formatters": []
   },
@@ -4509,6 +4967,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/hex-pm/adapter.yaml",
    "formatters": []
   },
@@ -4527,6 +4987,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/homebrew-formulae/adapter.yaml",
    "formatters": []
   },
@@ -4546,6 +5008,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/hubspot-cms/adapter.yaml",
    "formatters": []
   },
@@ -4566,6 +5030,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/ietf-rfc/adapter.yaml",
    "formatters": []
   },
@@ -4585,6 +5051,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/ifixit/adapter.yaml",
    "formatters": []
   },
@@ -4604,6 +5072,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/intercom-help/adapter.yaml",
    "formatters": []
   },
@@ -4623,6 +5093,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/javadoc-dokka/adapter.yaml",
    "formatters": []
   },
@@ -4642,6 +5114,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/jira-public/adapter.yaml",
    "formatters": []
   },
@@ -4659,6 +5133,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "broken",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/jsr-io/adapter.yaml",
    "formatters": []
   },
@@ -4678,6 +5154,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/kaggle/adapter.yaml",
    "formatters": []
   },
@@ -4698,6 +5176,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/kb-platform-pack/adapter.yaml",
    "formatters": []
   },
@@ -4710,12 +5190,13 @@
     "community.qlik.com"
    ],
    "examples": [
-    "https://community.qlik.com/t5/Product-Innovation/AI-Without-Context-Is-Guessing-With-Confidence-Our-October-Qlik/ba-p/2560737",
-    "https://community.qlik.com/api/2.0/messages/2560737"
+    "https://community.cisco.com/t5/network-platform-api/cisco-dnac-api-get-device-limited-to-first-500/td-p/4657943"
    ],
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/khoros-lithium/adapter.yaml",
    "formatters": []
   },
@@ -4738,6 +5219,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/lang-registry-pack/adapter.yaml",
    "formatters": []
   },
@@ -4755,6 +5238,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/libraries-io/adapter.yaml",
    "formatters": []
   },
@@ -4773,6 +5258,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/maven-central/adapter.yaml",
    "formatters": []
   },
@@ -4792,6 +5279,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": false,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/mitre-attack/adapter.yaml",
    "formatters": [
     {
@@ -4820,6 +5309,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/mitre-cwe-capec/adapter.yaml",
    "formatters": []
   },
@@ -4838,6 +5329,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/nist-nvd/adapter.yaml",
    "formatters": []
   },
@@ -4855,6 +5348,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": false,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/notion-public-site/adapter.yaml",
    "formatters": [
     {
@@ -4889,6 +5384,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/npm-registry/adapter.yaml",
    "formatters": []
   },
@@ -4908,6 +5405,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/nuget-gallery/adapter.yaml",
    "formatters": []
   },
@@ -4925,6 +5424,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/mcp-registry/adapter.yaml",
    "formatters": []
   },
@@ -4943,6 +5444,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "robots",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/deps-dev/adapter.yaml",
    "formatters": []
   },
@@ -4967,6 +5470,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/os-package-pack/adapter.yaml",
    "formatters": []
   },
@@ -4987,6 +5492,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/osv-ghsa/adapter.yaml",
    "formatters": []
   },
@@ -5005,6 +5512,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/packagist/adapter.yaml",
    "formatters": []
   },
@@ -5024,6 +5533,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/park-tool/adapter.yaml",
    "formatters": []
   },
@@ -5042,6 +5553,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/pypi-project/adapter.yaml",
    "formatters": []
   },
@@ -5068,6 +5581,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/rdap/adapter.yaml",
    "formatters": []
   },
@@ -5088,6 +5603,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/readthedocs-sphinx/adapter.yaml",
    "formatters": []
   },
@@ -5106,6 +5623,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "robots",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/repology/adapter.yaml",
    "formatters": []
   },
@@ -5124,6 +5643,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/security-txt/adapter.yaml",
    "formatters": []
   },
@@ -5142,6 +5663,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/rubygems/adapter.yaml",
    "formatters": []
   },
@@ -5160,6 +5683,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/crates-io/adapter.yaml",
    "formatters": []
   },
@@ -5178,6 +5703,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/docs-rs/adapter.yaml",
    "formatters": []
   },
@@ -5196,6 +5723,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/salesforce-knowledge/adapter.yaml",
    "formatters": []
   },
@@ -5215,6 +5744,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/schema-software-app/adapter.yaml",
    "formatters": []
   },
@@ -5232,6 +5763,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/servicenow-kb/adapter.yaml",
    "formatters": []
   },
@@ -5252,6 +5785,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/sourceforge-launchpad/adapter.yaml",
    "formatters": []
   },
@@ -5264,11 +5799,13 @@
     "support.specialized.com"
    ],
    "examples": [
-    "https://support.specialized.com/kb/sp_en-us/home"
+    "https://support.specialized.com/kb/sp_en-us/content/ECV3-4551/Specialized-App-Connection-Issues"
    ],
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "broken",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/specialized-turbo-support/adapter.yaml",
    "formatters": []
   },
@@ -5286,6 +5823,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/sram-docs/adapter.yaml",
    "formatters": []
   },
@@ -5310,6 +5849,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/stackexchange-qa/adapter.yaml",
    "formatters": []
   },
@@ -5333,6 +5874,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/status-page-pack/adapter.yaml",
    "formatters": []
   },
@@ -5351,6 +5894,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/terraform-registry/adapter.yaml",
    "formatters": []
   },
@@ -5370,6 +5915,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/vendor-csaf/adapter.yaml",
    "formatters": []
   },
@@ -5389,6 +5936,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/vscode-open-vsx/adapter.yaml",
    "formatters": []
   },
@@ -5409,6 +5958,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": false,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/web-compat-data/adapter.yaml",
    "formatters": [
     {
@@ -5437,6 +5988,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/wordpress-org-plugins/adapter.yaml",
    "formatters": []
   },
@@ -5456,6 +6009,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/developer/zendesk-hc/adapter.yaml",
    "formatters": []
   },
@@ -5476,6 +6031,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/bea/adapter.yaml",
    "formatters": []
   },
@@ -5495,6 +6052,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/cfpb-complaints/adapter.yaml",
    "formatters": []
   },
@@ -5518,6 +6077,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/financial-regulators-enforcement/adapter.yaml",
    "formatters": []
   },
@@ -5539,6 +6100,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/fdic-bankfind/adapter.yaml",
    "formatters": []
   },
@@ -5558,6 +6121,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/fed-h15-datadownload/adapter.yaml",
    "formatters": []
   },
@@ -5576,6 +6141,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/ffiec-cdr/adapter.yaml",
    "formatters": []
   },
@@ -5595,6 +6162,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/finra-brokercheck/adapter.yaml",
    "formatters": []
   },
@@ -5614,6 +6183,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/fred/adapter.yaml",
    "formatters": []
   },
@@ -5633,6 +6204,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/ir-portal-pack/adapter.yaml",
    "formatters": []
   },
@@ -5655,6 +6228,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/market-quotes-pack/adapter.yaml",
    "formatters": []
   },
@@ -5674,6 +6249,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/msrb-emma/adapter.yaml",
    "formatters": []
   },
@@ -5692,6 +6269,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/nasdaq-data-link/adapter.yaml",
    "formatters": []
   },
@@ -5712,6 +6291,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/ncua-credit-unions/adapter.yaml",
    "formatters": []
   },
@@ -5730,6 +6311,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/polymarket/adapter.yaml",
    "formatters": []
   },
@@ -5749,6 +6332,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/q4-ir/adapter.yaml",
    "formatters": []
   },
@@ -5769,6 +6354,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/sba-dsbs-loans/adapter.yaml",
    "formatters": []
   },
@@ -5789,6 +6376,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/sec-edgar/adapter.yaml",
    "formatters": []
   },
@@ -5807,6 +6396,8 @@
    "kind": "api",
    "engine": true,
    "pureData": false,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/sec-xbrl-frames/adapter.yaml",
    "formatters": [
     {
@@ -5834,6 +6425,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/treasury-fiscal-data/adapter.yaml",
    "formatters": []
   },
@@ -5855,6 +6448,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/finance/ycombinator/adapter.yaml",
    "formatters": []
   },
@@ -5873,6 +6468,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/genai/huggingface/adapter.yaml",
    "formatters": []
   },
@@ -5891,6 +6488,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/genai/internet-archive/adapter.yaml",
    "formatters": []
   },
@@ -5912,6 +6511,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/genai/model-hub-pack/adapter.yaml",
    "formatters": []
   },
@@ -5930,6 +6531,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/genai/openrouter/adapter.yaml",
    "formatters": []
   },
@@ -5952,6 +6555,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/bamboohr-breezy-recruitee/adapter.yaml",
    "formatters": []
   },
@@ -5969,6 +6574,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/bullhorn-career-portal/adapter.yaml",
    "formatters": []
   },
@@ -5993,6 +6600,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/edu-job-boards/adapter.yaml",
    "formatters": []
   },
@@ -6018,6 +6627,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/enterprise-ats-full/adapter.yaml",
    "formatters": []
   },
@@ -6035,6 +6646,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "robots",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/gem-ats/adapter.yaml",
    "formatters": []
   },
@@ -6058,6 +6671,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/greenhouse-lever-boards/adapter.yaml",
    "formatters": []
   },
@@ -6065,7 +6680,7 @@
    "id": "healthcare-careers",
    "name": "Healthcare Careers (HealthcareSource & symplr)",
    "category": "jobs",
-   "description": "Extracts hospital and clinical job postings from HealthcareSource (*.healthcaresource.com) and symplr career pages while rejecting Application Error and WAF shells and deferring careers.symplr.com to Jibe.",
+   "description": "Extracts rendered hospital and clinical job postings from HealthcareSource (*.healthcaresource.com) and symplr career pages (JS shells require browser rendering; defers careers.symplr.com to Jibe).",
    "domains": [
     "*.healthcaresource.com",
     "www.symplr.com",
@@ -6077,6 +6692,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "broken",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/healthcare-careers/adapter.yaml",
    "formatters": []
   },
@@ -6100,6 +6717,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/hourly-smb-ats/adapter.yaml",
    "formatters": []
   },
@@ -6118,6 +6737,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "broken",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/icims/adapter.yaml",
    "formatters": []
   },
@@ -6135,6 +6756,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/jazzhr/adapter.yaml",
    "formatters": []
   },
@@ -6160,6 +6783,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/job-boards-jsonld-pack/adapter.yaml",
    "formatters": []
   },
@@ -6181,6 +6806,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/midmarket-career-portals/adapter.yaml",
    "formatters": []
   },
@@ -6204,6 +6831,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/neogov/adapter.yaml",
    "formatters": []
   },
@@ -6223,6 +6852,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": false,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/taleo-full/adapter.yaml",
    "formatters": [
     {
@@ -6245,11 +6876,14 @@
     "www.mchire.com"
    ],
    "examples": [
-    "https://careers.fedex.com/account-manager-ii/job/P25-397759-1"
+    "https://careers.fedex.com/jobs",
+    "https://jobs.mchire.com/jobs"
    ],
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/paradox-olivia/adapter.yaml",
    "formatters": []
   },
@@ -6267,6 +6901,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/pinpoint/adapter.yaml",
    "formatters": []
   },
@@ -6296,6 +6932,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/public-job-feeds/adapter.yaml",
    "formatters": []
   },
@@ -6314,6 +6952,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/rippling/adapter.yaml",
    "formatters": []
   },
@@ -6333,6 +6973,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/sap-rmk-jibe/adapter.yaml",
    "formatters": []
   },
@@ -6353,6 +6995,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/enterprise-ats/adapter.yaml",
    "formatters": []
   },
@@ -6376,6 +7020,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/smb-ats-full/adapter.yaml",
    "formatters": []
   },
@@ -6396,6 +7042,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/staffing-ats-pack/adapter.yaml",
    "formatters": []
   },
@@ -6416,6 +7064,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/state-workforce-boards/adapter.yaml",
    "formatters": []
   },
@@ -6434,6 +7084,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/teamtailor/adapter.yaml",
    "formatters": []
   },
@@ -6456,6 +7108,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/tech-job-boards-jsonld/adapter.yaml",
    "formatters": []
   },
@@ -6477,6 +7131,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/ukg-paylocity-dover/adapter.yaml",
    "formatters": []
   },
@@ -6497,6 +7153,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/usajobs/adapter.yaml",
    "formatters": []
   },
@@ -6515,6 +7173,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/jobs/workable/adapter.yaml",
    "formatters": []
   },
@@ -6537,6 +7197,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/acalog/adapter.yaml",
    "formatters": []
   },
@@ -6554,6 +7216,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/accela-citizen-access/adapter.yaml",
    "formatters": []
   },
@@ -6566,12 +7230,14 @@
     "codelibrary.amlegal.com"
    ],
    "examples": [
-    "https://codelibrary.amlegal.com/codes/san_francisco/latest/overview",
-    "https://codelibrary.amlegal.com/codes/chicago/latest/overview"
+    "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_charter/0-0-0-52610",
+    "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-2"
    ],
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/american-legal-publishing/adapter.yaml",
    "formatters": []
   },
@@ -6589,6 +7255,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/arcgis/adapter.yaml",
    "formatters": []
   },
@@ -6608,6 +7276,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/bike-index/adapter.yaml",
    "formatters": []
   },
@@ -6628,6 +7298,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/bis-entity-list/adapter.yaml",
    "formatters": []
   },
@@ -6648,6 +7320,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/blackboard-wcm/adapter.yaml",
    "formatters": []
   },
@@ -6668,6 +7342,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/bts-transtats/adapter.yaml",
    "formatters": []
   },
@@ -6689,6 +7365,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/bls/adapter.yaml",
    "formatters": []
   },
@@ -6710,6 +7388,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/prop65-warnings/adapter.yaml",
    "formatters": []
   },
@@ -6728,6 +7408,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/canvas-public-courses/adapter.yaml",
    "formatters": []
   },
@@ -6746,6 +7428,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/cbp-cross-rulings/adapter.yaml",
    "formatters": []
   },
@@ -6764,6 +7448,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/chronicling-america/adapter.yaml",
    "formatters": []
   },
@@ -6782,6 +7468,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/civicclerk/adapter.yaml",
    "formatters": []
   },
@@ -6804,6 +7492,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/civicplus/adapter.yaml",
    "formatters": []
   },
@@ -6829,6 +7519,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/ckan/adapter.yaml",
    "formatters": []
   },
@@ -6848,6 +7540,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/college-scorecard/adapter.yaml",
    "formatters": []
   },
@@ -6868,6 +7562,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/congress-gov/adapter.yaml",
    "formatters": []
   },
@@ -6887,6 +7583,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/cbo/adapter.yaml",
    "formatters": []
   },
@@ -6906,6 +7604,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/cornell-lii/adapter.yaml",
    "formatters": []
   },
@@ -6928,6 +7628,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/county-assessor/adapter.yaml",
    "formatters": []
   },
@@ -6948,6 +7650,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/coursedog/adapter.yaml",
    "formatters": []
   },
@@ -6968,6 +7672,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/courseleaf/adapter.yaml",
    "formatters": []
   },
@@ -6987,6 +7693,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/courtlistener/adapter.yaml",
    "formatters": []
   },
@@ -7008,6 +7716,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/cpsc-recalls/adapter.yaml",
    "formatters": []
   },
@@ -7027,6 +7737,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/cpsc-ebike-incidents/adapter.yaml",
    "formatters": []
   },
@@ -7047,6 +7759,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/dpla/adapter.yaml",
    "formatters": []
   },
@@ -7054,7 +7768,7 @@
    "id": "boarddocs",
    "name": "Diligent BoardDocs Public Meeting Portals",
    "category": "public-records",
-   "description": "Extracts public school board and municipal BoardDocs meeting lists, agendas, and HTML views while detecting CloudFront blocks.",
+   "description": "Extracts public school board and municipal BoardDocs meeting lists, agendas, and HTML views while detecting CloudFront 403 blocks and empty unauthenticated bodies.",
    "domains": [
     "go.boarddocs.com"
    ],
@@ -7065,6 +7779,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "broken",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/boarddocs/adapter.yaml",
    "formatters": []
   },
@@ -7083,6 +7799,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/dkan/adapter.yaml",
    "formatters": []
   },
@@ -7102,6 +7820,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/cpsc-ebike-battery/adapter.yaml",
    "formatters": []
   },
@@ -7127,6 +7847,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/e-bike-state-laws/adapter.yaml",
    "formatters": []
   },
@@ -7146,6 +7868,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/ecode360-general-code/adapter.yaml",
    "formatters": []
   },
@@ -7169,6 +7893,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/edlio-thrillshare/adapter.yaml",
    "formatters": []
   },
@@ -7191,6 +7917,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/edx-coursera/adapter.yaml",
    "formatters": []
   },
@@ -7210,6 +7938,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/eeoc-litigation/adapter.yaml",
    "formatters": []
   },
@@ -7229,6 +7959,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/ecfr/adapter.yaml",
    "formatters": []
   },
@@ -7249,6 +7981,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/energy-star/adapter.yaml",
    "formatters": []
   },
@@ -7268,6 +8002,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "robots",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/epa-fueleconomy/adapter.yaml",
    "formatters": []
   },
@@ -7289,6 +8025,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/arcgis-hub/adapter.yaml",
    "formatters": []
   },
@@ -7306,6 +8044,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/eur-lex/adapter.yaml",
    "formatters": []
   },
@@ -7325,6 +8065,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/everycrsreport/adapter.yaml",
    "formatters": []
   },
@@ -7342,6 +8084,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/faa-registry/adapter.yaml",
    "formatters": []
   },
@@ -7362,6 +8106,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/fcc-ecfs/adapter.yaml",
    "formatters": []
   },
@@ -7380,6 +8126,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/fcc-id/adapter.yaml",
    "formatters": []
   },
@@ -7397,6 +8145,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/fcc-test-report/adapter.yaml",
    "formatters": []
   },
@@ -7417,6 +8167,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/fcc-uls/adapter.yaml",
    "formatters": []
   },
@@ -7438,6 +8190,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/import-alerts-aphis-fda/adapter.yaml",
    "formatters": []
   },
@@ -7458,6 +8212,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/fec/adapter.yaml",
    "formatters": []
   },
@@ -7480,6 +8236,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/gov-wordpress-newsrooms/adapter.yaml",
    "formatters": []
   },
@@ -7499,6 +8257,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/federal-register/adapter.yaml",
    "formatters": []
   },
@@ -7517,6 +8277,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/fema-openfema/adapter.yaml",
    "formatters": []
   },
@@ -7541,6 +8303,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/ferc-nrc-dockets/adapter.yaml",
    "formatters": []
   },
@@ -7562,6 +8326,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/finalsite/adapter.yaml",
    "formatters": []
   },
@@ -7581,6 +8347,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/fmcsa-safer/adapter.yaml",
    "formatters": []
   },
@@ -7600,6 +8368,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/fpds-sam-contract-awards/adapter.yaml",
    "formatters": []
   },
@@ -7619,6 +8389,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/ftc-cases/adapter.yaml",
    "formatters": []
   },
@@ -7637,6 +8409,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/granicus-govdelivery/adapter.yaml",
    "formatters": []
   },
@@ -7657,6 +8431,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/grants-gov/adapter.yaml",
    "formatters": []
   },
@@ -7676,6 +8452,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/gsa-site-scanning/adapter.yaml",
    "formatters": []
   },
@@ -7695,6 +8473,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/hathitrust/adapter.yaml",
    "formatters": []
   },
@@ -7716,6 +8496,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/hud-fhfa/adapter.yaml",
    "formatters": []
   },
@@ -7734,6 +8516,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/irs-teos/adapter.yaml",
    "formatters": []
   },
@@ -7754,6 +8538,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/junar-tyler-data/adapter.yaml",
    "formatters": []
   },
@@ -7775,6 +8561,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/laserfiche-weblink/adapter.yaml",
    "formatters": []
   },
@@ -7794,6 +8582,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/legislation-gov-uk/adapter.yaml",
    "formatters": []
   },
@@ -7812,6 +8602,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/legistar/adapter.yaml",
    "formatters": []
   },
@@ -7831,6 +8623,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/loc-gov/adapter.yaml",
    "formatters": []
   },
@@ -7851,6 +8645,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/agenda-portal-pack/adapter.yaml",
    "formatters": []
   },
@@ -7872,6 +8668,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/municipal-cms-pack/adapter.yaml",
    "formatters": []
   },
@@ -7891,6 +8689,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/municode/adapter.yaml",
    "formatters": []
   },
@@ -7910,6 +8710,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/nlrb-cases/adapter.yaml",
    "formatters": []
   },
@@ -7930,6 +8732,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/nps/adapter.yaml",
    "formatters": []
   },
@@ -7949,6 +8753,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/nces-ipeds/adapter.yaml",
    "formatters": []
   },
@@ -7967,6 +8773,8 @@
    "kind": "html",
    "engine": false,
    "pureData": false,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/nfpa/adapter.yaml",
    "formatters": [
     {
@@ -7994,6 +8802,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/nhtsa-vpic-recalls/adapter.yaml",
    "formatters": []
   },
@@ -8013,6 +8823,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": false,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/ofac-sdn/adapter.yaml",
    "formatters": [
     {
@@ -8041,6 +8853,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/opencorporates/adapter.yaml",
    "formatters": []
   },
@@ -8062,6 +8876,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "broken",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/opendatasoft/adapter.yaml",
    "formatters": []
   },
@@ -8080,6 +8896,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/opengov-portals/adapter.yaml",
    "formatters": []
   },
@@ -8101,6 +8919,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/openstreetmap/adapter.yaml",
    "formatters": []
   },
@@ -8120,6 +8940,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/osha-establishment/adapter.yaml",
    "formatters": []
   },
@@ -8138,6 +8960,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/oversight-gov/adapter.yaml",
    "formatters": []
   },
@@ -8159,6 +8983,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/pacer-case-locator/adapter.yaml",
    "formatters": []
   },
@@ -8177,6 +9003,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/propublica-nonprofits/adapter.yaml",
    "formatters": []
   },
@@ -8199,6 +9027,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/public-bid-portals/adapter.yaml",
    "formatters": []
   },
@@ -8219,6 +9049,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/recreation-gov-ridb/adapter.yaml",
    "formatters": []
   },
@@ -8239,6 +9071,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/regulations-gov/adapter.yaml",
    "formatters": []
   },
@@ -8257,6 +9091,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "robots",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/primegov/adapter.yaml",
    "formatters": []
   },
@@ -8277,6 +9113,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/sam-gov/adapter.yaml",
    "formatters": []
   },
@@ -8294,6 +9132,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/schema-course/adapter.yaml",
    "formatters": []
   },
@@ -8313,6 +9153,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/schema-faq-howto/adapter.yaml",
    "formatters": []
   },
@@ -8332,6 +9174,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/senate-lda/adapter.yaml",
    "formatters": []
   },
@@ -8352,6 +9196,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/smithsonian-open-access/adapter.yaml",
    "formatters": []
   },
@@ -8382,6 +9228,8 @@
    "kind": "api",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/socrata/adapter.yaml",
    "formatters": []
   },
@@ -8401,6 +9249,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/state-court-portals/adapter.yaml",
    "formatters": []
   },
@@ -8424,6 +9274,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/state-legislatures/adapter.yaml",
    "formatters": []
   },
@@ -8445,6 +9297,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/state-sos-business/adapter.yaml",
    "formatters": []
   },
@@ -8466,6 +9320,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/trade-gov-csl/adapter.yaml",
    "formatters": []
   },
@@ -8485,6 +9341,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/transitland-gtfs/adapter.yaml",
    "formatters": []
   },
@@ -8492,7 +9350,7 @@
    "id": "tyler-energov",
    "name": "Tyler Technologies EnerGov SelfService",
    "category": "public-records",
-   "description": "Extracts public permit, plan, and license records from Tyler EnerGov SelfService APIs and SSR HTML while rejecting empty AngularJS shells and WAF challenges.",
+   "description": "Extracts public permit, plan, and license records from Tyler EnerGov SelfService APIs and hydrated HTML (unhydrated AngularJS portal shells require browser rendering or direct API endpoints).",
    "domains": [
     "energovweb.capecoral.gov",
     "energovcss.miamibeachfl.gov"
@@ -8504,6 +9362,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "broken",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/tyler-energov/adapter.yaml",
    "formatters": []
   },
@@ -8525,6 +9385,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/census/adapter.yaml",
    "formatters": []
   },
@@ -8543,6 +9405,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/census-foreign-trade/adapter.yaml",
    "formatters": []
   },
@@ -8562,6 +9426,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/us-cfr-govinfo/adapter.yaml",
    "formatters": []
   },
@@ -8580,6 +9446,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/uscode-house/adapter.yaml",
    "formatters": []
   },
@@ -8600,6 +9468,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/copyright-office/adapter.yaml",
    "formatters": []
   },
@@ -8622,6 +9492,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/dol-enforcement/adapter.yaml",
    "formatters": []
   },
@@ -8642,6 +9514,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/eia/adapter.yaml",
    "formatters": []
   },
@@ -8661,6 +9535,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/gao-reports/adapter.yaml",
    "formatters": []
   },
@@ -8679,6 +9555,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/national-archives/adapter.yaml",
    "formatters": []
   },
@@ -8698,6 +9576,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/supremecourt-gov/adapter.yaml",
    "formatters": []
   },
@@ -8717,6 +9597,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/ul-product-iq/adapter.yaml",
    "formatters": []
   },
@@ -8738,6 +9620,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/ebike-state-laws/adapter.yaml",
    "formatters": []
   },
@@ -8756,6 +9640,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/usaspending/adapter.yaml",
    "formatters": []
   },
@@ -8775,6 +9661,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/usfs-blm-trails/adapter.yaml",
    "formatters": []
   },
@@ -8793,6 +9681,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/usitc-hts/adapter.yaml",
    "formatters": []
   },
@@ -8813,6 +9703,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/usps-addresses/adapter.yaml",
    "formatters": []
   },
@@ -8831,6 +9723,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/uspto-ppubs/adapter.yaml",
    "formatters": []
   },
@@ -8854,6 +9748,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/uspto-patentsview/adapter.yaml",
    "formatters": []
   },
@@ -8873,6 +9769,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/uspto-tsdr/adapter.yaml",
    "formatters": []
   },
@@ -8892,6 +9790,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/public-records/ustr-301/adapter.yaml",
    "formatters": []
   },
@@ -8914,6 +9814,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/airnow/adapter.yaml",
    "formatters": []
   },
@@ -8932,6 +9834,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/arxiv/adapter.yaml",
    "formatters": []
   },
@@ -8954,6 +9858,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/biorxiv-medrxiv/adapter.yaml",
    "formatters": []
   },
@@ -8974,6 +9880,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/cdc-wonder-healthdata/adapter.yaml",
    "formatters": []
   },
@@ -8992,6 +9900,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "blocked_by_site",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/clinicaltrials/adapter.yaml",
    "formatters": []
   },
@@ -9010,6 +9920,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/cms-data/adapter.yaml",
    "formatters": []
   },
@@ -9032,6 +9944,8 @@
    "kind": "api+html",
    "engine": true,
    "pureData": false,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/cms-price-transparency/adapter.yaml",
    "formatters": [
     {
@@ -9067,6 +9981,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/core-ac/adapter.yaml",
    "formatters": []
   },
@@ -9086,6 +10002,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/datacite/adapter.yaml",
    "formatters": []
   },
@@ -9105,6 +10023,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "robots",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/dblp/adapter.yaml",
    "formatters": []
   },
@@ -9124,6 +10044,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/doe-osti/adapter.yaml",
    "formatters": []
   },
@@ -9143,6 +10065,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/doi-crossref/adapter.yaml",
    "formatters": []
   },
@@ -9164,6 +10088,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/epa-envirofacts-echo/adapter.yaml",
    "formatters": []
   },
@@ -9184,6 +10110,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/healthcare-gov-marketplace/adapter.yaml",
    "formatters": []
   },
@@ -9205,6 +10133,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/hrsa-samhsa-locator/adapter.yaml",
    "formatters": []
   },
@@ -9223,6 +10153,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/medicaid-nadac/adapter.yaml",
    "formatters": []
   },
@@ -9242,6 +10174,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/nasa-ads/adapter.yaml",
    "formatters": []
   },
@@ -9261,6 +10195,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/nasa-apis/adapter.yaml",
    "formatters": []
   },
@@ -9281,6 +10217,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/nsf-awards/adapter.yaml",
    "formatters": []
   },
@@ -9302,6 +10240,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/weather-gov/adapter.yaml",
    "formatters": []
   },
@@ -9322,6 +10262,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/ssrn-nber/adapter.yaml",
    "formatters": []
   },
@@ -9341,6 +10283,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/nih-reporter/adapter.yaml",
    "formatters": []
   },
@@ -9359,6 +10303,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/dailymed/adapter.yaml",
    "formatters": []
   },
@@ -9380,6 +10326,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/medlineplus/adapter.yaml",
    "formatters": []
   },
@@ -9398,6 +10346,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/rxnorm-rxnav/adapter.yaml",
    "formatters": []
   },
@@ -9418,6 +10368,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/noaa-ncei-cdo/adapter.yaml",
    "formatters": []
   },
@@ -9437,6 +10389,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/noaa-tides-currents/adapter.yaml",
    "formatters": []
   },
@@ -9455,6 +10409,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/nppes-npi/adapter.yaml",
    "formatters": []
   },
@@ -9482,6 +10438,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/research-repo-pack/adapter.yaml",
    "formatters": []
   },
@@ -9502,6 +10460,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/openalex/adapter.yaml",
    "formatters": []
   },
@@ -9519,6 +10479,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/openfda/adapter.yaml",
    "formatters": []
   },
@@ -9526,19 +10488,21 @@
    "id": "orcid",
    "name": "ORCID Researcher Registry",
    "category": "research-health",
-   "description": "Extracts ORCID researcher profiles, affiliations, and works via pub.orcid.org v3.0 JSON API with orcid.org Angular CSR shell guard.",
+   "description": "Extracts ORCID researcher profiles on orcid.org (with Angular CSR shell guard) and formats pub.orcid.org v3.0 JSON records when permitted.",
    "domains": [
     "pub.orcid.org",
     "orcid.org",
     "www.orcid.org"
    ],
    "examples": [
-    "https://pub.orcid.org/v3.0/0000-0002-1825-0097/record",
-    "https://orcid.org/0000-0002-1825-0097"
+    "https://orcid.org/0000-0002-1825-0097",
+    "https://pub.orcid.org/v3.0/0000-0002-1825-0097/record"
    ],
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/orcid/adapter.yaml",
    "formatters": []
   },
@@ -9556,6 +10520,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/pubchem/adapter.yaml",
    "formatters": []
   },
@@ -9575,6 +10541,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/pubmed-pmc/adapter.yaml",
    "formatters": []
   },
@@ -9595,6 +10563,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/ror/adapter.yaml",
    "formatters": []
   },
@@ -9612,6 +10582,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/schema-dataset/adapter.yaml",
    "formatters": []
   },
@@ -9631,6 +10603,8 @@
    "kind": "html",
    "engine": true,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/schema-medical/adapter.yaml",
    "formatters": []
   },
@@ -9651,6 +10625,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/semantic-scholar/adapter.yaml",
    "formatters": []
   },
@@ -9670,6 +10646,8 @@
    "kind": "html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/sheldon-brown/adapter.yaml",
    "formatters": []
   },
@@ -9689,6 +10667,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/unpaywall/adapter.yaml",
    "formatters": []
   },
@@ -9709,6 +10689,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/usda-nass-fdc/adapter.yaml",
    "formatters": []
   },
@@ -9727,6 +10709,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/usgs-earthquakes/adapter.yaml",
    "formatters": []
   },
@@ -9747,6 +10731,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/usgs-water/adapter.yaml",
    "formatters": []
   },
@@ -9768,6 +10754,8 @@
    "kind": "api+html",
    "engine": false,
    "pureData": true,
+   "status": "needs_key",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/va-lighthouse-facilities/adapter.yaml",
    "formatters": []
   },
@@ -9789,6 +10777,8 @@
    "kind": "api",
    "engine": false,
    "pureData": true,
+   "status": "works",
+   "checkedAt": "2026-12-25",
    "source": "https://github.com/bartrumb/edgefetch/blob/v2.9.21/internal/extract/adapters/research-health/wikidata-openlibrary/adapter.yaml",
    "formatters": []
   }

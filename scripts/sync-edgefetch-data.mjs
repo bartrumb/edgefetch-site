@@ -1,6 +1,7 @@
 // Copies public data from an EdgeFetch checkout, so that pages render from EdgeFetch's own sources. Never edit the
 // output by hand. Use a checkout of the released tag: links to source files point at that tag.
 //   docs/api-keys.json                        -> src/data/api-keys.json
+//   docs/adapters/live-status.json            -> status & checkedAt in src/data/adapters.json + adapterStatus in src/data/edgefetch.json
 //   internal/extract/manifests/compiled.json.gz -> src/data/adapters.json (Go functions from internal/extract/go_formatters.go)
 //   hub/package.json, hub/src/mcp.ts, internal/hub/mcp_tools.go, cmd/edgefetch/mcp_stdio.go
 //                                             -> src/data/edgefetch.json (version, adapter and tool counts)
@@ -98,6 +99,8 @@ const formattersFor = (manifest) => {
   });
 };
 
+const liveStatus = JSON.parse(read('docs/adapters/live-status.json'));
+const liveStatusMap = liveStatus.adapters || {};
 const compiledGzPath = join(manifestDir, 'compiled.json.gz');
 const compiledText = existsSync(compiledGzPath)
   ? gunzipSync(readFileSync(compiledGzPath)).toString('utf8')
@@ -110,6 +113,10 @@ const adapters = compiled.manifests
     const relPath = sourcePathById.get(m.id);
     const formatters = formattersFor(m).sort((a, b) => a.mode.localeCompare(b.mode) || a.function.localeCompare(b.function));
     const pureData = formatters.length === 0;
+    const statusEntry = liveStatusMap[m.id];
+    if (!statusEntry || !statusEntry.status) {
+      throw new Error(`docs/adapters/live-status.json is missing live status for adapter ${m.id}`);
+    }
     return {
       id: m.id,
       name: m.name || m.id,
@@ -120,6 +127,8 @@ const adapters = compiled.manifests
       kind: twin && html ? 'api+html' : twin ? 'api' : html ? 'html' : 'other',
       engine: Boolean(m.universalEngine),
       pureData,
+      status: statusEntry.status,
+      checkedAt: statusEntry.checkedAt || liveStatus.checkedAt,
       source: relPath ? `${sourceUrl}/${relPath}` : null,
       formatters,
     };
@@ -127,7 +136,19 @@ const adapters = compiled.manifests
   .sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
 
 const pureDataCount = adapters.filter((a) => a.pureData).length;
-writeFileSync(join(out, 'adapters.json'), JSON.stringify({ count: adapters.length, adapters }, null, 1) + '\n');
+writeFileSync(
+  join(out, 'adapters.json'),
+  JSON.stringify(
+    {
+      count: adapters.length,
+      statusCheckedAt: liveStatus.checkedAt,
+      statusSummary: liveStatus.summary,
+      adapters,
+    },
+    null,
+    1,
+  ) + '\n',
+);
 
 // The playground loads one file per adapter: its recipe, up to four sample responses, and one error response. The samples
 // are the adapter's own test fixtures.
@@ -182,6 +203,10 @@ const data = {
   releaseDate,
   adapters: adapters.length,
   platformAdapters: compiled.manifests.filter((m) => m.universalEngine).length,
+  adapterStatus: {
+    checkedAt: liveStatus.checkedAt,
+    summary: liveStatus.summary,
+  },
   categories: countBy((m) => m.category),
   authModes: countBy((m) => m.auth_mode || 'unset'),
   tools,

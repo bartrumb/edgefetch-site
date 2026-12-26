@@ -11,6 +11,8 @@ interface AdapterFormatter {
   url: string;
 }
 
+type LiveStatus = 'works' | 'needs_key' | 'blocked_by_site' | 'robots' | 'broken';
+
 interface Adapter {
   id: string;
   name: string;
@@ -21,10 +23,20 @@ interface Adapter {
   kind: 'api' | 'html' | 'api+html' | 'other';
   engine: boolean;
   pureData: boolean;
+  status: LiveStatus;
+  checkedAt: string;
   source: string | null;
   formatters: AdapterFormatter[];
 }
 const adapters = data.adapters as Adapter[];
+const statusCheckedAt = (data as { statusCheckedAt?: string }).statusCheckedAt || '';
+const statusSummary = (data as { statusSummary?: Record<LiveStatus, number> }).statusSummary || {
+  works: adapters.filter((a) => a.status === 'works').length,
+  needs_key: adapters.filter((a) => a.status === 'needs_key').length,
+  blocked_by_site: adapters.filter((a) => a.status === 'blocked_by_site').length,
+  robots: adapters.filter((a) => a.status === 'robots').length,
+  broken: adapters.filter((a) => a.status === 'broken').length,
+};
 const categories = [...new Set(adapters.map((a) => a.category))].sort();
 const pureDataCount = adapters.filter((a) => a.pureData).length;
 const goBackedCount = adapters.length - pureDataCount;
@@ -34,7 +46,23 @@ const kindLabel: Record<Adapter['kind'], string> = {
   'api+html': 'API + HTML',
   other: 'Other',
 };
+const statusLabel: Record<LiveStatus, string> = {
+  works: 'Worked',
+  needs_key: 'Needs API key',
+  blocked_by_site: 'Blocked by site',
+  robots: 'robots.txt',
+  broken: 'Broken / no output',
+};
 ---
+
+{statusCheckedAt && (
+  <p class="ef-status-summary not-content">
+    Last live check ({statusCheckedAt}): <strong>{statusSummary.works}</strong> of {adapters.length} worked,{' '}
+    <strong>{statusSummary.needs_key}</strong> need an API key, <strong>{statusSummary.blocked_by_site}</strong> were
+    blocked by site anti-bot checks, <strong>{statusSummary.robots}</strong> were disallowed by <code>robots.txt</code>,
+    and <strong>{statusSummary.broken}</strong> returned no adapter output.
+  </p>
+)}
 
 <div class="ef-filter not-content">
   <label>
@@ -46,6 +74,17 @@ const kindLabel: Record<Adapter['kind'], string> = {
     <select id="ef-cat">
       <option value="">All categories</option>
       {categories.map((c) => <option value={c}>{c}</option>)}
+    </select>
+  </label>
+  <label>
+    <span class="sr-only">Live status</span>
+    <select id="ef-status">
+      <option value="">Any live status</option>
+      <option value="works">Worked ({statusSummary.works})</option>
+      <option value="needs_key">Needs API key ({statusSummary.needs_key})</option>
+      <option value="blocked_by_site">Blocked by site ({statusSummary.blocked_by_site})</option>
+      <option value="robots">Disallowed by robots.txt ({statusSummary.robots})</option>
+      <option value="broken">Broken / no output ({statusSummary.broken})</option>
     </select>
   </label>
   <label>
@@ -75,10 +114,14 @@ const kindLabel: Record<Adapter['kind'], string> = {
         data-cat={a.category}
         data-kind={a.kind}
         data-tier={a.pureData ? 'pure' : 'go'}
-        data-text={`${a.name} ${a.id} ${a.domains.join(' ')} ${a.description} ${(a.formatters || []).map((f) => `${f.mode} ${f.function} ${f.file}`).join(' ')}`.toLowerCase()}
+        data-status={a.status}
+        data-text={`${a.name} ${a.id} ${a.domains.join(' ')} ${a.description} ${statusLabel[a.status]} ${(a.formatters || []).map((f) => `${f.mode} ${f.function} ${f.file}`).join(' ')}`.toLowerCase()}
       >
         <div class="ef-head">
           <strong>{a.name}</strong>
+          <span class={`ef-badge ef-status-${a.status}`} title={`Live check on ${a.checkedAt}`}>
+            {statusLabel[a.status]}
+          </span>
           <span class="ef-badge">{a.category}</span>
           <span class={`ef-badge ef-${a.kind.replace('+', '-')}`}>{kindLabel[a.kind]}</span>
           {a.pureData ? (
@@ -123,6 +166,7 @@ const kindLabel: Record<Adapter['kind'], string> = {
 <script>
   const q = document.getElementById('ef-q') as HTMLInputElement;
   const cat = document.getElementById('ef-cat') as HTMLSelectElement;
+  const status = document.getElementById('ef-status') as HTMLSelectElement;
   const kind = document.getElementById('ef-kind') as HTMLSelectElement;
   const tier = document.getElementById('ef-tier') as HTMLSelectElement;
   const count = document.getElementById('ef-count') as HTMLElement;
@@ -134,6 +178,7 @@ const kindLabel: Record<Adapter['kind'], string> = {
       const k = li.dataset.kind || '';
       const ok =
         (!cat.value || li.dataset.cat === cat.value) &&
+        (!status.value || li.dataset.status === status.value) &&
         (!kind.value || (kind.value === 'api' ? k.startsWith('api') : k === 'html')) &&
         (!tier.value || li.dataset.tier === tier.value) &&
         terms.every((t) => (li.dataset.text || '').includes(t));
@@ -144,11 +189,17 @@ const kindLabel: Record<Adapter['kind'], string> = {
   }
   q.addEventListener('input', apply);
   cat.addEventListener('change', apply);
+  status.addEventListener('change', apply);
   kind.addEventListener('change', apply);
   tier.addEventListener('change', apply);
 </script>
 
 <style>
+  .ef-status-summary {
+    margin: 0.75rem 0 0.5rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
   .ef-filter {
     display: flex;
     flex-wrap: wrap;
@@ -207,6 +258,23 @@ const kindLabel: Record<Adapter['kind'], string> = {
   .ef-go {
     border-color: var(--sl-color-orange);
     color: var(--sl-color-orange-high);
+  }
+  .ef-status-works {
+    border-color: var(--sl-color-green);
+    color: var(--sl-color-green-high);
+  }
+  .ef-status-needs_key {
+    border-color: var(--sl-color-blue);
+    color: var(--sl-color-blue-high);
+  }
+  .ef-status-blocked_by_site,
+  .ef-status-robots {
+    border-color: var(--sl-color-orange);
+    color: var(--sl-color-orange-high);
+  }
+  .ef-status-broken {
+    border-color: var(--sl-color-red);
+    color: var(--sl-color-red-high);
   }
   .ef-desc {
     margin: 0.3rem 0 0;
