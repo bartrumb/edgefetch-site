@@ -102,6 +102,7 @@ const rawHref = `/diagrams/arch/${file}`;
     border-radius: 14px;
     background: var(--sl-color-black);
     color: var(--sl-color-white);
+    max-width: 100%;
     overflow: hidden;
     scroll-margin-top: 5.5rem;
   }
@@ -191,6 +192,8 @@ const rawHref = `/diagrams/arch/${file}`;
     color: #7dd3fc;
     font-family: var(--sl-font-mono);
     font-size: 0.73rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     text-decoration: none;
     transition: border-color 0.15s ease, color 0.15s ease;
   }
