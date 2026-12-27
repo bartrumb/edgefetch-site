@@ -1,16 +1,16 @@
 {
-  "version": "2.9.24",
-  "releaseDate": "December 26, 2026",
+  "version": "2.9.25",
+  "releaseDate": "December 27, 2026",
   "adapters": 492,
   "platformAdapters": 160,
   "adapterStatus": {
-    "checkedAt": "2026-12-25",
+    "checkedAt": "2026-12-27",
     "summary": {
-      "works": 398,
-      "needs_key": 46,
-      "blocked_by_site": 25,
-      "robots": 11,
-      "broken": 12
+      "works": 334,
+      "needs_key": 42,
+      "blocked_by_site": 58,
+      "robots": 22,
+      "broken": 36
     }
   },
   "categories": {

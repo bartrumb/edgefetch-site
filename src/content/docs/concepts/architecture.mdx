@@ -199,10 +199,10 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) wi
 | **Fleet & Transport** | [`internal/noderequest`](https://github.com/bartrumb/edgefetch/tree/main/internal/noderequest) | Request shaping and scrape payload translation from hub routes to node jobs. |
 | **Fleet & Transport** | [`internal/ws`](https://github.com/bartrumb/edgefetch/tree/main/internal/ws) | Hardened WebSocket dialer (`client.go`) pinning HTTP/1.1 ALPN, classic TLS curves, disabled permessage-deflate, and 1 MiB frame caps. |
 | **Fleet & Transport** | [`internal/uploadclaim`](https://github.com/bartrumb/edgefetch/tree/main/internal/uploadclaim) | Authorization checks for node artifact upload claims and content-hash binding. |
-| **Crawl & Network** | [`internal/crawl`](https://github.com/bartrumb/edgefetch/tree/main/internal/crawl) | Core HTTP/2 batch crawler (`crawl.go`), manual hop-by-hop redirect loop, `llms.txt` & companion Markdown discovery, and Nostr helper. |
+| **Crawl & Network** | [`internal/crawl`](https://github.com/bartrumb/edgefetch/tree/main/internal/crawl) | Core HTTP/1.1-by-default batch crawler (`crawl.go`, opt-in HTTP/2), manual hop-by-hop redirect loop, `llms.txt` & companion Markdown discovery, and Nostr helper. |
 | **Crawl & Network** | [`internal/crawljob`](https://github.com/bartrumb/edgefetch/tree/main/internal/crawljob) | Multi-page crawl state machine, frontier batching, preview, progress tracking, and webhook notifications. |
 | **Crawl & Network** | [`internal/fetchtool`](https://github.com/bartrumb/edgefetch/tree/main/internal/fetchtool) | High-level `fetch_url` / `fetch_batch` planning, content-kind auto-detection, and response assembly. |
-| **Crawl & Network** | [`internal/politeness`](https://github.com/bartrumb/edgefetch/tree/main/internal/politeness) | Per-host channel locks, `nextAllowed`/`penaltyUntil` pacing, circuit breaker, RFC 9309 `robots.txt` + `Content-Signal` engine, and post-DNS `RejectNonPublicPeer` dial hook (`politeness.go`). |
+| **Crawl & Network** | [`internal/politeness`](https://github.com/bartrumb/edgefetch/tree/main/internal/politeness) | Per-host channel locks, `nextAllowed`/`penaltyUntil` pacing, circuit breaker, `robots.txt` + `Content-Signal` engine, and post-DNS `RejectNonPublicPeer` dial hook (`politeness.go`). |
 | **Crawl & Network** | [`internal/publichost`](https://github.com/bartrumb/edgefetch/tree/main/internal/publichost) | Public IP/IPv6 classification (`2000::/3` allowlist, RFC 1918/CGNAT/metadata/NAT64/6to4/Teredo rejection) and client address extraction. |
 | **Crawl & Network** | [`internal/socks5`](https://github.com/bartrumb/edgefetch/tree/main/internal/socks5) | Optional SOCKS5/SOCKS5h egress dialer with SSRF checks and redacted error reporting. |
 | **Crawl & Network** | [`internal/botauth`](https://github.com/bartrumb/edgefetch/tree/main/internal/botauth) | Optional RFC 9421 HTTP Message Signatures (`Signature` / `Signature-Input`) for verifiable crawler identity. |
@@ -213,7 +213,7 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) wi
 | **Browser & Classify** | [`internal/browser`](https://github.com/bartrumb/edgefetch/tree/main/internal/browser) | Headless Chrome/Chromium CDP controller, `interact` ref/observe/action runner, loopback CONNECT proxy (`proxy.go`), and pre-script challenge guard (`challenge_guard.go`). |
 | **Browser & Classify** | [`internal/trackerlist`](https://github.com/bartrumb/edgefetch/tree/main/internal/trackerlist) | EasyPrivacy tracker host list parsing and transfer for blocking tracking subresources in Chromium. |
 | **Browser & Classify** | [`internal/classify`](https://github.com/bartrumb/edgefetch/tree/main/internal/classify) | WAF, CAPTCHA, login-wall, 402 payment-wall, thin-JS shell detection (`browser_check.go`), and node failover rules (`failover.go`). |
-| **Adapters & Extract** | [`internal/extract`](https://github.com/bartrumb/edgefetch/tree/main/internal/extract) | 491 declarative YAML adapters (`internal/extract/adapters`), compiled bundle (`internal/extract/manifests`), HTML-to-Markdown, Markdown/slice sanitizer, and `internal/extract/dsl` bounded v2 execution engine (`lazy.go`, `lazy_screen.go`). |
+| **Adapters & Extract** | [`internal/extract`](https://github.com/bartrumb/edgefetch/tree/main/internal/extract) | 492 declarative YAML adapters (`internal/extract/adapters`), compiled bundle (`internal/extract/manifests`), HTML-to-Markdown, Markdown/slice sanitizer, and `internal/extract/dsl` bounded v2 execution engine (`lazy.go`, `lazy_screen.go`). |
 | **Adapters & Extract** | [`internal/adaptercompile`](https://github.com/bartrumb/edgefetch/tree/main/internal/adaptercompile) | Go-side YAML adapter parser, JSON Schema agreement verifier, route ordering, and compilation logic. |
 | **Adapters & Extract** | [`internal/pdftext`](https://github.com/bartrumb/edgefetch/tree/main/internal/pdftext) | Bounded pure-Go PDF text and table extractor (with optional `poppler-pdftotext` integration on nodes). |
 | **Adapters & Extract** | [`internal/docformat`](https://github.com/bartrumb/edgefetch/tree/main/internal/docformat) | Non-HTML document formatters (RSS/Atom feeds, OpenAPI specs, Jupyter notebooks, CSV/JSON/XML). |
@@ -239,7 +239,7 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) wi
 | **Storage, Priv & OTel** | [`internal/otlp`](https://github.com/bartrumb/edgefetch/tree/main/internal/otlp) | OTLP/HTTP trace exporter with secret redaction and audience filtering. |
 | **Storage, Priv & OTel** | [`internal/errorreport`](https://github.com/bartrumb/edgefetch/tree/main/internal/errorreport) | Structured opt-in error reporting payload builder (disabled by default and under `DO_NOT_TRACK=1`). |
 
-### `hub/src/` — Cloudflare Worker Hub subsystems (10)
+### `hub/src/` — Cloudflare Worker Hub subsystems (9)
 
 | Path | Responsibility |
 |---|---|
@@ -252,4 +252,9 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) wi
 | [`hub/src/admin`](https://github.com/bartrumb/edgefetch/tree/main/hub/src/admin) | `/admin` console APIs and UI (fleet health, node tokens, caller keys, OAuth clients, connector vault, access policies, logs). |
 | [`hub/src/mcp.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/mcp.ts), `mcp-federation.ts`, `mcp-vault.ts` | Streamable HTTP `/mcp` server (20 tools), remote MCP federation, and WebCrypto AAD-bound vault storage. |
 | [`hub/src/web-search.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/web-search.ts), `crawl-job.ts`, `ingest.ts` | Hub-side keyed search fan-out + rerank, background `CrawlWorkflow`, and `IngestWorkflow`. |
-| [`extensions/browser-clipper`](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) | User-initiated Tab Clipper extension posting the active tab DOM to `/v1/ingest-tab` over HTTPS or loopback HTTP. |
+
+### `extensions/browser-clipper/` — Browser Tab Clipper
+
+| Path | Responsibility |
+|---|---|
+| [`extensions/browser-clipper`](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) | User-initiated Tab Clipper extension posting the active tab DOM to `/v1/ingest-tab` over HTTPS (prompting for host permission) or loopback HTTP. |

@@ -15,7 +15,7 @@ const popular = [
   ['sec-edgar', 'SEC filings'],
   ['github-repo', 'GitHub'],
   ['crates-io', 'crates.io'],
-  ['arxiv', 'arXiv'],
+  ['wikidata-openlibrary', 'Wikidata'],
 ];
 for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error(`playground: no adapter ${id}`);
 ---

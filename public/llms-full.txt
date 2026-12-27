@@ -1,4 +1,4 @@
-# EdgeFetch — Complete Documentation (v2.9.24)
+# EdgeFetch — Complete Documentation (v2.9.25)
 
 > Single-file Markdown reference generated from https://edgefetch.dev/ for AI agents.
 > Summary index: https://edgefetch.dev/llms.txt · OpenAPI: https://edgefetch.dev/openapi.json
@@ -77,7 +77,7 @@ Source: https://edgefetch.dev/start/install/
 
 > Homebrew, release archives, go install, container images and the Home Assistant add-on.
 
-The current version is 2.9.24.
+The current version is 2.9.25.
 
 ## Homebrew
 
@@ -111,9 +111,9 @@ The images run on 64-bit x86 (Intel and AMD, `linux/amd64`) and 64-bit Arm (`lin
 
 | Image | Contents |
 |---|---|
-| `ghcr.io/bartrumb/edgefetch-agent:2.9.24` | A node with Chromium and Poppler |
-| `ghcr.io/bartrumb/edgefetch-agent:2.9.24-lite` | A node without a browser, about 10 MB to download |
-| `ghcr.io/bartrumb/edgefetch:2.9.24` | A hub and a node in one container |
+| `ghcr.io/bartrumb/edgefetch-agent:2.9.25` | A node with Chromium and Poppler |
+| `ghcr.io/bartrumb/edgefetch-agent:2.9.25-lite` | A node without a browser, about 10 MB to download |
+| `ghcr.io/bartrumb/edgefetch:2.9.25` | A hub and a node in one container |
 
 The tags `latest` and `lite` follow the newest release. [Run nodes](/guides/workers/) and
 [Run a hub](/guides/deploy-hub/) have the commands.
@@ -190,7 +190,7 @@ The client starts `edgefetch mcp` itself, and nothing listens on a port. The 8 l
 With Docker instead of a binary, use the lightweight image (no Chromium required):
 
 ```bash
-docker run -i --rm ghcr.io/bartrumb/edgefetch-agent:2.9.24-lite mcp
+docker run -i --rm ghcr.io/bartrumb/edgefetch-agent:2.9.25-lite mcp
 ```
 
 The [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=edgefetch) entry
@@ -254,11 +254,11 @@ This image has a hub and one node with Chromium. The seccomp profile lets Chromi
 node runs but does not render pages.
 
 ```bash
-curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.24/deploy/seccomp/chromium-sandbox.json
+curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.25/deploy/seccomp/chromium-sandbox.json
 docker run -d --name edgefetch -p 127.0.0.1:8787:8787 -v edgefetch-data:/data \
   --security-opt seccomp=./chromium-sandbox.json \
   -e CALLER_TOKEN="$CALLER_TOKEN" -e AGENT_TOKEN="$AGENT_TOKEN" \
-  ghcr.io/bartrumb/edgefetch:2.9.24
+  ghcr.io/bartrumb/edgefetch:2.9.25
 ```
 
 The compose file in the repository builds from source and runs a hub with two nodes. The
@@ -307,7 +307,7 @@ The [Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://gi
 button does the same from a copy of the project in your GitHub account.
 
 This basic deployment keeps its state in a Durable Object. Comments in
-[`wrangler.toml`](https://github.com/bartrumb/edgefetch/blob/v2.9.24/hub/wrangler.toml) show how to add more:
+[`wrangler.toml`](https://github.com/bartrumb/edgefetch/blob/v2.9.25/hub/wrangler.toml) show how to add more:
 
 | Binding | Type | What it adds |
 |---|---|---|
@@ -373,13 +373,13 @@ Every node needs three settings:
 ## Docker
 
 ```bash
-curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.24/deploy/seccomp/chromium-sandbox.json
+curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.25/deploy/seccomp/chromium-sandbox.json
 docker run -d --name edgefetch-agent --restart unless-stopped \
   --security-opt seccomp=./chromium-sandbox.json --security-opt no-new-privileges:true \
   -e EDGEFETCH_HUB_URL=https://<your-hub> \
   -e EDGEFETCH_AGENT_TOKEN=<node token> \
   -e EDGEFETCH_SITE_ID=home-1 \
-  ghcr.io/bartrumb/edgefetch-agent:2.9.24
+  ghcr.io/bartrumb/edgefetch-agent:2.9.25
 ```
 
 Chromium runs in its own sandbox, which needs the seccomp profile. Without the profile, the node runs but does not render
@@ -392,7 +392,7 @@ docker run -d --name edgefetch-lite --restart unless-stopped --read-only \
   -e EDGEFETCH_HUB_URL=https://<your-hub> \
   -e EDGEFETCH_AGENT_TOKEN=<node token> \
   -e EDGEFETCH_SITE_ID=lite-1 \
-  ghcr.io/bartrumb/edgefetch-agent:2.9.24-lite --mode=agent
+  ghcr.io/bartrumb/edgefetch-agent:2.9.25-lite --mode=agent
 ```
 
 Connect at least one node with a browser too. The Cloudflare hub sends a page that needs JavaScript to such a node, when you
@@ -413,7 +413,7 @@ Install the add-on and fill in `hub_url`, `agent_token` and `site_id`. See
 
 ## Kubernetes
 
-[`deploy/k8s/agent-deployment.yaml`](https://github.com/bartrumb/edgefetch/blob/v2.9.24/deploy/k8s/agent-deployment.yaml)
+[`deploy/k8s/agent-deployment.yaml`](https://github.com/bartrumb/edgefetch/blob/v2.9.25/deploy/k8s/agent-deployment.yaml)
 runs two nodes and a network policy that blocks private addresses. Create the secret `edgefetch-agent-secret` with the
 keys `hub-url` and `agent-token`, and check the image tag before you apply it. Each pod uses its name as site ID, so it
 needs the shared `AGENT_TOKEN`.
@@ -525,7 +525,7 @@ Open `https://dash.cloudflare.com/?to=/:account/application-security/botbase/for
 | **Signature URL** | `https://<your-hub>/.well-known/http-message-signatures-directory` |
 
 Cloudflare decides on each request, and the dashboard layout may change over time. See
-[docs/SIGNED-REQUESTS.md](https://github.com/bartrumb/edgefetch/blob/v2.9.24/docs/SIGNED-REQUESTS.md) for full
+[docs/SIGNED-REQUESTS.md](https://github.com/bartrumb/edgefetch/blob/v2.9.25/docs/SIGNED-REQUESTS.md) for full
 details.
 
 ---
@@ -667,9 +667,9 @@ need OpenSSL 3 and the [GitHub CLI](https://cli.github.com).
 ## Download
 
 ```bash
-gh release download v2.9.24 --repo bartrumb/edgefetch \
-  --pattern 'checksums.txt*' --pattern 'edgefetch_2.9.24_linux_amd64.tar.gz'
-curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.24/keys/release-signing-pub.pem
+gh release download v2.9.25 --repo bartrumb/edgefetch \
+  --pattern 'checksums.txt*' --pattern 'edgefetch_2.9.25_linux_amd64.tar.gz'
+curl -O https://raw.githubusercontent.com/bartrumb/edgefetch/v2.9.25/keys/release-signing-pub.pem
 ```
 
 The public key comes from the repository, not from the release, so that the two can be compared. Its SHA-256 in DER form is
@@ -691,14 +691,14 @@ sha256sum -c --ignore-missing checksums.txt
 
 # the archive was built by this project's workflow on GitHub
 # (the same three checks work for edgefetch-hub.tar.gz, the Cloudflare hub archive)
-gh attestation verify edgefetch_2.9.24_linux_amd64.tar.gz --repo bartrumb/edgefetch
+gh attestation verify edgefetch_2.9.25_linux_amd64.tar.gz --repo bartrumb/edgefetch
 ```
 
 ## Container images
 
 ```bash
-gh attestation verify oci://ghcr.io/bartrumb/edgefetch-agent:2.9.24 --repo bartrumb/edgefetch
-gh attestation verify oci://ghcr.io/bartrumb/edgefetch:2.9.24 --repo bartrumb/edgefetch
+gh attestation verify oci://ghcr.io/bartrumb/edgefetch-agent:2.9.25 --repo bartrumb/edgefetch
+gh attestation verify oci://ghcr.io/bartrumb/edgefetch:2.9.25 --repo bartrumb/edgefetch
 ```
 
 Releases are built and signed by GitHub Actions with a key that only jobs running from a version tag can use, and published version tags cannot be moved or deleted.
@@ -820,7 +820,7 @@ Source: https://edgefetch.dev/adapters/
 Many sites offer the same content in a cleaner form than their web page: a JSON API, a feed, or structured data inside
 the page. An adapter is a small YAML file that tells EdgeFetch where that is and how to turn it into Markdown.
 
-In the 2026-12-25 live sweep, **398 of 492** adapters worked keyless out of the box (of which 160 recognize a platform such as Shopify, Discourse or MediaWiki on any domain). The [directory](/adapters/directory/) lists them all with their live status.
+In the 2026-12-27 live sweep, **334 of 492** adapters worked keyless out of the box (of which 160 recognize a platform such as Shopify, Discourse or MediaWiki on any domain). The [directory](/adapters/directory/) lists them all with their live status.
 
 For example, `edgefetch scrape https://crates.io/crates/serde` reads the crates.io API instead of a page that needs
 JavaScript. To see which adapter handles an address:
@@ -876,7 +876,7 @@ Source: https://edgefetch.dev/adapters/directory/
 
 > All built-in site adapters, with their domains, where their data comes from, and a link to the source.
 
-These are the adapters in EdgeFetch 2.9.24. "Official API" means the adapter asks the site's API or feed instead of
+These are the adapters in EdgeFetch 2.9.25. "Official API" means the adapter asks the site's API or feed instead of
 loading the page. "Page HTML" means it reads the page itself. [Site adapters](/adapters/) explains how they work.
 
 ---
@@ -1018,8 +1018,8 @@ Source: https://edgefetch.dev/adapters/playground/
 An adapter is a short recipe that tells EdgeFetch how to read one website. Paste the address of a page to see which
 adapter reads it, or pick one, and compare what the website sends with what your AI agent gets.
 
-This page runs the real EdgeFetch engine, written in Go, inside your browser. It is about 7 MB and loads when you open the
-page.
+This page runs the real EdgeFetch engine, written in Go, inside your browser. It is about 6.6 MB compressed and loads on
+demand only when you edit YAML, paste an address, or press **Fetch live**.
 
 **Live or saved.** Paste an address, or press **Fetch live**, and your own browser asks the website for its current data,
 without cookies. Many websites do not let other web pages read them. For those you see a saved sample: a short test
@@ -1133,10 +1133,10 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) wi
 | **Fleet & Transport** | [`internal/noderequest`](https://github.com/bartrumb/edgefetch/tree/main/internal/noderequest) | Request shaping and scrape payload translation from hub routes to node jobs. |
 | **Fleet & Transport** | [`internal/ws`](https://github.com/bartrumb/edgefetch/tree/main/internal/ws) | Hardened WebSocket dialer (`client.go`) pinning HTTP/1.1 ALPN, classic TLS curves, disabled permessage-deflate, and 1 MiB frame caps. |
 | **Fleet & Transport** | [`internal/uploadclaim`](https://github.com/bartrumb/edgefetch/tree/main/internal/uploadclaim) | Authorization checks for node artifact upload claims and content-hash binding. |
-| **Crawl & Network** | [`internal/crawl`](https://github.com/bartrumb/edgefetch/tree/main/internal/crawl) | Core HTTP/2 batch crawler (`crawl.go`), manual hop-by-hop redirect loop, `llms.txt` & companion Markdown discovery, and Nostr helper. |
+| **Crawl & Network** | [`internal/crawl`](https://github.com/bartrumb/edgefetch/tree/main/internal/crawl) | Core HTTP/1.1-by-default batch crawler (`crawl.go`, opt-in HTTP/2), manual hop-by-hop redirect loop, `llms.txt` & companion Markdown discovery, and Nostr helper. |
 | **Crawl & Network** | [`internal/crawljob`](https://github.com/bartrumb/edgefetch/tree/main/internal/crawljob) | Multi-page crawl state machine, frontier batching, preview, progress tracking, and webhook notifications. |
 | **Crawl & Network** | [`internal/fetchtool`](https://github.com/bartrumb/edgefetch/tree/main/internal/fetchtool) | High-level `fetch_url` / `fetch_batch` planning, content-kind auto-detection, and response assembly. |
-| **Crawl & Network** | [`internal/politeness`](https://github.com/bartrumb/edgefetch/tree/main/internal/politeness) | Per-host channel locks, `nextAllowed`/`penaltyUntil` pacing, circuit breaker, RFC 9309 `robots.txt` + `Content-Signal` engine, and post-DNS `RejectNonPublicPeer` dial hook (`politeness.go`). |
+| **Crawl & Network** | [`internal/politeness`](https://github.com/bartrumb/edgefetch/tree/main/internal/politeness) | Per-host channel locks, `nextAllowed`/`penaltyUntil` pacing, circuit breaker, `robots.txt` + `Content-Signal` engine, and post-DNS `RejectNonPublicPeer` dial hook (`politeness.go`). |
 | **Crawl & Network** | [`internal/publichost`](https://github.com/bartrumb/edgefetch/tree/main/internal/publichost) | Public IP/IPv6 classification (`2000::/3` allowlist, RFC 1918/CGNAT/metadata/NAT64/6to4/Teredo rejection) and client address extraction. |
 | **Crawl & Network** | [`internal/socks5`](https://github.com/bartrumb/edgefetch/tree/main/internal/socks5) | Optional SOCKS5/SOCKS5h egress dialer with SSRF checks and redacted error reporting. |
 | **Crawl & Network** | [`internal/botauth`](https://github.com/bartrumb/edgefetch/tree/main/internal/botauth) | Optional RFC 9421 HTTP Message Signatures (`Signature` / `Signature-Input`) for verifiable crawler identity. |
@@ -1147,7 +1147,7 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) wi
 | **Browser & Classify** | [`internal/browser`](https://github.com/bartrumb/edgefetch/tree/main/internal/browser) | Headless Chrome/Chromium CDP controller, `interact` ref/observe/action runner, loopback CONNECT proxy (`proxy.go`), and pre-script challenge guard (`challenge_guard.go`). |
 | **Browser & Classify** | [`internal/trackerlist`](https://github.com/bartrumb/edgefetch/tree/main/internal/trackerlist) | EasyPrivacy tracker host list parsing and transfer for blocking tracking subresources in Chromium. |
 | **Browser & Classify** | [`internal/classify`](https://github.com/bartrumb/edgefetch/tree/main/internal/classify) | WAF, CAPTCHA, login-wall, 402 payment-wall, thin-JS shell detection (`browser_check.go`), and node failover rules (`failover.go`). |
-| **Adapters & Extract** | [`internal/extract`](https://github.com/bartrumb/edgefetch/tree/main/internal/extract) | 491 declarative YAML adapters (`internal/extract/adapters`), compiled bundle (`internal/extract/manifests`), HTML-to-Markdown, Markdown/slice sanitizer, and `internal/extract/dsl` bounded v2 execution engine (`lazy.go`, `lazy_screen.go`). |
+| **Adapters & Extract** | [`internal/extract`](https://github.com/bartrumb/edgefetch/tree/main/internal/extract) | 492 declarative YAML adapters (`internal/extract/adapters`), compiled bundle (`internal/extract/manifests`), HTML-to-Markdown, Markdown/slice sanitizer, and `internal/extract/dsl` bounded v2 execution engine (`lazy.go`, `lazy_screen.go`). |
 | **Adapters & Extract** | [`internal/adaptercompile`](https://github.com/bartrumb/edgefetch/tree/main/internal/adaptercompile) | Go-side YAML adapter parser, JSON Schema agreement verifier, route ordering, and compilation logic. |
 | **Adapters & Extract** | [`internal/pdftext`](https://github.com/bartrumb/edgefetch/tree/main/internal/pdftext) | Bounded pure-Go PDF text and table extractor (with optional `poppler-pdftotext` integration on nodes). |
 | **Adapters & Extract** | [`internal/docformat`](https://github.com/bartrumb/edgefetch/tree/main/internal/docformat) | Non-HTML document formatters (RSS/Atom feeds, OpenAPI specs, Jupyter notebooks, CSV/JSON/XML). |
@@ -1173,7 +1173,7 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) wi
 | **Storage, Priv & OTel** | [`internal/otlp`](https://github.com/bartrumb/edgefetch/tree/main/internal/otlp) | OTLP/HTTP trace exporter with secret redaction and audience filtering. |
 | **Storage, Priv & OTel** | [`internal/errorreport`](https://github.com/bartrumb/edgefetch/tree/main/internal/errorreport) | Structured opt-in error reporting payload builder (disabled by default and under `DO_NOT_TRACK=1`). |
 
-### `hub/src/` — Cloudflare Worker Hub subsystems (10)
+### `hub/src/` — Cloudflare Worker Hub subsystems (9)
 
 | Path | Responsibility |
 |---|---|
@@ -1186,7 +1186,12 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) wi
 | [`hub/src/admin`](https://github.com/bartrumb/edgefetch/tree/main/hub/src/admin) | `/admin` console APIs and UI (fleet health, node tokens, caller keys, OAuth clients, connector vault, access policies, logs). |
 | [`hub/src/mcp.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/mcp.ts), `mcp-federation.ts`, `mcp-vault.ts` | Streamable HTTP `/mcp` server (20 tools), remote MCP federation, and WebCrypto AAD-bound vault storage. |
 | [`hub/src/web-search.ts`](https://github.com/bartrumb/edgefetch/blob/main/hub/src/web-search.ts), `crawl-job.ts`, `ingest.ts` | Hub-side keyed search fan-out + rerank, background `CrawlWorkflow`, and `IngestWorkflow`. |
-| [`extensions/browser-clipper`](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) | User-initiated Tab Clipper extension posting the active tab DOM to `/v1/ingest-tab` over HTTPS or loopback HTTP. |
+
+### `extensions/browser-clipper/` — Browser Tab Clipper
+
+| Path | Responsibility |
+|---|---|
+| [`extensions/browser-clipper`](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) | User-initiated Tab Clipper extension posting the active tab DOM to `/v1/ingest-tab` over HTTPS (prompting for host permission) or loopback HTTP. |
 
 ---
 
@@ -1205,19 +1210,19 @@ Someone who calls a tool or the API cannot turn the `robots.txt` check off. The 
 they run or have permission to crawl: for those hosts, a request with `respectRobots: false` skips `robots.txt`, and each
 such fetch is recorded in the response's `trace` and in the hub's log. EdgeFetch does not check who owns the host.
 
-The optional [Tab Clipper extension](https://github.com/bartrumb/edgefetch/tree/v2.9.24/extensions/browser-clipper)
+The optional [Tab Clipper extension](https://github.com/bartrumb/edgefetch/tree/v2.9.25/extensions/browser-clipper)
 only sends the active browser tab you click to ingest to `/v1/ingest-tab` over HTTPS or loopback HTTP; it does not run as
 a remote worker node.
 
 To list your own sites, set `ROBOTS_BYPASS_HOSTS` on the hub or add them under **Settings** in `/admin`. The node needs
 the same hosts in `EDGEFETCH_ROBOTS_BYPASS_HOSTS` (the Home Assistant add-on calls it `robots_bypass_hosts`). Both accept
-exact public host names, `*.example.com` wildcards, or `*` for all external public domains, and explicit entries or `*` also
-override `strict_robots` adapters when a caller passes `respectRobots: false`. For any other host, `respectRobots: false`
-gets `400 robots_required`. Private-network SSRF checks and per-host pacing always remain enforced.
+exact public host names or `*.example.com` wildcards, and explicit entries also override `strict_robots` adapters when a
+caller passes `respectRobots: false`. For any other host, `respectRobots: false` gets `400 robots_required`. Private-network
+SSRF checks and per-host pacing always remain enforced.
 
 ## robots.txt
 
-Matching follows [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309): the longest rule wins, and a tie goes to `Allow`.
+In `robots.txt`, the longest matching rule wins, and a tie goes to `Allow`.
 The user agent token is `EdgeFetch`. The check runs before the first request, on every redirect, for each API address an
 adapter uses, and for each page a browser opens.
 
@@ -1226,8 +1231,9 @@ adapter uses, and for each page a browser opens.
 | 2xx | Parsed, up to 1 MiB, and cached for up to 24 hours |
 | 4xx other than 429 | Everything is allowed |
 | More than five redirects | Everything is allowed |
+| Timeout or network error before headers | Everything is allowed, and the file is checked again after 60 seconds |
 | 429, 5xx, or mid-stream read error | Everything is disallowed for 60 seconds |
-| Timeout (5 s tarpit deadline) | Complete lines already received apply |
+| Timeout mid-body (5 s tarpit deadline) | Complete lines already received apply for 60 seconds |
 
 `Content-Signal: ai-input=no` is treated as a refusal for the user agents it applies to.
 
@@ -1316,7 +1322,7 @@ limits one request. `GET /v1/search/spend` shows the spend per provider and day,
 
 One run per setting on the 100 public questions of
 [OB-Company-News](https://huggingface.co/datasets/openbenchmarks/OB-Company-News)
-([2026-12-07 published run](https://github.com/bartrumb/edgefetch/tree/v2.9.24/bench/compare/search/published/2026-12-07-v2.8.49)):
+([2026-12-07 published run](https://github.com/bartrumb/edgefetch/tree/v2.9.25/bench/compare/search/published/2026-12-07-v2.8.49)):
 
 | Reranker | Answer in the first result | Answer in the first five | Median time |
 |---|---:|---:|---:|
@@ -1326,7 +1332,7 @@ One run per setting on the 100 public questions of
 
 Claude graded the answers without seeing which setting they came from. The web changes between runs, so differences of a few points mean
 little. The verdict for each question is in
-[`bench/compare/search/published`](https://github.com/bartrumb/edgefetch/tree/v2.9.24/bench/compare/search/published).
+[`bench/compare/search/published`](https://github.com/bartrumb/edgefetch/tree/v2.9.25/bench/compare/search/published).
 
 ---
 
@@ -1414,7 +1420,7 @@ How many tools you get depends on what you connect to:
 - The Cloudflare hub has 20, listed below. A tool appears only if the hub has what it needs. For example,
   `search_collection` needs the `SEARCH` database.
 - The Go hub (`edgefetch --mode=hub`) has all 20 tools, the same set as the Cloudflare hub.
-- The local server (`edgefetch mcp`) has five: `scrape`, `fetch_url`, `fetch_batch`, `map` and `doctor`.
+- The local server (`edgefetch mcp`) has eight: `scrape`, `extract`, `fetch_url`, `fetch_batch`, `map`, `read_artifact`, `search_artifact` and `doctor`.
 
 Your client shows every parameter with a description. The tables here say what each tool is for and where its limits are.
 
@@ -1572,10 +1578,10 @@ EdgeFetch does not have are not emulated, so test the calls you use.
 
 ## Browser extension
 
-The [extension](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) for Chrome and Edge sends the
-tab you are looking at to your hub and stores it in a collection. Load it unpacked from a copy of the repository. It can
-also act as a node if you turn that on. In that mode it
-[does not read robots.txt](/concepts/politeness/#who-can-skip-robotstxt).
+The [Tab Clipper extension](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) for Chrome, Edge and
+Firefox sends the active tab you click to clip to `/v1/ingest-tab` over HTTPS or loopback HTTP (prompting for host permission
+for your hub origin when configured) and indexes it in a collection. Load it unpacked from a copy of the repository. It does
+not run as a background worker node.
 
 ---
 
@@ -1636,9 +1642,8 @@ Disallow: /
 - Asks for `text/markdown` first, so a site that offers Markdown can send less.
 - Reports `402 Payment Required` to the user and never pays.
 
-There are two cases where `robots.txt` is not applied. Someone who runs EdgeFetch can exempt hosts, which is meant for
-sites they own or have permission to crawl. And the optional browser extension, when its user turns on node mode, does
-not read `robots.txt`. Operators can also change the User-Agent or the code, so if you need a hard limit, use your
+There is one built-in case where `robots.txt` is not applied: someone who runs EdgeFetch can exempt hosts, which is meant for
+sites they own or have permission to crawl. Operators can also change the User-Agent or the code, so if you need a hard limit, use your
 firewall.
 
 [robots.txt and politeness](/concepts/politeness/) has the details.
@@ -1717,7 +1722,7 @@ Because GitHub does not let a solo maintainer self-approve pull requests, branch
 [`.github/workflows/ci.yml`](https://github.com/bartrumb/edgefetch/blob/main/.github/workflows/ci.yml) rather than
 mandatory human review, and the maintainer can bypass the rules. Releases are signed in CI with a key that only jobs
 running from a version tag can use, and published version tags cannot be moved or deleted. The current version is
-2.9.24. See the [changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md) for release notes.
+2.9.25. See the [changelog](https://github.com/bartrumb/edgefetch/blob/main/CHANGELOG.md) for release notes.
 
 ## License
 

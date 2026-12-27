@@ -76,9 +76,7 @@ const rules = [
 		<div class="ef-section__head">
 			<h2 id="ef-rules-title">Polite to the sites it reads</h2>
 			<p>
-				Sites see a clear user agent and can block it. Every hop checks <code>robots.txt</code>,
-				<code>Content-Signal</code>, and resolved public IP addresses (note: when an operator configures a
-				<code>socks5h://</code> proxy, DNS resolves on the proxy, so the proxy must enforce egress rules).
+				Sites see a clear user agent and can block it. Every hop checks{' '}<code>robots.txt</code>,{' '}<code>Content-Signal</code>, and resolved public IP addresses (note: when an operator configures a{' '}<code>socks5h://</code>{' '}proxy, DNS resolves on the proxy, so the proxy must enforce egress rules).
 			</p>
 			<p><a href="/concepts/politeness/">All the rules, and who can make exceptions</a></p>
 		</div>
@@ -103,8 +101,7 @@ const rules = [
 				open port.
 			</p>
 			<p>
-				EdgeFetch does not fetch addresses in your own network. It checks the address when it connects, so a
-				changed DNS record cannot get around that.
+				EdgeFetch blocks addresses in your own network by default (unless a self-hosted operator sets{' '}<code>EDGEFETCH_ALLOW_PRIVATE_ORIGIN</code>). It checks the resolved IP when it connects, so a changed DNS record cannot get around that.
 			</p>
 		</div>
 
@@ -126,7 +123,7 @@ const rules = [
 		<dl class="ef-rules">
 			<div>
 				<dt>{edgefetch.adapterStatus.summary.works} of {edgefetch.adapters} adapters verified keyless</dt>
-				<dd>Measured in the {edgefetch.adapterStatus.checkedAt} live sweep (package registries, public records, research databases, job boards, storefronts). Remaining definitions need a key, hit bot blocks, or obey <code>robots.txt</code>.</dd>
+				<dd>Measured in the {edgefetch.adapterStatus.checkedAt} strict live sweep ({edgefetch.adapterStatus.summary.needs_key} need a key or opt-in page key, {edgefetch.adapterStatus.summary.blocked_by_site} hit site bot blocks, {edgefetch.adapterStatus.summary.robots} obey{' '}<code>robots.txt</code>, and {edgefetch.adapterStatus.summary.broken} are currently broken — <a href="/adapters/directory/">full breakdown</a>).</dd>
 			</div>
 			<div>
 				<dt>Pages that need JavaScript</dt>
