@@ -45,9 +45,11 @@ With a `socks5h://` proxy, the proxy looks up the names, so EdgeFetch cannot che
 
 ## The browser
 
-Chromium runs in its own sandbox with a temporary profile, without your cookies or logins. If Linux does not allow the
-sandbox, pages are not rendered unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1` or, in Home Assistant,
-`allow_no_sandbox_browser`. EdgeFetch controls Chromium through a pipe and opens no debugging port.
+Chromium runs in its own sandbox with a temporary profile, without your cookies or logins (`browserSandbox: "on"`). When
+Linux does not allow the sandbox, pages are not rendered unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1` or, in Home
+Assistant, `allow_no_sandbox_browser`, which reports `container-mac+loopback-proxy` confinement instead. EdgeFetch
+controls Chromium through a pipe and opens no debugging port. Operators who want to disable `executeJavascript` steps
+inside `interact` can set `EDGEFETCH_DISABLE_INTERACT_JS=1` (or `--disable-interact-js` / `disable_interact_js`).
 
 ## What reaches the model
 

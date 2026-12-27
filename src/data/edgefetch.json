@@ -1,30 +1,30 @@
 {
-  "version": "2.9.25",
+  "version": "2.9.26",
   "releaseDate": "December 27, 2026",
-  "adapters": 492,
-  "platformAdapters": 160,
+  "adapters": 458,
+  "platformAdapters": 158,
   "adapterStatus": {
     "checkedAt": "2026-12-27",
     "summary": {
-      "works": 334,
-      "needs_key": 42,
-      "blocked_by_site": 58,
-      "robots": 22,
-      "broken": 36
+      "works": 374,
+      "needs_key": 68,
+      "blocked_by_site": 1,
+      "robots": 0,
+      "broken": 15
     }
   },
   "categories": {
-    "public-records": 120,
-    "developer": 86,
-    "commerce-social": 189,
-    "research-health": 45,
-    "jobs": 28,
-    "finance": 20,
+    "public-records": 106,
+    "developer": 83,
+    "commerce-social": 176,
+    "research-health": 43,
+    "jobs": 27,
+    "finance": 19,
     "genai": 4
   },
   "authModes": {
-    "html": 138,
-    "pub": 268,
+    "html": 121,
+    "pub": 251,
     "key": 69,
     "page-key": 17
   },

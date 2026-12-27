@@ -101,6 +101,10 @@ h3 {
 .sl-markdown-content code:not(:where(.not-content *)) {
 	font-size: 0.875em;
 }
+.sl-markdown-content code:not(pre code):not(:where(.not-content *)) {
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
 
 :focus-visible {
 	outline: 2px solid var(--sl-color-accent);

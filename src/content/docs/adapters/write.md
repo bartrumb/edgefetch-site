@@ -88,8 +88,9 @@ dslV2:
 If a required field is missing, the adapter returns nothing and EdgeFetch reads the ordinary page. Make the guard strict,
 so that an error page never comes out as a result.
 
-Never put a key in the file. For an official API that needs one, set `auth_mode: key`. `strict_robots: true` means that
-nobody can exempt the site from `robots.txt`, and `min_interval_ms` sets a longer delay.
+Never put a key in the file. For an official API that needs one, set `auth_mode: key`. `strict_robots: true` prevents
+ordinary callers from bypassing `robots.txt` (though an operator can still override it for hosts explicitly listed in
+`ROBOTS_BYPASS_HOSTS`), and `min_interval_ms` sets a longer delay.
 
 You can try ideas in the [playground](/adapters/playground/). All fields are in
 [docs/ADAPTERS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/ADAPTERS.md).

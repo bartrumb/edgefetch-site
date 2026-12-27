@@ -1,19 +1,23 @@
 {
-  "name": "EdgeFetch",
-  "version": "2.9.25",
+  "bot": "EdgeFetch",
+  "version": "2.9.26",
+  "category": "user-triggered-agent-retrieval",
   "userAgent": "EdgeFetch (bot@edgefetch.dev)",
   "robotsToken": "EdgeFetch",
-  "category": "user-triggered-agent-retrieval",
-  "robotsTxt": "enforced",
-  "robotsTxtExceptions": [
-    "hosts that the operator of a deployment has listed as their own or as permitted"
-  ],
-  "contentSignals": "honored (ai-input)",
-  "markdownNegotiation": "Accept: text/markdown",
-  "http402": "reported-never-auto-paid",
-  "aiModelTraining": false,
-  "haltsOnChallenges": true,
+  "operatorContact": "mailto:bot@edgefetch.dev",
   "documentation": "https://edgefetch.dev/site-owners/",
   "sourceRepository": "https://github.com/bartrumb/edgefetch",
-  "contact": "mailto:bot@edgefetch.dev"
+  "policies": {
+    "robotsTxt": "enforced",
+    "robotsTxtUnreachable": "proceed-when-no-rules-returned",
+    "robotsTxtExceptions": [
+      "hosts that the operator of a deployment has listed as their own or as permitted"
+    ],
+    "contentSignals": "honored (ai-input)",
+    "crawlDelay": "honored",
+    "retryAfter": "honored",
+    "http402": "reported-never-auto-paid",
+    "antiBotChallenges": "halt-immediately-never-bypass",
+    "aiModelTraining": false
+  }
 }

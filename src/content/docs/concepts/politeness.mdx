@@ -29,17 +29,17 @@ The optional [Tab Clipper extension](https://github.com/bartrumb/edgefetch/tree/
 only sends the active browser tab you click to ingest to `/v1/ingest-tab` over HTTPS or loopback HTTP; it does not run as
 a remote worker node.
 
-To list your own sites, set `ROBOTS_BYPASS_HOSTS` on the hub or add them under **Settings** in `/admin`. The node needs
-the same hosts in `EDGEFETCH_ROBOTS_BYPASS_HOSTS` (the Home Assistant add-on calls it `robots_bypass_hosts`). Both accept
-exact public host names or `*.example.com` wildcards, and explicit entries also override `strict_robots` adapters when a
-caller passes `respectRobots: false`. For any other host, `respectRobots: false` gets `400 robots_required`. Private-network
-SSRF checks and per-host pacing always remain enforced.
+To list your own sites, set `ROBOTS_BYPASS_HOSTS` on the hub or add them under **Settings** in `/admin` (the hub forwards
+that list to connected nodes). On a standalone node, set `EDGEFETCH_ROBOTS_BYPASS_HOSTS` (the Home Assistant add-on calls
+it `robots_bypass_hosts`). Both accept exact public host names or `*.example.com` wildcards, and explicit entries also
+override `strict_robots` adapters when a caller passes `respectRobots: false`. For any other host, `respectRobots: false`
+gets `400 robots_required`. Private-network SSRF checks and per-host pacing always remain enforced.
 
 ## robots.txt
 
 In `robots.txt`, the longest matching rule wins, and a tie goes to `Allow`.
 The user agent token is `EdgeFetch`. The check runs before the first request, on every redirect, for each API address an
-adapter uses, and for each page a browser opens.
+adapter uses (and for the original page before calling an API twin), and for the entry URL a browser opens.
 
 | Answer for `/robots.txt` | Effect |
 |---|---|
@@ -47,8 +47,8 @@ adapter uses, and for each page a browser opens.
 | 4xx other than 429 | Everything is allowed |
 | More than five redirects | Everything is allowed |
 | Timeout or network error before headers | Everything is allowed, and the file is checked again after 60 seconds |
-| 429, 5xx, or mid-stream read error | Everything is disallowed for 60 seconds |
-| Timeout mid-body (5 s tarpit deadline) | Complete lines already received apply for 60 seconds |
+| 429 or 5xx | Everything is disallowed for 60 seconds |
+| Mid-stream cutoff or 5 s tarpit deadline | Complete lines already received apply for 60 seconds |
 
 `Content-Signal: ai-input=no` is treated as a refusal for the user agents it applies to.
 

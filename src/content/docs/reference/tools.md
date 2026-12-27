@@ -18,7 +18,7 @@ Your client shows every parameter with a description. The tables here say what e
 |---|---|---|---|
 | `scrape` | Reads a page, PDF, feed, OpenAPI file or Jupyter notebook as Markdown with title, links, source provenance and freshness headers | 1 to 15 URLs (`url` or `urls`) | `crawl:fetch` |
 | `extract` | Returns the passages that match a question | 1 to 20 URLs, up to 10 passages each | `crawl:fetch` |
-| `interact` | Clicks, types and scrolls in a browser, then returns the page or a screenshot | 25 actions per call | `crawl:fetch` |
+| `interact` | Clicks, types and scrolls in a browser, then returns the page or a screenshot | 50 actions per call | `crawl:fetch` |
 | `fetch_url` | Returns the raw response, for APIs and files | 1 URL | `crawl:fetch` |
 | `fetch_batch` | The same for several URLs, with a result for each | 1 to 25 URLs | `crawl:fetch` |
 | `read_artifact` | Reads part of a stored result | 262,144 characters per call | `crawl:read` |
