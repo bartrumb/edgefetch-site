@@ -37,9 +37,8 @@ Disallow: /
 - Asks for `text/markdown` first, so a site that offers Markdown can send less.
 - Reports `402 Payment Required` to the user and never pays.
 
-There are two cases where `robots.txt` is not applied. Someone who runs EdgeFetch can exempt hosts, which is meant for
-sites they own or have permission to crawl. And the optional browser extension, when its user turns on node mode, does
-not read `robots.txt`. Operators can also change the User-Agent or the code, so if you need a hard limit, use your
+There is one built-in case where `robots.txt` is not applied: someone who runs EdgeFetch can exempt hosts, which is meant for
+sites they own or have permission to crawl. Operators can also change the User-Agent or the code, so if you need a hard limit, use your
 firewall.
 
 [robots.txt and politeness](/concepts/politeness/) has the details.

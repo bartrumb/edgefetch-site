@@ -8,7 +8,7 @@ How many tools you get depends on what you connect to:
 - The Cloudflare hub has {{cloudflareTools}}, listed below. A tool appears only if the hub has what it needs. For example,
   `search_collection` needs the `SEARCH` database.
 - The Go hub (`edgefetch --mode=hub`) has all {{goTools}} tools, the same set as the Cloudflare hub.
-- The local server (`edgefetch mcp`) has five: `scrape`, `fetch_url`, `fetch_batch`, `map` and `doctor`.
+- The local server (`edgefetch mcp`) has eight: `scrape`, `extract`, `fetch_url`, `fetch_batch`, `map`, `read_artifact`, `search_artifact` and `doctor`.
 
 Your client shows every parameter with a description. The tables here say what each tool is for and where its limits are.
 

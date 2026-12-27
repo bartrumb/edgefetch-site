@@ -1,10 +1,10 @@
 {
   "name": "EdgeFetch",
-  "version": "2.9.24",
+  "version": "2.9.25",
   "userAgent": "EdgeFetch (bot@edgefetch.dev)",
   "robotsToken": "EdgeFetch",
   "category": "user-triggered-agent-retrieval",
-  "robotsTxt": "rfc9309",
+  "robotsTxt": "enforced",
   "robotsTxtExceptions": [
     "hosts that the operator of a deployment has listed as their own or as permitted"
   ],

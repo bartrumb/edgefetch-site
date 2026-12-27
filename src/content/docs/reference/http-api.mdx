@@ -95,7 +95,7 @@ EdgeFetch does not have are not emulated, so test the calls you use.
 
 ## Browser extension
 
-The [extension](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) for Chrome and Edge sends the
-tab you are looking at to your hub and stores it in a collection. Load it unpacked from a copy of the repository. It can
-also act as a node if you turn that on. In that mode it
-[does not read robots.txt](/concepts/politeness/#who-can-skip-robotstxt).
+The [Tab Clipper extension](https://github.com/bartrumb/edgefetch/tree/main/extensions/browser-clipper) for Chrome, Edge and
+Firefox sends the active tab you click to clip to `/v1/ingest-tab` over HTTPS or loopback HTTP (prompting for host permission
+for your hub origin when configured) and indexes it in a collection. Load it unpacked from a copy of the repository. It does
+not run as a background worker node.
