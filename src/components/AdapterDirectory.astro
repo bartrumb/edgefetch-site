@@ -89,7 +89,7 @@ const kindLabel: Record<Adapter['kind'], string> = {
 };
 const statusLabel: Record<LiveStatus, string> = {
   works: 'Worked',
-  needs_key: 'Needs API key',
+  needs_key: 'Needs API key (untested live)',
   blocked_by_site: 'Blocked by site',
   robots: 'robots.txt',
   broken: 'Broken / no output',
@@ -99,7 +99,7 @@ const statusLabel: Record<LiveStatus, string> = {
 {statusCheckedAt && (
   <p class="ef-status-summary not-content">
     Last live check ({statusCheckedAt}): <strong>{statusSummary.works}</strong> of {adapters.length} worked,{' '}
-    <strong>{statusSummary.needs_key}</strong> need an API key, <strong>{statusSummary.blocked_by_site}</strong> were
+    <strong>{statusSummary.needs_key}</strong> need an API key or opt-in page key (fixture-tested only, not live-tested), <strong>{statusSummary.blocked_by_site}</strong> were
     blocked by site anti-bot checks, <strong>{statusSummary.robots}</strong> were disallowed by <code>robots.txt</code>,
     and <strong>{statusSummary.broken}</strong> returned no adapter output.
   </p>
@@ -122,7 +122,7 @@ const statusLabel: Record<LiveStatus, string> = {
     <select id="ef-status">
       <option value="">Any live status</option>
       <option value="works">Worked ({statusSummary.works})</option>
-      <option value="needs_key">Needs API key ({statusSummary.needs_key})</option>
+      <option value="needs_key">Needs API key — untested live ({statusSummary.needs_key})</option>
       <option value="blocked_by_site">Blocked by site ({statusSummary.blocked_by_site})</option>
       <option value="robots">Disallowed by robots.txt ({statusSummary.robots})</option>
       <option value="broken">Broken / no output ({statusSummary.broken})</option>
