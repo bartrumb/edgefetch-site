@@ -7,12 +7,13 @@
 //                                             -> src/data/edgefetch.json (version, adapter and tool counts)
 //   docs/openapi.json                         -> public/openapi.json
 //   docs/assets/arch/*.svg                    -> public/diagrams/arch/*.svg (7 SVG architecture diagrams)
+//   hub/src/edgefetch-core.wasm               -> public/wasm/edgefetch-core.wasm.gz (gzip level 9 for browser playground)
 //   internal/extract/adapters/*/*/{adapter.yaml,fixtures/} -> public/playground/<id>.json (recipe and sample responses)
 //   the version                               -> public/.well-known/edgefetch-bot.json
 // Usage: EDGEFETCH_REPO=../edgefetch node scripts/sync-edgefetch-data.mjs
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
 const repo = resolve(process.env.EDGEFETCH_REPO || '../edgefetch');
 const out = resolve('src/data');
@@ -268,7 +269,33 @@ for (const file of archFiles) {
 const botFile = resolve('public/.well-known/edgefetch-bot.json');
 writeFileSync(botFile, JSON.stringify({ ...JSON.parse(readFileSync(botFile, 'utf8')), version }, null, 2) + '\n');
 
+// Browser playground WASM bundle built by `npm --prefix hub run wasm:build` (gitignored in bartrumb/edgefetch).
+let wasmSummary = 'wasm skipped';
+const wasmSrc = join(repo, 'hub/src/edgefetch-core.wasm');
+if (!existsSync(wasmSrc)) {
+  if (process.env.EDGEFETCH_SKIP_WASM_SYNC === '1') {
+    console.warn(`[sync-edgefetch-data] WARN: ${wasmSrc} not found; skipping WASM sync (EDGEFETCH_SKIP_WASM_SYNC=1).`);
+  } else {
+    throw new Error(
+      `missing ${wasmSrc} — run "npm --prefix hub run wasm:build" in EDGEFETCH_REPO first (or set EDGEFETCH_SKIP_WASM_SYNC=1 to skip)`,
+    );
+  }
+} else {
+  const rawWasm = readFileSync(wasmSrc);
+  const magic = rawWasm.subarray(0, 4);
+  if (magic.length < 4 || magic[0] !== 0x00 || magic[1] !== 0x61 || magic[2] !== 0x73 || magic[3] !== 0x6d) {
+    throw new Error(`invalid WASM magic header in ${wasmSrc}`);
+  }
+  const gzWasm = gzipSync(rawWasm, { level: 9 });
+  const wasmOutDir = resolve('public/wasm');
+  mkdirSync(wasmOutDir, { recursive: true });
+  writeFileSync(join(wasmOutDir, 'edgefetch-core.wasm.gz'), gzWasm);
+  const rawMiB = (rawWasm.length / (1024 * 1024)).toFixed(2);
+  const gzMiB = (gzWasm.length / (1024 * 1024)).toFixed(2);
+  wasmSummary = `wasm ${rawMiB} MiB raw / ${gzMiB} MiB gz`;
+}
+
 console.log(
   `synced v${version}: ${keys.keys.length} keys, ${adapters.length} adapters (${pureDataCount} pure data, ${withSamples} with samples), ` +
-    `${archFiles.length} arch diagrams, tools ${tools.cloudflare.length} Cloudflare / ${tools.go.length} Go / ${tools.local.length} local`,
+    `${archFiles.length} arch diagrams, tools ${tools.cloudflare.length} Cloudflare / ${tools.go.length} Go / ${tools.local.length} local, ${wasmSummary}`,
 );
