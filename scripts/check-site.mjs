@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = join(root, 'dist');
@@ -127,7 +128,27 @@ for (const filePath of htmlFiles) {
   }
 }
 
-// 4. Privacy scan across all text-like files in dist/.
+// 4. Verify browser playground WASM bundle exists, is non-trivial, and decompresses to valid \x00asm.
+const wasmGzPath = join(distDir, 'wasm', 'edgefetch-core.wasm.gz');
+if (!existsSync(wasmGzPath)) {
+  errors.push('missing dist/wasm/edgefetch-core.wasm.gz');
+} else {
+  const gzBuf = readFileSync(wasmGzPath);
+  if (gzBuf.length < 1_000_000) {
+    errors.push(`dist/wasm/edgefetch-core.wasm.gz is unexpectedly small (${gzBuf.length} B < 1000000 B)`);
+  } else {
+    try {
+      const raw = gunzipSync(gzBuf);
+      if (raw.length < 4 || raw[0] !== 0x00 || raw[1] !== 0x61 || raw[2] !== 0x73 || raw[3] !== 0x6d) {
+        errors.push('dist/wasm/edgefetch-core.wasm.gz does not decompress to a valid WASM magic header');
+      }
+    } catch (err) {
+      errors.push(`dist/wasm/edgefetch-core.wasm.gz failed gunzip: ${err.message}`);
+    }
+  }
+}
+
+// 5. Privacy scan across all text-like files in dist/.
 const TEXT_EXTS = new Set(['.html', '.txt', '.json', '.xml', '.js', '.mjs', '.css', '.svg']);
 for (const filePath of allFiles) {
   const dot = filePath.lastIndexOf('.');
@@ -147,4 +168,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`[check-site] OK: ${htmlFiles.length} HTML pages, ${checkedLinks} internal links/anchors verified, JSON + llms.txt + llms-full.txt valid, 0 privacy hits.`);
+console.log(`[check-site] OK: ${htmlFiles.length} HTML pages, ${checkedLinks} internal links/anchors verified, JSON + llms.txt + llms-full.txt + wasm.gz valid, 0 privacy hits.`);
