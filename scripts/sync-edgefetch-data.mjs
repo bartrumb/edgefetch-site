@@ -11,8 +11,10 @@
 //   internal/extract/adapters/*/*/{adapter.yaml,fixtures/} -> public/playground/<id>.json (recipe and sample responses)
 //   the version                               -> public/.well-known/edgefetch-bot.json
 // Usage: EDGEFETCH_REPO=../edgefetch node scripts/sync-edgefetch-data.mjs
+import { createHash, verify } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 const repo = resolve(process.env.EDGEFETCH_REPO || '../edgefetch');
@@ -231,9 +233,95 @@ for (const [where, list] of Object.entries(tools)) {
   if (list.length < 5 || !list.includes('scrape')) throw new Error(`unexpected ${where} tool list: ${list}`);
 }
 
+// Fetch signed release WASM (Ed25519 + SHA-256 verified against checksums.txt) unless EDGEFETCH_ALLOW_UNRELEASED_WASM=1.
+async function fetchReleaseBytes(url) {
+  const res = await fetch(url, { redirect: 'follow' });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} fetching ${url}`);
+  }
+  return Buffer.from(await res.arrayBuffer());
+}
+
+let rawWasm = null;
+let wasmSha256 = '';
+let wasmSummary = 'wasm skipped';
+if (process.env.EDGEFETCH_ALLOW_UNRELEASED_WASM === '1') {
+  const wasmSrc = join(repo, 'hub/src/edgefetch-core.wasm');
+  if (!existsSync(wasmSrc)) {
+    throw new Error(`missing ${wasmSrc} (EDGEFETCH_ALLOW_UNRELEASED_WASM=1)`);
+  }
+  rawWasm = readFileSync(wasmSrc);
+  wasmSha256 = createHash('sha256').update(rawWasm).digest('hex');
+} else {
+  const releaseBase = `https://github.com/bartrumb/edgefetch/releases/download/v${version}`;
+  const [checksumsBuf, sigBuf, wasmBuf] = await Promise.all([
+    fetchReleaseBytes(`${releaseBase}/checksums.txt`),
+    fetchReleaseBytes(`${releaseBase}/checksums.txt.sig`),
+    fetchReleaseBytes(`${releaseBase}/edgefetch-core.wasm`),
+  ]);
+  const pubKeyPem = read('keys/release-signing-pub.pem');
+  if (!verify(null, checksumsBuf, pubKeyPem, sigBuf)) {
+    throw new Error(`Ed25519 signature verification failed for v${version} checksums.txt`);
+  }
+  const checksumsTxt = checksumsBuf.toString('utf8');
+  const m = /^([0-9a-f]{64})\s+\*?edgefetch-core\.wasm$/m.exec(checksumsTxt);
+  if (!m) {
+    throw new Error(`v${version} checksums.txt does not list edgefetch-core.wasm`);
+  }
+  const actualSha = createHash('sha256').update(wasmBuf).digest('hex');
+  if (actualSha !== m[1]) {
+    throw new Error(`v${version} edgefetch-core.wasm SHA-256 mismatch: got ${actualSha}, checksums.txt has ${m[1]}`);
+  }
+  rawWasm = wasmBuf;
+  wasmSha256 = actualSha;
+}
+
+const magic = rawWasm.subarray(0, 4);
+if (magic.length < 4 || magic[0] !== 0x00 || magic[1] !== 0x61 || magic[2] !== 0x73 || magic[3] !== 0x6d) {
+  throw new Error(`invalid WASM magic header for v${version} edgefetch-core.wasm`);
+}
+const gzWasm = gzipSync(rawWasm, { level: 9 });
+const wasmOutDir = resolve('public/wasm');
+mkdirSync(wasmOutDir, { recursive: true });
+writeFileSync(join(wasmOutDir, 'edgefetch-core.wasm.gz'), gzWasm);
+const rawMiB = (rawWasm.length / (1024 * 1024)).toFixed(2);
+const gzMiB = (gzWasm.length / (1024 * 1024)).toFixed(2);
+wasmSummary = `wasm ${rawMiB} MiB raw / ${gzMiB} MiB gz (sha256 ${wasmSha256.slice(0, 12)}…)`;
+
+// Generate public/.well-known/edgefetch-bot.json directly from hubpages.BotDocument() inside the signed WASM reactor.
+const { createMinimalWasiImports } = await import(pathToFileURL(join(repo, 'hub/scripts/wasm-minimal-wasi.mjs')).href);
+const wasmMod = new WebAssembly.Module(rawWasm);
+let wasmInstanceRef = null;
+const wasmInstance = new WebAssembly.Instance(
+  wasmMod,
+  createMinimalWasiImports(() => wasmInstanceRef.exports.memory),
+);
+wasmInstanceRef = wasmInstance;
+const ex = wasmInstance.exports;
+ex._initialize();
+const botReqBytes = new TextEncoder().encode(
+  JSON.stringify({
+    op: 'bot_document',
+    payload: { version, origin: 'https://edgefetch.dev', contact: 'mailto:bot@edgefetch.dev' },
+  }),
+);
+const inPtr = ex.ef_in_ptr(botReqBytes.byteLength);
+if (!inPtr) throw new Error('ef_in_ptr refused bot_document request');
+new Uint8Array(ex.memory.buffer, inPtr, botReqBytes.byteLength).set(botReqBytes);
+const outLen = ex.ef_call(botReqBytes.byteLength);
+const botOut = JSON.parse(new TextDecoder().decode(new Uint8Array(ex.memory.buffer, ex.ef_out_ptr(), outLen)));
+if (botOut.error) throw new Error(`bot_document WASM op failed: ${botOut.error}`);
+const botDoc = (botOut.result ?? botOut).document;
+if (!botDoc || botDoc.version !== version) {
+  throw new Error(`bot_document returned unexpected payload: ${JSON.stringify(botOut)}`);
+}
+const botFile = resolve('public/.well-known/edgefetch-bot.json');
+writeFileSync(botFile, JSON.stringify(botDoc, null, 2) + '\n');
+
 const data = {
   version,
   releaseDate,
+  wasmSha256,
   adapters: adapters.length,
   platformAdapters: compiled.manifests.filter((m) => m.universalEngine).length,
   adapterStatus: {
@@ -264,35 +352,6 @@ mkdirSync(archOutDir, { recursive: true });
 for (const file of archFiles) {
   const svg = readFileSync(join(archSrcDir, file), 'utf8').replace(/\r\n/g, '\n');
   writeFileSync(join(archOutDir, file), svg, 'utf8');
-}
-
-const botFile = resolve('public/.well-known/edgefetch-bot.json');
-writeFileSync(botFile, JSON.stringify({ ...JSON.parse(readFileSync(botFile, 'utf8')), version }, null, 2) + '\n');
-
-// Browser playground WASM bundle built by `npm --prefix hub run wasm:build` (gitignored in bartrumb/edgefetch).
-let wasmSummary = 'wasm skipped';
-const wasmSrc = join(repo, 'hub/src/edgefetch-core.wasm');
-if (!existsSync(wasmSrc)) {
-  if (process.env.EDGEFETCH_SKIP_WASM_SYNC === '1') {
-    console.warn(`[sync-edgefetch-data] WARN: ${wasmSrc} not found; skipping WASM sync (EDGEFETCH_SKIP_WASM_SYNC=1).`);
-  } else {
-    throw new Error(
-      `missing ${wasmSrc} — run "npm --prefix hub run wasm:build" in EDGEFETCH_REPO first (or set EDGEFETCH_SKIP_WASM_SYNC=1 to skip)`,
-    );
-  }
-} else {
-  const rawWasm = readFileSync(wasmSrc);
-  const magic = rawWasm.subarray(0, 4);
-  if (magic.length < 4 || magic[0] !== 0x00 || magic[1] !== 0x61 || magic[2] !== 0x73 || magic[3] !== 0x6d) {
-    throw new Error(`invalid WASM magic header in ${wasmSrc}`);
-  }
-  const gzWasm = gzipSync(rawWasm, { level: 9 });
-  const wasmOutDir = resolve('public/wasm');
-  mkdirSync(wasmOutDir, { recursive: true });
-  writeFileSync(join(wasmOutDir, 'edgefetch-core.wasm.gz'), gzWasm);
-  const rawMiB = (rawWasm.length / (1024 * 1024)).toFixed(2);
-  const gzMiB = (gzWasm.length / (1024 * 1024)).toFixed(2);
-  wasmSummary = `wasm ${rawMiB} MiB raw / ${gzMiB} MiB gz`;
 }
 
 console.log(

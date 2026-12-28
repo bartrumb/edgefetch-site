@@ -44,8 +44,8 @@ adapter uses (and for the original page before calling an API twin), and for the
 | Answer for `/robots.txt` | Effect |
 |---|---|
 | 2xx | Parsed, up to 1 MiB, and cached for up to 24 hours |
-| 4xx other than 429 | Everything is allowed |
-| More than five redirects | Everything is allowed |
+| 4xx other than 429 | Everything is allowed (cached for up to 24 hours) |
+| More than five redirects | Everything is allowed (cached for up to 24 hours) |
 | Timeout or network error before headers | Everything is allowed, and the file is checked again after 60 seconds |
 | 429, 5xx, or mid-stream read error | Everything is disallowed for 60 seconds (partial reads on I/O error are discarded) |
 | 5 s tarpit deadline | Complete lines already received apply for 60 seconds |
