@@ -31,7 +31,14 @@ function walkFiles(dir) {
 const errors = [];
 const allFiles = walkFiles(distDir);
 
-// 1. JSON validation.
+// 1. JSON validation & cross-surface version lockstep.
+const edgefetchMeta = JSON.parse(readFileSync(join(root, 'src', 'data', 'edgefetch.json'), 'utf8'));
+const expectedVersion = edgefetchMeta.version;
+if (!expectedVersion || !/^\d+\.\d+\.\d+$/.test(expectedVersion)) {
+  errors.push(`invalid version in src/data/edgefetch.json: ${JSON.stringify(expectedVersion)}`);
+}
+
+const parsedJson = {};
 for (const rel of ['openapi.json', '.well-known/edgefetch-bot.json']) {
   const full = join(distDir, rel);
   if (!existsSync(full)) {
@@ -39,9 +46,30 @@ for (const rel of ['openapi.json', '.well-known/edgefetch-bot.json']) {
     continue;
   }
   try {
-    JSON.parse(readFileSync(full, 'utf8'));
+    parsedJson[rel] = JSON.parse(readFileSync(full, 'utf8'));
   } catch (err) {
     errors.push(`invalid JSON in dist/${rel}: ${err.message}`);
+  }
+}
+
+if (expectedVersion) {
+  if (parsedJson['openapi.json']?.info?.version !== expectedVersion) {
+    errors.push(`version mismatch: dist/openapi.json info.version=${parsedJson['openapi.json']?.info?.version} != ${expectedVersion}`);
+  }
+  if (parsedJson['.well-known/edgefetch-bot.json']?.version !== expectedVersion) {
+    errors.push(`version mismatch: dist/.well-known/edgefetch-bot.json version=${parsedJson['.well-known/edgefetch-bot.json']?.version} != ${expectedVersion}`);
+  }
+  const indexHtml = existsSync(join(distDir, 'index.html')) ? readFileSync(join(distDir, 'index.html'), 'utf8') : '';
+  if (!indexHtml.includes(`Version ${expectedVersion}`)) {
+    errors.push(`version mismatch: dist/index.html missing "Version ${expectedVersion}"`);
+  }
+  const projectHtml = existsSync(join(distDir, 'project', 'index.html')) ? readFileSync(join(distDir, 'project', 'index.html'), 'utf8') : '';
+  if (!projectHtml.includes(expectedVersion)) {
+    errors.push(`version mismatch: dist/project/index.html missing "${expectedVersion}"`);
+  }
+  const llmsFull = existsSync(join(distDir, 'llms-full.txt')) ? readFileSync(join(distDir, 'llms-full.txt'), 'utf8') : '';
+  if (!llmsFull.includes(`(v${expectedVersion})`)) {
+    errors.push(`version mismatch: dist/llms-full.txt missing "(v${expectedVersion})"`);
   }
 }
 
