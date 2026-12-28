@@ -4,6 +4,7 @@
 // 2. Verifies `dist/llms.txt` and `dist/llms-full.txt` exist, meet minimum sizes, and have no unexpanded `{{` tokens.
 // 3. Verifies internal `<a href="/...">` links and `#fragment` anchors across all HTML files in `dist/`.
 // 4. Enforces local-path / workstation leak guard (`0` hits) across `dist/`.
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,6 +59,12 @@ if (expectedVersion) {
   }
   if (parsedJson['.well-known/edgefetch-bot.json']?.version !== expectedVersion) {
     errors.push(`version mismatch: dist/.well-known/edgefetch-bot.json version=${parsedJson['.well-known/edgefetch-bot.json']?.version} != ${expectedVersion}`);
+  }
+  if (parsedJson['.well-known/edgefetch-bot.json']?.webBotAuth?.rfc9421Supported !== true) {
+    errors.push('schema mismatch: dist/.well-known/edgefetch-bot.json missing webBotAuth.rfc9421Supported === true');
+  }
+  if (parsedJson['.well-known/edgefetch-bot.json']?.policies?.robotsTxtExceptions !== undefined) {
+    errors.push('schema mismatch: dist/.well-known/edgefetch-bot.json contains non-BotDocument field policies.robotsTxtExceptions');
   }
   const indexHtml = existsSync(join(distDir, 'index.html')) ? readFileSync(join(distDir, 'index.html'), 'utf8') : '';
   if (!indexHtml.includes(`Version ${expectedVersion}`)) {
@@ -169,6 +176,13 @@ if (!existsSync(wasmGzPath)) {
       const raw = gunzipSync(gzBuf);
       if (raw.length < 4 || raw[0] !== 0x00 || raw[1] !== 0x61 || raw[2] !== 0x73 || raw[3] !== 0x6d) {
         errors.push('dist/wasm/edgefetch-core.wasm.gz does not decompress to a valid WASM magic header');
+      } else if (!edgefetchMeta.wasmSha256 || !/^[0-9a-f]{64}$/.test(edgefetchMeta.wasmSha256)) {
+        errors.push(`invalid wasmSha256 in src/data/edgefetch.json: ${JSON.stringify(edgefetchMeta.wasmSha256)}`);
+      } else {
+        const actualSha = createHash('sha256').update(raw).digest('hex');
+        if (actualSha !== edgefetchMeta.wasmSha256) {
+          errors.push(`WASM SHA-256 mismatch: dist/wasm/edgefetch-core.wasm.gz gunzips to ${actualSha}, edgefetch.json expects ${edgefetchMeta.wasmSha256}`);
+        }
       }
     } catch (err) {
       errors.push(`dist/wasm/edgefetch-core.wasm.gz failed gunzip: ${err.message}`);

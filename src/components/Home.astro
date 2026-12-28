@@ -122,8 +122,8 @@ const rules = [
 		</div>
 		<dl class="ef-rules">
 			<div>
-				<dt>{edgefetch.adapterStatus.summary.works} of {edgefetch.adapters} adapters verified keyless</dt>
-				<dd>Measured in the {edgefetch.adapterStatus.checkedAt} strict live sweep ({edgefetch.adapterStatus.summary.needs_key} need a key or opt-in page key — fixture-tested only, not live-tested, {edgefetch.adapterStatus.summary.blocked_by_site} hit site bot blocks, {edgefetch.adapterStatus.summary.robots} obey{' '}<code>robots.txt</code>, and {edgefetch.adapterStatus.summary.broken} are currently broken — <a href="/adapters/directory/">full breakdown</a>).</dd>
+				<dt>{edgefetch.adapterStatus.summary.works} of {edgefetch.adapters} adapters verified keyless (~360–375 in live weekly runs)</dt>
+				<dd>Measured in the {edgefetch.adapterStatus.checkedAt} baseline sweep ({edgefetch.adapterStatus.summary.needs_key} need a key or opt-in page key — fixture-tested only, not live-tested; <a href="/adapters/directory/">full breakdown</a>). Across live weekly runs, ~10–15 WAF-fronted sites intermittently return bot challenges, tracked openly in the <a href="https://github.com/bartrumb/edgefetch/issues?q=label%3Aadapter-health">live adapter-health issue</a>.</dd>
 			</div>
 			<div>
 				<dt>Pages that need JavaScript</dt>

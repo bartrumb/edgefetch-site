@@ -1,23 +1,26 @@
 {
   "bot": "EdgeFetch",
-  "version": "2.9.29",
   "category": "user-triggered-agent-retrieval",
-  "userAgent": "EdgeFetch (bot@edgefetch.dev)",
-  "robotsToken": "EdgeFetch",
-  "operatorContact": "mailto:bot@edgefetch.dev",
   "documentation": "https://edgefetch.dev/site-owners/",
-  "sourceRepository": "https://github.com/bartrumb/edgefetch",
+  "operatorContact": "mailto:bot@edgefetch.dev",
   "policies": {
-    "robotsTxt": "enforced",
-    "robotsTxtUnreachable": "proceed-when-no-rules-returned",
-    "robotsTxtExceptions": [
-      "hosts that the operator of a deployment has listed as their own or as permitted"
-    ],
+    "aiModelTraining": false,
+    "antiBotChallenges": "halt-immediately-never-bypass",
     "contentSignals": "honored (ai-input)",
     "crawlDelay": "honored",
-    "retryAfter": "honored",
     "http402": "reported-never-auto-paid",
-    "antiBotChallenges": "halt-immediately-never-bypass",
-    "aiModelTraining": false
+    "retryAfter": "honored",
+    "robotsTxt": "enforced",
+    "robotsTxtUnreachable": "proceed-when-no-rules-returned"
+  },
+  "robotsToken": "EdgeFetch",
+  "sourceRepository": "https://github.com/bartrumb/edgefetch",
+  "userAgent": "EdgeFetch (bot@edgefetch.dev)",
+  "version": "2.9.30",
+  "webBotAuth": {
+    "activeKeyIds": [],
+    "directorySelfSigned": false,
+    "directoryUrl": "https://edgefetch.dev/.well-known/http-message-signatures-directory",
+    "rfc9421Supported": true
   }
 }

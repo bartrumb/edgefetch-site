@@ -40,7 +40,8 @@ Disallow: /
 ## When `robots.txt` fails or is bypassed
 
 - **`429`, `5xx`, or mid-stream read error:** treated as a full disallow for 60 seconds.
-- **`4xx` (other than `429`), more than 5 redirects, or a connection timeout/network error before headers:** EdgeFetch proceeds and re-checks `/robots.txt` after 60 seconds. Proceeding on pre-header timeouts or network errors is an intentional availability trade-off for user-triggered fetches that deviates from RFC 9309 §2.3.1.4.
+- **`4xx` (other than `429`) or more than 5 redirects:** treated as no rules and cached for up to 24 hours (honoring `Cache-Control`).
+- **Connection timeout or network error before headers:** EdgeFetch proceeds and re-checks `/robots.txt` after 60 seconds. Proceeding on pre-header timeouts or network errors is an intentional availability trade-off for user-triggered fetches that deviates from RFC 9309 §2.3.1.4.
 - **Operator host exemptions:** someone who runs EdgeFetch can exempt hosts they own or have permission to crawl (logged per request). Operators can also change the User-Agent or the code, so if you need a hard limit, use your firewall.
 
 [robots.txt and politeness](/concepts/politeness/) has the full table and details.

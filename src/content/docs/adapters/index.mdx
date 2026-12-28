@@ -8,7 +8,7 @@ import Lanes from '../../../components/visuals/Lanes.astro';
 Many sites offer the same content in a cleaner form than their web page: a JSON API, a feed, or structured data inside
 the page. An adapter is a small YAML file that tells EdgeFetch where that is and how to turn it into Markdown.
 
-In the {{adapterCheckedAt}} live sweep, **{{adapterWorks}} of {{adapters}}** adapters worked keyless out of the box (of which {{platformAdapters}} recognize a platform such as Shopify, Discourse or MediaWiki on any domain). The [directory](/adapters/directory/) lists them all with their live status.
+In the {{adapterCheckedAt}} baseline live sweep, **{{adapterWorks}} of {{adapters}}** adapters worked keyless out of the box (of which {{platformAdapters}} recognize a platform such as Shopify, Discourse or MediaWiki on any domain). Across live weekly runs, ~360–375 typically succeed keyless while ~10–15 WAF-fronted sites intermittently return bot challenges (tracked in the [rolling adapter-health issue](https://github.com/bartrumb/edgefetch/issues?q=label%3Aadapter-health)). The [directory](/adapters/directory/) lists them all with their baseline status.
 
 For example, `edgefetch scrape https://crates.io/crates/serde` reads the crates.io API instead of a page that needs
 JavaScript. To see which adapter handles an address:
