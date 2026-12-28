@@ -37,11 +37,13 @@ Disallow: /
 - Asks for `text/markdown` first, so a site that offers Markdown can send less.
 - Reports `402 Payment Required` to the user and never pays.
 
-There is one built-in case where `robots.txt` is not applied: someone who runs EdgeFetch can exempt hosts, which is meant for
-sites they own or have permission to crawl. Operators can also change the User-Agent or the code, so if you need a hard limit, use your
-firewall.
+## When `robots.txt` fails or is bypassed
 
-[robots.txt and politeness](/concepts/politeness/) has the details.
+- **`429`, `5xx`, or mid-stream read error:** treated as a full disallow for 60 seconds.
+- **`4xx` (other than `429`), more than 5 redirects, or a connection timeout/network error before headers:** EdgeFetch proceeds and re-checks `/robots.txt` after 60 seconds. Proceeding on pre-header timeouts or network errors is an intentional availability trade-off for user-triggered fetches that deviates from RFC 9309 §2.3.1.4.
+- **Operator host exemptions:** someone who runs EdgeFetch can exempt hosts they own or have permission to crawl (logged per request). Operators can also change the User-Agent or the code, so if you need a hard limit, use your firewall.
+
+[robots.txt and politeness](/concepts/politeness/) has the full table and details.
 
 ## Check who sent a request
 

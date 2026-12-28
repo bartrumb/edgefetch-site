@@ -47,8 +47,12 @@ adapter uses (and for the original page before calling an API twin), and for the
 | 4xx other than 429 | Everything is allowed |
 | More than five redirects | Everything is allowed |
 | Timeout or network error before headers | Everything is allowed, and the file is checked again after 60 seconds |
-| 429 or 5xx | Everything is disallowed for 60 seconds |
-| Mid-stream cutoff or 5 s tarpit deadline | Complete lines already received apply for 60 seconds |
+| 429, 5xx, or mid-stream read error | Everything is disallowed for 60 seconds (partial reads on I/O error are discarded) |
+| 5 s tarpit deadline | Complete lines already received apply for 60 seconds |
+
+Proceeding on pre-header connection timeouts or network errors is an intentional availability choice for user-triggered
+fetches and deviates from RFC 9309 §2.3.1.4 (which recommends assuming complete disallow when `robots.txt` is unreachable).
+`/.well-known/edgefetch-bot.json` publishes this explicitly under `robotsTxtUnreachable`.
 
 `Content-Signal: ai-input=no` is treated as a refusal for the user agents it applies to.
 
