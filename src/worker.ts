@@ -16,6 +16,12 @@ export default {
       url.protocol = 'https:';
       return Response.redirect(url.toString(), 301);
     }
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    if (url.pathname === '/.well-known/http-message-signatures-directory' && res.status === 200) {
+      const headers = new Headers(res.headers);
+      headers.set('Content-Type', 'application/http-message-signatures-directory+json');
+      return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+    }
+    return res;
   },
 };
