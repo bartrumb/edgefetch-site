@@ -16,11 +16,10 @@
   "robotsToken": "EdgeFetch",
   "sourceRepository": "https://github.com/bartrumb/edgefetch",
   "userAgent": "EdgeFetch (bot@edgefetch.dev)",
-  "version": "2.9.30",
+  "version": "2.9.31",
   "webBotAuth": {
     "activeKeyIds": [],
     "directorySelfSigned": false,
-    "directoryUrl": "https://edgefetch.dev/.well-known/http-message-signatures-directory",
     "rfc9421Supported": true
   }
 }
