@@ -1,7 +1,7 @@
 {
-  "version": "2.9.30",
+  "version": "2.9.31",
   "releaseDate": "December 28, 2026",
-  "wasmSha256": "47070201ebb54ed64e29fbeb1acf625cf2b3c8f748fda7f4a6ec301812bff3ed",
+  "wasmSha256": "e3125b23ed290b78290fe4fd0357777e358e02fd7e3576259696986affa8f154",
   "adapters": 442,
   "platformAdapters": 150,
   "adapterStatus": {
