@@ -49,6 +49,7 @@ and are part of Home Assistant backups.
 | `allowed_hosts` | all public hosts | Fetch only from these domains |
 | `robots_bypass_hosts` | none | Your own sites, where [`robots.txt` may be skipped](/concepts/politeness/#who-can-skip-robotstxt) |
 | `allow_no_sandbox_browser` | `false` | Render pages without Chromium's own sandbox |
+| `disable_interact_js` | `false` | Disable `executeJavascript` steps inside `interact` browser sessions |
 | `adapter_diagnostics` | `false` | Log adapters that returned nothing |
 
 Pages are not rendered unless you turn on `allow_no_sandbox_browser`, because Home Assistant OS does not let Chromium use

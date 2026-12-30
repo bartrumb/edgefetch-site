@@ -5,11 +5,11 @@
   "adapters": 442,
   "platformAdapters": 150,
   "adapterStatus": {
-    "checkedAt": "2026-12-27",
+    "checkedAt": "2026-12-30",
     "summary": {
-      "works": 375,
-      "needs_key": 67,
-      "blocked_by_site": 0,
+      "works": 361,
+      "needs_key": 65,
+      "blocked_by_site": 16,
       "robots": 0,
       "broken": 0
     }

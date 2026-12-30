@@ -18,8 +18,10 @@ curl -s "$EDGEFETCH_URL/v1/scrape" \
 
 ## Sign in
 
-Send `Authorization: Bearer <token>` or `X-API-Key: <token>`. The token can be `CALLER_TOKEN`, `MCP_TOKEN`, a caller key
-from `/admin` (Cloudflare hub) or an OAuth access token.
+Send `Authorization: Bearer <token>` or `X-API-Key: <token>`. For `/v1/*` routes, the token can be `CALLER_TOKEN`, a
+caller key from `/admin` (Cloudflare hub), or an OAuth access token. `MCP_TOKEN` is scoped to `/mcp`, `/v1/mcp/*`,
+`/v2/*`, `/compat/*`, and `/oauth/authorize` on the Cloudflare hub, and acts as a shared non-owner caller token across
+`/mcp`, `/v1/*`, `/v2/*`, and `/compat/*` on the self-hosted Go hub.
 
 OAuth clients can register themselves and must use PKCE. Their tokens have scopes:
 
@@ -39,8 +41,8 @@ one [on this site](/openapi.json).
 
 <Endpoints />
 
-All endpoints above work on both the self-hosted Go hub and the Cloudflare hub. `POST /mcp` is the MCP endpoint, and
-`GET /health` answers without a token.
+All endpoints above except `GET /v1/mcp/catalog` and `GET /v1/mcp/shared` (Cloudflare hub only) work on both the
+self-hosted Go hub and the Cloudflare hub. `POST /mcp` is the MCP endpoint, and `GET /health` answers without a token.
 
 ## Examples
 

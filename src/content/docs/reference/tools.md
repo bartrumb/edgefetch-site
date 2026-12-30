@@ -46,7 +46,7 @@ With only `crawl:read`, `search` skips the options that fetch pages, such as `in
 | `jobs` | Searches companies' official job boards, or checks whether saved job links are still open | `crawl:fetch` |
 | `salaries` | Summarizes the pay ranges that employers published for a job title | `crawl:fetch` |
 | `company` | Builds a company profile from its website, Wikidata, SEC filings, GitHub, its job board and, if the hub has a key, Google Maps. Each field names its source. | `crawl:fetch` |
-| `catalog` | Reads the product list of a public Shopify or WooCommerce shop | `crawl:fetch` |
+| `catalog` | Reads and diffs the product list of a public Shopify or WooCommerce shop, with paging (`cursor`/`offset`) and filtering by `vendor`, `productType`, `tag`, `availableOnly`/`inStockOnly`, `minPrice`/`maxPrice`, and `query` | `crawl:fetch` |
 | `find_extractors` | Finds the [adapter](/adapters/) for a site or topic | `crawl:read` |
 
 ## Research and other MCP servers

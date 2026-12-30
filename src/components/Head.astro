@@ -32,4 +32,4 @@ const jsonLd = isHome
 ---
 
 <Default />
-<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />

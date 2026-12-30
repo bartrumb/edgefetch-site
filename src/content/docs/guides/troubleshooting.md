@@ -16,7 +16,7 @@ that has no sandbox unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1`.
 | Reason | Meaning |
 |---|---|
 | `robots` | `robots.txt` disallows the path |
-| `robots_unreachable` | `/robots.txt` returned HTTP `429` or `5xx`. EdgeFetch caches the refusal for 60 seconds (timeouts and network errors allow the page). |
+| `robots_unreachable` | `/robots.txt` returned HTTP `429`, `5xx`, or failed mid-stream while reading the body. EdgeFetch caches the refusal for 60 seconds (pre-header timeouts and network errors allow the page and re-check after 60 seconds). |
 | `content-signal` | The site sends `Content-Signal: ai-input=no` |
 | `challenge` | The site showed a CAPTCHA or bot check |
 

@@ -21,7 +21,7 @@ const repo = resolve(process.env.EDGEFETCH_REPO || '../edgefetch');
 const out = resolve('src/data');
 mkdirSync(out, { recursive: true });
 
-const read = (path) => readFileSync(join(repo, path), 'utf8');
+const read = (path) => readFileSync(join(repo, path), 'utf8').replace(/\r\n/g, '\n');
 const { version } = JSON.parse(read('hub/package.json'));
 const changelog = read('CHANGELOG.md');
 const releaseDateMatch = new RegExp(`^## \\[${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\] - (\\d{4}-\\d{2}-\\d{2})\\b`, 'm').exec(changelog);
@@ -163,10 +163,10 @@ const featuredPresets = new Set([
   'npm-registry',
   'stackexchange-qa',
   'weather-gov',
-  'sec-edgar',
+  'pypi-project',
   'github-repo',
   'crates-io',
-  'arxiv',
+  'wikidata-openlibrary',
 ]);
 rmSync(playgroundDir, { recursive: true, force: true });
 mkdirSync(playgroundDir, { recursive: true });
@@ -263,7 +263,7 @@ if (process.env.EDGEFETCH_ALLOW_UNRELEASED_WASM === '1') {
   if (!verify(null, checksumsBuf, pubKeyPem, sigBuf)) {
     throw new Error(`Ed25519 signature verification failed for v${version} checksums.txt`);
   }
-  const checksumsTxt = checksumsBuf.toString('utf8');
+  const checksumsTxt = checksumsBuf.toString('utf8').replace(/\r\n/g, '\n');
   const m = /^([0-9a-f]{64})\s+\*?edgefetch-core\.wasm$/m.exec(checksumsTxt);
   if (!m) {
     throw new Error(`v${version} checksums.txt does not list edgefetch-core.wasm`);

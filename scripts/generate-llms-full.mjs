@@ -84,7 +84,9 @@ function stripMdxComponents(body) {
   const lines = body.split('\n');
   const out = [];
   let inFence = false;
-  let skippingTag = false;
+  let skippingTag = null;
+  let waitingForCloseTag = false;
+  let tagNestDepth = 0;
   let tagDepth = 0;
 
   for (const line of lines) {
@@ -101,25 +103,51 @@ function stripMdxComponents(body) {
       continue;
     }
     if (skippingTag) {
-      for (const ch of line) {
-        if (ch === '{') tagDepth++;
-        else if (ch === '}') tagDepth = Math.max(0, tagDepth - 1);
-      }
-      if (tagDepth === 0 && /\/>\s*$/.test(line.trim())) {
-        skippingTag = false;
+      const trimmed = line.trim();
+      const closeRe = new RegExp(`</${skippingTag}>\\s*$`);
+      if (!waitingForCloseTag) {
+        for (const ch of line) {
+          if (ch === '{') tagDepth++;
+          else if (ch === '}') tagDepth = Math.max(0, tagDepth - 1);
+        }
+        if (tagDepth === 0) {
+          if (/\/>\s*$/.test(trimmed) || closeRe.test(trimmed)) {
+            skippingTag = null;
+          } else if (/>\s*$/.test(trimmed)) {
+            waitingForCloseTag = true;
+            tagNestDepth = 1;
+          }
+        }
+      } else {
+        const nestedOpenRe = new RegExp(`<${skippingTag}\\b[^>]*>(?!.*</${skippingTag}>)`);
+        if (nestedOpenRe.test(trimmed) && !/\/>\s*$/.test(trimmed)) {
+          tagNestDepth++;
+        }
+        if (closeRe.test(trimmed)) {
+          tagNestDepth--;
+          if (tagNestDepth <= 0) {
+            skippingTag = null;
+            waitingForCloseTag = false;
+            tagNestDepth = 0;
+          }
+        }
       }
       continue;
     }
-    if (/^\s*<[A-Z][A-Za-z0-9]*/.test(line)) {
+    const openMatch = /^\s*<([A-Z][A-Za-z0-9]*)\b/.exec(line);
+    if (openMatch) {
+      const tagName = openMatch[1];
       const trimmed = line.trim();
       if (/\/>\s*$/.test(trimmed)) continue;
-      if (/<\/[A-Z][A-Za-z0-9]*>\s*$/.test(trimmed)) continue;
-      skippingTag = true;
+      if (new RegExp(`</${tagName}>\\s*$`).test(trimmed)) continue;
+      skippingTag = tagName;
       tagDepth = 0;
       for (const ch of line) {
         if (ch === '{') tagDepth++;
         else if (ch === '}') tagDepth = Math.max(0, tagDepth - 1);
       }
+      waitingForCloseTag = tagDepth === 0 && />\s*$/.test(trimmed);
+      tagNestDepth = waitingForCloseTag ? 1 : 0;
       continue;
     }
     out.push(line.replace(/<a\s+href="(cursor:[^"]+)"[^>]*>([^<]+)<\/a>/g, '$2: `$1`'));

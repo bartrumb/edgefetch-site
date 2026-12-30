@@ -12,7 +12,7 @@ not collect training data.
   caption="What a node does for each request, and when it stops."
   steps={[
     { icon: 'robot', title: 'Read robots.txt', text: 'Again on every redirect.', exit: { when: 'The site says no', then: 'Blocked' } },
-    { icon: 'clock', title: 'Wait', text: 'At least 1 second between requests to one host, longer if the site asks.' },
+    { icon: 'clock', title: 'Wait', text: 'At least 1 second between page/API fetches to one host, longer if the site asks.' },
     { icon: 'globe', title: 'Ask for the page', text: 'With a User-Agent that names EdgeFetch.', exit: { when: 'The site says slow down (429)', then: 'Waits, or tells the caller' } },
     { icon: 'shield', title: 'Is it a CAPTCHA or bot check?', text: 'EdgeFetch does not try to get past one.', exit: { when: 'Yes', then: 'Stops and says so' } },
     { icon: 'text', title: 'Return the text', text: 'Cleaned and converted to Markdown.' },
@@ -39,7 +39,8 @@ gets `400 robots_required`. Private-network SSRF checks and per-host pacing alwa
 
 In `robots.txt`, the longest matching rule wins, and a tie goes to `Allow`.
 The user agent token is `EdgeFetch`. The check runs before the first request, on every redirect, for each API address an
-adapter uses (and for the original page before calling an API twin), and for the entry URL a browser opens.
+adapter uses (and for the original page before calling an API twin), and for every document navigation a browser makes
+(entry URL, redirects, click/script navigations, child iframes, and blocked popups).
 
 | Answer for `/robots.txt` | Effect |
 |---|---|
@@ -61,8 +62,11 @@ handed to another node or an outside service.
 
 ## Speed
 
-- Each node waits at least 1 second between requests to one host, plus up to 0.4 seconds at random. The owner can make
-  this longer, not shorter. A longer `Crawl-delay` wins, up to 30 seconds.
+- Each node waits at least 1 second between page or API requests to one host, plus up to 0.4 seconds at random. The
+  owner can make this longer, not shorter. A longer `Crawl-delay` wins, up to 30 seconds. Initial per-origin
+  `/robots.txt` and cached `/llms.txt` discovery checks run once per cache TTL without adding an extra second before the
+  requested page (unless the site sets `Crawl-delay` or returns `429`), and nodes/batches enforce a 250 ms minimum gap
+  across requests.
 - On the Cloudflare hub, at most 5 calls to one host run at once across all nodes, and they start at least 1 second apart.
 - Both hubs keep sending one host to the same node for 30 minutes, so the site sees one address.
 - After a `429`, a node tries again only when the wait is 30 seconds or less, and at most three times in total.
