@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: How the Go binary, WASI WebAssembly module, Cloudflare Worker hub, and outbound worker nodes fit together, plus all 58 Go packages and 10 Worker subsystems.
+description: How the Go binary, WASI WebAssembly module, Cloudflare Worker hub, and outbound worker nodes fit together, plus all 58 Go packages and 9 Worker subsystems.
 tableOfContents: false
 ---
 
@@ -167,7 +167,7 @@ Both hubs share `internal/callerinput` (`IsPrivate`) so any request with caller 
 
 ## Package directory
 
-Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) with source links on `main`. For cross-package invariants and wire envelopes, see [docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) and [docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md).
+Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (9 subsystems) with source links on `main`. For cross-package invariants and wire envelopes, see [docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) and [docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md).
 
 <ArchPackageFilter />
 
@@ -213,7 +213,7 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) wi
 | **Browser & Classify** | [`internal/browser`](https://github.com/bartrumb/edgefetch/tree/main/internal/browser) | Headless Chrome/Chromium CDP controller, `interact` ref/observe/action runner, loopback CONNECT proxy (`proxy.go`), and pre-script challenge guard (`challenge_guard.go`). |
 | **Browser & Classify** | [`internal/trackerlist`](https://github.com/bartrumb/edgefetch/tree/main/internal/trackerlist) | EasyPrivacy tracker host list parsing and transfer for blocking tracking subresources in Chromium. |
 | **Browser & Classify** | [`internal/classify`](https://github.com/bartrumb/edgefetch/tree/main/internal/classify) | WAF, CAPTCHA, login-wall, 402 payment-wall, thin-JS shell detection (`browser_check.go`), and node failover rules (`failover.go`). |
-| **Adapters & Extract** | [`internal/extract`](https://github.com/bartrumb/edgefetch/tree/main/internal/extract) | 492 declarative YAML adapters (`internal/extract/adapters`), compiled bundle (`internal/extract/manifests`), HTML-to-Markdown, Markdown/slice sanitizer, and `internal/extract/dsl` bounded v2 execution engine (`lazy.go`, `lazy_screen.go`). |
+| **Adapters & Extract** | [`internal/extract`](https://github.com/bartrumb/edgefetch/tree/main/internal/extract) | 442 declarative YAML adapters (`internal/extract/adapters`), compiled bundle (`internal/extract/manifests`), HTML-to-Markdown, Markdown/slice sanitizer, and `internal/extract/dsl` bounded v2 execution engine (`lazy.go`, `lazy_screen.go`). |
 | **Adapters & Extract** | [`internal/adaptercompile`](https://github.com/bartrumb/edgefetch/tree/main/internal/adaptercompile) | Go-side YAML adapter parser, JSON Schema agreement verifier, route ordering, and compilation logic. |
 | **Adapters & Extract** | [`internal/pdftext`](https://github.com/bartrumb/edgefetch/tree/main/internal/pdftext) | Bounded pure-Go PDF text and table extractor (with optional `poppler-pdftotext` integration on nodes). |
 | **Adapters & Extract** | [`internal/docformat`](https://github.com/bartrumb/edgefetch/tree/main/internal/docformat) | Non-HTML document formatters (RSS/Atom feeds, OpenAPI specs, Jupyter notebooks, CSV/JSON/XML). |

@@ -259,14 +259,33 @@ export async function loadPlaygroundWasmReactor(): Promise<{ exports: CoreWasmEx
     // Peek first 2 bytes so both raw .wasm.gz streams (0x1f 0x8b -> DecompressionStream('gzip'))
     // and servers that auto-apply Content-Encoding: gzip (0x00 0x61 -> '\0asm') stream cleanly.
     const reader = response.body.getReader();
-    const first = await reader.read();
-    if (first.done || !first.value || first.value.byteLength < 2) {
+    const initialChunks: Uint8Array[] = [];
+    let bufferedBytes = 0;
+    while (bufferedBytes < 2) {
+      const part = await reader.read();
+      if (part.done) break;
+      if (part.value && part.value.byteLength > 0) {
+        initialChunks.push(part.value);
+        bufferedBytes += part.value.byteLength;
+      }
+    }
+    if (bufferedBytes < 2) {
       throw new Error('Received empty WASM bundle');
     }
-    const isGzipStream = first.value[0] === 0x1f && first.value[1] === 0x8b;
+    const header = new Uint8Array(2);
+    let copied = 0;
+    for (const chunk of initialChunks) {
+      const take = Math.min(2 - copied, chunk.byteLength);
+      header.set(chunk.subarray(0, take), copied);
+      copied += take;
+      if (copied === 2) break;
+    }
+    const isGzipStream = header[0] === 0x1f && header[1] === 0x8b;
     const rawStream = new ReadableStream<Uint8Array>({
       start(controller) {
-        controller.enqueue(first.value!);
+        for (const chunk of initialChunks) {
+          controller.enqueue(chunk);
+        }
       },
       async pull(controller) {
         const next = await reader.read();

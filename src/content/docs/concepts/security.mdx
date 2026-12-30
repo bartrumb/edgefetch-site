@@ -45,16 +45,27 @@ With a `socks5h://` proxy, the proxy looks up the names, so EdgeFetch cannot che
 
 ## The browser
 
-Chromium runs in its own sandbox with a temporary profile, without your cookies or logins (`browserSandbox: "on"`). When
-Linux does not allow the sandbox, pages are not rendered unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1` or, in Home
-Assistant, `allow_no_sandbox_browser`, which reports `container-mac+loopback-proxy` confinement instead. EdgeFetch
-controls Chromium through a pipe and opens no debugging port. Operators who want to disable `executeJavascript` steps
-inside `interact` can set `EDGEFETCH_DISABLE_INTERACT_JS=1` (or `--disable-interact-js` / `disable_interact_js`).
+Chromium runs in a shared browser process (up to 2 concurrent tabs by default, capped at 4, and 8 retained sessions, each isolated in its own CDP
+`BrowserContext` with a temporary profile and without your cookies or logins). When Chromium's inner OS sandbox is
+enabled (`browserSandbox: "on"`), pages run inside Chromium's renderer sandbox. When Linux does not allow the sandbox,
+pages are not rendered unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1` or, in Home Assistant, `allow_no_sandbox_browser`.
+In that mode, `list_agents` reports the node's runtime-measured `browserConfinement` read from `/proc/self/attr` and
+`/proc/self/status` (such as `apparmor:docker-default+seccomp+loopback-proxy`, `seccomp+loopback-proxy`, or
+`unconfined+loopback-proxy`, or `unverified+loopback-proxy` on older nodes). Under `browserSandbox: "off"`,
+`--proxy-server` and `--host-resolver-rules` are user-space flags that gate uncompromised page loads through the
+loopback CONNECT proxy, but Chromium shares the worker's network namespace: a native Chromium renderer RCE executes as
+unprivileged UID `65532` with direct TCP/UDP egress (including your LAN unless blocked by container or VLAN firewall
+rules; the hub's `/data/hub` state stays protected as `0700` UID `1000` with `PR_SET_DUMPABLE=0`). EdgeFetch controls
+Chromium through a pipe and opens no debugging port.
+Operators who want to disable `executeJavascript` steps inside `interact` can set `EDGEFETCH_DISABLE_INTERACT_JS=1`
+(or `--disable-interact-js` / `disable_interact_js`).
 
 ## What reaches the model
 
 Scripts, comments, hidden elements and invisible characters are removed, and raw HTML is escaped before the Markdown
-leaves EdgeFetch. `checkPromptInjection` also flags text that looks like instructions to a model.
+leaves EdgeFetch. Every scrape inspects the extracted output and attaches `promptInjectionSuspected: true` plus
+`promptInjectionTriggers` whenever instruction-like text is detected; setting `checkPromptInjection: true` rejects
+suspected pages with `403`.
 
 This lowers the risk and does not remove it. Visible text can still mislead a model. Do not give an agent that reads the
 web the power to do something you cannot undo.

@@ -8,7 +8,7 @@ import Lanes from '../../../components/visuals/Lanes.astro';
 Many sites offer the same content in a cleaner form than their web page: a JSON API, a feed, or structured data inside
 the page. An adapter is a small YAML file that tells EdgeFetch where that is and how to turn it into Markdown.
 
-In the {{adapterCheckedAt}} baseline live sweep, **{{adapterWorks}} of {{adapters}}** adapters worked keyless out of the box (of which {{platformAdapters}} recognize a platform such as Shopify, Discourse or MediaWiki on any domain). Across the stricter two-URL live monitor runs, the `2026-12-28` run recorded **352 of {{adapters}}** working keyless (**~350–365** typical across runs while **~15–20** WAF-fronted sites intermittently return bot challenges or rate limits, tracked in the [rolling adapter-health issue](https://github.com/bartrumb/edgefetch/issues?q=label%3Aadapter-health)). The [directory](/adapters/directory/) lists them all with their baseline status.
+In the {{adapterCheckedAt}} two-URL residential live sweep, **{{adapterWorks}} of {{adapters}}** adapters worked keyless out of the box (of which {{platformAdapters}} recognize a platform such as Shopify, Discourse or MediaWiki on any domain). Key-gated adapters are fixture-tested only; WAF-challenged sites and weekly drift are tracked openly in the [rolling adapter-health issue](https://github.com/bartrumb/edgefetch/issues?q=label%3Aadapter-health). The [directory](/adapters/directory/) lists them all with their latest status.
 
 For example, `edgefetch scrape https://crates.io/crates/serde` reads the crates.io API instead of a page that needs
 JavaScript. To see which adapter handles an address:
@@ -61,7 +61,7 @@ To watch one work, open the [playground](/adapters/playground/).
 
 More adapters declare `auth_mode: key` ({{auth.key}}) than require a key in the live sweep because those with a keyless HTML fallback still return content without credentials.
 
-`page-key` adapters are **off by default** and fall back to HTML/JSON-LD extraction unless you opt in with `allowPageKeyTwins: true` in a call or `EDGEFETCH_ALLOW_PAGE_KEY_TWINS=true` on the hub/node.
+`page-key` adapters are **off by default** and fall back to HTML/JSON-LD extraction unless you opt in with `allowPageKeyTwins: true` in a call or `EDGEFETCH_ALLOW_PAGE_KEY_TWINS=true` on the Go hub or worker node.
 
 ## Categories
 

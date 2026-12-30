@@ -32,7 +32,7 @@ edgefetch crawl --limit=20 --out=./pages https://go.dev/doc/                 # s
 edgefetch doctor                                                             # what works on this machine
 ```
 
-A flag's value goes after `=` or a space. `edgefetch help` lists all commands and flags.
+Most flags accept `=` or a space (`--browser=`, `--proxy=`, `--addr=` and `--max-jobs=` require `=`). `edgefetch help` lists all commands and flags.
 
 Pages that need JavaScript are rendered with the Chrome, Edge, Brave or Chromium you already have, in a temporary profile.
 `--browser=` picks another one, such as Opera or Vivaldi.
@@ -608,6 +608,7 @@ and are part of Home Assistant backups.
 | `allowed_hosts` | all public hosts | Fetch only from these domains |
 | `robots_bypass_hosts` | none | Your own sites, where [`robots.txt` may be skipped](/concepts/politeness/#who-can-skip-robotstxt) |
 | `allow_no_sandbox_browser` | `false` | Render pages without Chromium's own sandbox |
+| `disable_interact_js` | `false` | Disable `executeJavascript` steps inside `interact` browser sessions |
 | `adapter_diagnostics` | `false` | Log adapters that returned nothing |
 
 Pages are not rendered unless you turn on `allow_no_sandbox_browser`, because Home Assistant OS does not let Chromium use
@@ -724,7 +725,7 @@ that has no sandbox unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1`.
 | Reason | Meaning |
 |---|---|
 | `robots` | `robots.txt` disallows the path |
-| `robots_unreachable` | `/robots.txt` returned HTTP `429` or `5xx`. EdgeFetch caches the refusal for 60 seconds (timeouts and network errors allow the page). |
+| `robots_unreachable` | `/robots.txt` returned HTTP `429`, `5xx`, or failed mid-stream while reading the body. EdgeFetch caches the refusal for 60 seconds (pre-header timeouts and network errors allow the page and re-check after 60 seconds). |
 | `content-signal` | The site sends `Content-Signal: ai-input=no` |
 | `challenge` | The site showed a CAPTCHA or bot check |
 
@@ -820,7 +821,7 @@ Source: https://edgefetch.dev/adapters/
 Many sites offer the same content in a cleaner form than their web page: a JSON API, a feed, or structured data inside
 the page. An adapter is a small YAML file that tells EdgeFetch where that is and how to turn it into Markdown.
 
-In the 2026-12-27 baseline live sweep, **375 of 442** adapters worked keyless out of the box (of which 150 recognize a platform such as Shopify, Discourse or MediaWiki on any domain). Across the stricter two-URL live monitor runs, the `2026-12-28` run recorded **352 of 442** working keyless (**~350–365** typical across runs while **~15–20** WAF-fronted sites intermittently return bot challenges or rate limits, tracked in the [rolling adapter-health issue](https://github.com/bartrumb/edgefetch/issues?q=label%3Aadapter-health)). The [directory](/adapters/directory/) lists them all with their baseline status.
+In the 2026-12-30 two-URL residential live sweep, **361 of 442** adapters worked keyless out of the box (of which 150 recognize a platform such as Shopify, Discourse or MediaWiki on any domain). Key-gated adapters are fixture-tested only; WAF-challenged sites and weekly drift are tracked openly in the [rolling adapter-health issue](https://github.com/bartrumb/edgefetch/issues?q=label%3Aadapter-health). The [directory](/adapters/directory/) lists them all with their latest status.
 
 For example, `edgefetch scrape https://crates.io/crates/serde` reads the crates.io API instead of a page that needs
 JavaScript. To see which adapter handles an address:
@@ -849,7 +850,7 @@ To watch one work, open the [playground](/adapters/playground/).
 
 More adapters declare `auth_mode: key` (71) than require a key in the live sweep because those with a keyless HTML fallback still return content without credentials.
 
-`page-key` adapters are **off by default** and fall back to HTML/JSON-LD extraction unless you opt in with `allowPageKeyTwins: true` in a call or `EDGEFETCH_ALLOW_PAGE_KEY_TWINS=true` on the hub/node.
+`page-key` adapters are **off by default** and fall back to HTML/JSON-LD extraction unless you opt in with `allowPageKeyTwins: true` in a call or `EDGEFETCH_ALLOW_PAGE_KEY_TWINS=true` on the Go hub or worker node.
 
 ## Categories
 
@@ -925,6 +926,7 @@ id: my-registry
 name: My Registry
 category: developer
 dsl: 2
+auth_mode: pub
 description: Reads package pages from the registry's JSON API.
 domains:
   - registry.example.org
@@ -1036,7 +1038,7 @@ Ready to make one? [Write an adapter](/adapters/write/) has the steps. To read a
 
 Source: https://edgefetch.dev/concepts/architecture/
 
-> How the Go binary, WASI WebAssembly module, Cloudflare Worker hub, and outbound worker nodes fit together, plus all 58 Go packages and 10 Worker subsystems.
+> How the Go binary, WASI WebAssembly module, Cloudflare Worker hub, and outbound worker nodes fit together, plus all 58 Go packages and 9 Worker subsystems.
 
 EdgeFetch is one Go program with several roles: on its own it runs as a CLI or local stdio MCP server; in hub mode it serves the HTTP API, MCP server, and storage; in node mode it dials out to a hub over a WebSocket so it needs no open inbound port. A second hub for Cloudflare Workers wraps the same Go code compiled to WebAssembly (`cmd/edgefetch-wasm`) and never fetches third-party pages itself.
 
@@ -1104,7 +1106,7 @@ Both hubs share `internal/callerinput` (`IsPrivate`) so any request with caller 
 
 ## Package directory
 
-Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) with source links on `main`. For cross-package invariants and wire envelopes, see [docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) and [docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md).
+Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (9 subsystems) with source links on `main`. For cross-package invariants and wire envelopes, see [docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) and [docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md).
 
 ### `cmd/` — Binaries & build targets (4)
 
@@ -1148,7 +1150,7 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (10 subsystems) wi
 | **Browser & Classify** | [`internal/browser`](https://github.com/bartrumb/edgefetch/tree/main/internal/browser) | Headless Chrome/Chromium CDP controller, `interact` ref/observe/action runner, loopback CONNECT proxy (`proxy.go`), and pre-script challenge guard (`challenge_guard.go`). |
 | **Browser & Classify** | [`internal/trackerlist`](https://github.com/bartrumb/edgefetch/tree/main/internal/trackerlist) | EasyPrivacy tracker host list parsing and transfer for blocking tracking subresources in Chromium. |
 | **Browser & Classify** | [`internal/classify`](https://github.com/bartrumb/edgefetch/tree/main/internal/classify) | WAF, CAPTCHA, login-wall, 402 payment-wall, thin-JS shell detection (`browser_check.go`), and node failover rules (`failover.go`). |
-| **Adapters & Extract** | [`internal/extract`](https://github.com/bartrumb/edgefetch/tree/main/internal/extract) | 492 declarative YAML adapters (`internal/extract/adapters`), compiled bundle (`internal/extract/manifests`), HTML-to-Markdown, Markdown/slice sanitizer, and `internal/extract/dsl` bounded v2 execution engine (`lazy.go`, `lazy_screen.go`). |
+| **Adapters & Extract** | [`internal/extract`](https://github.com/bartrumb/edgefetch/tree/main/internal/extract) | 442 declarative YAML adapters (`internal/extract/adapters`), compiled bundle (`internal/extract/manifests`), HTML-to-Markdown, Markdown/slice sanitizer, and `internal/extract/dsl` bounded v2 execution engine (`lazy.go`, `lazy_screen.go`). |
 | **Adapters & Extract** | [`internal/adaptercompile`](https://github.com/bartrumb/edgefetch/tree/main/internal/adaptercompile) | Go-side YAML adapter parser, JSON Schema agreement verifier, route ordering, and compilation logic. |
 | **Adapters & Extract** | [`internal/pdftext`](https://github.com/bartrumb/edgefetch/tree/main/internal/pdftext) | Bounded pure-Go PDF text and table extractor (with optional `poppler-pdftotext` integration on nodes). |
 | **Adapters & Extract** | [`internal/docformat`](https://github.com/bartrumb/edgefetch/tree/main/internal/docformat) | Non-HTML document formatters (RSS/Atom feeds, OpenAPI specs, Jupyter notebooks, CSV/JSON/XML). |
@@ -1225,7 +1227,8 @@ gets `400 robots_required`. Private-network SSRF checks and per-host pacing alwa
 
 In `robots.txt`, the longest matching rule wins, and a tie goes to `Allow`.
 The user agent token is `EdgeFetch`. The check runs before the first request, on every redirect, for each API address an
-adapter uses (and for the original page before calling an API twin), and for the entry URL a browser opens.
+adapter uses (and for the original page before calling an API twin), and for every document navigation a browser makes
+(entry URL, redirects, click/script navigations, child iframes, and blocked popups).
 
 | Answer for `/robots.txt` | Effect |
 |---|---|
@@ -1247,8 +1250,11 @@ handed to another node or an outside service.
 
 ## Speed
 
-- Each node waits at least 1 second between requests to one host, plus up to 0.4 seconds at random. The owner can make
-  this longer, not shorter. A longer `Crawl-delay` wins, up to 30 seconds.
+- Each node waits at least 1 second between page or API requests to one host, plus up to 0.4 seconds at random. The
+  owner can make this longer, not shorter. A longer `Crawl-delay` wins, up to 30 seconds. Initial per-origin
+  `/robots.txt` and cached `/llms.txt` discovery checks run once per cache TTL without adding an extra second before the
+  requested page (unless the site sets `Crawl-delay` or returns `429`), and nodes/batches enforce a 250 ms minimum gap
+  across requests.
 - On the Cloudflare hub, at most 5 calls to one host run at once across all nodes, and they start at least 1 second apart.
 - Both hubs keep sending one host to the same node for 30 minutes, so the site sees one address.
 - After a `429`, a node tries again only when the wait is 30 seconds or less, and at most three times in total.
@@ -1365,16 +1371,27 @@ With a `socks5h://` proxy, the proxy looks up the names, so EdgeFetch cannot che
 
 ## The browser
 
-Chromium runs in its own sandbox with a temporary profile, without your cookies or logins (`browserSandbox: "on"`). When
-Linux does not allow the sandbox, pages are not rendered unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1` or, in Home
-Assistant, `allow_no_sandbox_browser`, which reports `container-mac+loopback-proxy` confinement instead. EdgeFetch
-controls Chromium through a pipe and opens no debugging port. Operators who want to disable `executeJavascript` steps
-inside `interact` can set `EDGEFETCH_DISABLE_INTERACT_JS=1` (or `--disable-interact-js` / `disable_interact_js`).
+Chromium runs in a shared browser process (up to 2 concurrent tabs by default, capped at 4, and 8 retained sessions, each isolated in its own CDP
+`BrowserContext` with a temporary profile and without your cookies or logins). When Chromium's inner OS sandbox is
+enabled (`browserSandbox: "on"`), pages run inside Chromium's renderer sandbox. When Linux does not allow the sandbox,
+pages are not rendered unless you set `EDGEFETCH_ALLOW_NO_SANDBOX=1` or, in Home Assistant, `allow_no_sandbox_browser`.
+In that mode, `list_agents` reports the node's runtime-measured `browserConfinement` read from `/proc/self/attr` and
+`/proc/self/status` (such as `apparmor:docker-default+seccomp+loopback-proxy`, `seccomp+loopback-proxy`, or
+`unconfined+loopback-proxy`, or `unverified+loopback-proxy` on older nodes). Under `browserSandbox: "off"`,
+`--proxy-server` and `--host-resolver-rules` are user-space flags that gate uncompromised page loads through the
+loopback CONNECT proxy, but Chromium shares the worker's network namespace: a native Chromium renderer RCE executes as
+unprivileged UID `65532` with direct TCP/UDP egress (including your LAN unless blocked by container or VLAN firewall
+rules; the hub's `/data/hub` state stays protected as `0700` UID `1000` with `PR_SET_DUMPABLE=0`). EdgeFetch controls
+Chromium through a pipe and opens no debugging port.
+Operators who want to disable `executeJavascript` steps inside `interact` can set `EDGEFETCH_DISABLE_INTERACT_JS=1`
+(or `--disable-interact-js` / `disable_interact_js`).
 
 ## What reaches the model
 
 Scripts, comments, hidden elements and invisible characters are removed, and raw HTML is escaped before the Markdown
-leaves EdgeFetch. `checkPromptInjection` also flags text that looks like instructions to a model.
+leaves EdgeFetch. Every scrape inspects the extracted output and attaches `promptInjectionSuspected: true` plus
+`promptInjectionTriggers` whenever instruction-like text is detected; setting `checkPromptInjection: true` rejects
+suspected pages with `403`.
 
 This lowers the risk and does not remove it. Visible text can still mislead a model. Do not give an agent that reads the
 web the power to do something you cannot undo.
@@ -1465,7 +1482,7 @@ With only `crawl:read`, `search` skips the options that fetch pages, such as `in
 | `jobs` | Searches companies' official job boards, or checks whether saved job links are still open | `crawl:fetch` |
 | `salaries` | Summarizes the pay ranges that employers published for a job title | `crawl:fetch` |
 | `company` | Builds a company profile from its website, Wikidata, SEC filings, GitHub, its job board and, if the hub has a key, Google Maps. Each field names its source. | `crawl:fetch` |
-| `catalog` | Reads the product list of a public Shopify or WooCommerce shop | `crawl:fetch` |
+| `catalog` | Reads and diffs the product list of a public Shopify or WooCommerce shop, with paging (`cursor`/`offset`) and filtering by `vendor`, `productType`, `tag`, `availableOnly`/`inStockOnly`, `minPrice`/`maxPrice`, and `query` | `crawl:fetch` |
 | `find_extractors` | Finds the [adapter](/adapters/) for a site or topic | `crawl:read` |
 
 ## Research and other MCP servers
@@ -1510,8 +1527,10 @@ curl -s "$EDGEFETCH_URL/v1/scrape" \
 
 ## Sign in
 
-Send `Authorization: Bearer <token>` or `X-API-Key: <token>`. The token can be `CALLER_TOKEN`, `MCP_TOKEN`, a caller key
-from `/admin` (Cloudflare hub) or an OAuth access token.
+Send `Authorization: Bearer <token>` or `X-API-Key: <token>`. For `/v1/*` routes, the token can be `CALLER_TOKEN`, a
+caller key from `/admin` (Cloudflare hub), or an OAuth access token. `MCP_TOKEN` is scoped to `/mcp`, `/v1/mcp/*`,
+`/v2/*`, `/compat/*`, and `/oauth/authorize` on the Cloudflare hub, and acts as a shared non-owner caller token across
+`/mcp`, `/v1/*`, `/v2/*`, and `/compat/*` on the self-hosted Go hub.
 
 OAuth clients can register themselves and must use PKCE. Their tokens have scopes:
 
@@ -1529,8 +1548,8 @@ A refused `/v1` call on the Cloudflare hub returns `401` with a
 This list comes from the OpenAPI file of the current release. Your hub serves its own copy at `/openapi.json`, and there is
 one [on this site](/openapi.json).
 
-All endpoints above work on both the self-hosted Go hub and the Cloudflare hub. `POST /mcp` is the MCP endpoint, and
-`GET /health` answers without a token.
+All endpoints above except `GET /v1/mcp/catalog` and `GET /v1/mcp/shared` (Cloudflare hub only) work on both the
+self-hosted Go hub and the Cloudflare hub. `POST /mcp` is the MCP endpoint, and `GET /health` answers without a token.
 
 ## Examples
 
@@ -1643,8 +1662,9 @@ Disallow: /
 ## What it does
 
 - Checks `robots.txt` before each page and on each redirect.
-- Waits at least a second between requests from one node, and longer if you set `Crawl-delay` (up to 30 seconds) or send
-  `Retry-After`.
+- Waits at least a second between page or API requests from one node (longer if you set `Crawl-delay`, up to 30 seconds,
+  or send `Retry-After`). Initial per-origin `/robots.txt` and cached `/llms.txt` metadata checks run once per cache TTL
+  without adding an extra second before the requested page unless `Crawl-delay` or `429` applies.
 - Stops at a CAPTCHA or bot challenge. It does not try to get past it.
 - Asks for `text/markdown` first, so a site that offers Markdown can send less.
 - Reports `402 Payment Required` to the user and never pays.
@@ -1661,9 +1681,12 @@ Disallow: /
 ## Check who sent a request
 
 Anyone can copy a User-Agent. Hub operators can sign their requests with
-[HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421) (Web Bot Auth). A signed request has the headers
-`Signature`, `Signature-Input` and `Signature-Agent`. The last one names the operator's hub, which publishes a bot
-documentation page at `/bot`, policy metadata at `/.well-known/edgefetch-bot.json`, and its public key at
+[HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421) (Web Bot Auth). Signing keys are configured per hub
+deployment: `edgefetch.dev/.well-known/http-message-signatures-directory`
+intentionally serves `{"keys":[]}` because the documentation site sends no crawler traffic, whereas each signing hub
+serves its own active Ed25519 JWKS at its own `Signature-Agent` origin. A signed request has the headers `Signature`,
+`Signature-Input` and `Signature-Agent`. The last one names the operator's hub, which publishes a bot documentation page
+at `/bot`, policy metadata at `/.well-known/edgefetch-bot.json`, and its public key at
 `/.well-known/http-message-signatures-directory`. An unsigned request could come from anyone.
 
 ## Contact

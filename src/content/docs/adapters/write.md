@@ -41,6 +41,7 @@ id: my-registry
 name: My Registry
 category: developer
 dsl: 2
+auth_mode: pub
 description: Reads package pages from the registry's JSON API.
 domains:
   - registry.example.org

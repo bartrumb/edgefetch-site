@@ -31,8 +31,9 @@ Disallow: /
 ## What it does
 
 - Checks `robots.txt` before each page and on each redirect.
-- Waits at least a second between requests from one node, and longer if you set `Crawl-delay` (up to 30 seconds) or send
-  `Retry-After`.
+- Waits at least a second between page or API requests from one node (longer if you set `Crawl-delay`, up to 30 seconds,
+  or send `Retry-After`). Initial per-origin `/robots.txt` and cached `/llms.txt` metadata checks run once per cache TTL
+  without adding an extra second before the requested page unless `Crawl-delay` or `429` applies.
 - Stops at a CAPTCHA or bot challenge. It does not try to get past it.
 - Asks for `text/markdown` first, so a site that offers Markdown can send less.
 - Reports `402 Payment Required` to the user and never pays.
@@ -49,9 +50,12 @@ Disallow: /
 ## Check who sent a request
 
 Anyone can copy a User-Agent. Hub operators can sign their requests with
-[HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421) (Web Bot Auth). A signed request has the headers
-`Signature`, `Signature-Input` and `Signature-Agent`. The last one names the operator's hub, which publishes a bot
-documentation page at `/bot`, policy metadata at `/.well-known/edgefetch-bot.json`, and its public key at
+[HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421) (Web Bot Auth). Signing keys are configured per hub
+deployment: `edgefetch.dev/.well-known/http-message-signatures-directory`
+intentionally serves `{"keys":[]}` because the documentation site sends no crawler traffic, whereas each signing hub
+serves its own active Ed25519 JWKS at its own `Signature-Agent` origin. A signed request has the headers `Signature`,
+`Signature-Input` and `Signature-Agent`. The last one names the operator's hub, which publishes a bot documentation page
+at `/bot`, policy metadata at `/.well-known/edgefetch-bot.json`, and its public key at
 `/.well-known/http-message-signatures-directory`. An unsigned request could come from anyone.
 
 ## Contact

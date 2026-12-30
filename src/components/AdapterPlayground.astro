@@ -194,6 +194,50 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
       noResult('No result until the recipe is fixed.');
     };
 
+    function renderEvalResponse(response: WasmFixtureEvalResponse, wasmMs: number) {
+      if (!response.ok) {
+        recipeMistake(withLineNumber(response.validationError || 'The engine did not accept it.', yaml.value));
+        return;
+      }
+      const doc = response.doc;
+      if (response.extracted && doc) {
+        const ms = Math.max(1, Math.round(wasmMs));
+        if (source === 'live') {
+          setStatus('ok', `Fetched live and converted in ${ms} ms.`, '');
+        } else if (source === 'sample') {
+          setStatus('ok', `Converted saved sample in ${ms} ms`, '(local fixture, not a live fetch).');
+        } else if (source === 'error') {
+          setStatus('ok', `Converted error page in ${ms} ms.`, '');
+        } else {
+          setStatus('ok', `Converted your edited input in ${ms} ms.`, '');
+        }
+        const links = doc.links ?? [];
+        views = {
+          markdown: doc.markdown || '',
+          records: doc.records?.length ? JSON.stringify(doc.records, null, 2) : 'This adapter returns no data rows.',
+          details: [
+            `Title: ${doc.title || 'none'}`,
+            `Author: ${doc.author || 'none'}`,
+            `Published: ${doc.publishedTime || 'none'}`,
+            `Description: ${doc.description || 'none'}`,
+            '',
+            links.length ? `Links:\n${links.join('\n')}` : 'Links: none',
+          ].join('\n'),
+        };
+        showView();
+      } else if (response.twinMatched || response.htmlRouteMatch) {
+        setStatus(
+          'refused',
+          'The adapter refused this response.',
+          'It looks like an error page, or a required part is missing. An agent is not given an error as if it were the content.',
+        );
+        noResult('Nothing. The adapter found no usable content.');
+      } else {
+        setStatus('refused', 'The recipe no longer matches the sample page.', pageUrl);
+        noResult('Nothing. The address does not match this recipe.');
+      }
+    }
+
     // ── Run the sample ──────────────────────────────────────────────────────────────────────────
 
     async function run(usePreRendered = false) {
@@ -251,47 +295,7 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
           body: body.value,
         });
         if (id !== runId) return;
-        if (!response.ok) {
-          recipeMistake(withLineNumber(response.validationError || 'The engine did not accept it.', yaml.value));
-          return;
-        }
-        const doc = response.doc;
-        if (response.extracted && doc) {
-          const ms = Math.max(1, Math.round(wasmMs));
-          if (source === 'live') {
-            setStatus('ok', `Fetched live and converted in ${ms} ms.`, '');
-          } else if (source === 'sample') {
-            setStatus('ok', `Converted saved sample in ${ms} ms`, '(local fixture, not a live fetch).');
-          } else if (source === 'error') {
-            setStatus('ok', `Converted error page in ${ms} ms.`, '');
-          } else {
-            setStatus('ok', `Converted your edited input in ${ms} ms.`, '');
-          }
-          const links = doc.links ?? [];
-          views = {
-            markdown: doc.markdown || '',
-            records: doc.records?.length ? JSON.stringify(doc.records, null, 2) : 'This adapter returns no data rows.',
-            details: [
-              `Title: ${doc.title || 'none'}`,
-              `Author: ${doc.author || 'none'}`,
-              `Published: ${doc.publishedTime || 'none'}`,
-              `Description: ${doc.description || 'none'}`,
-              '',
-              links.length ? `Links:\n${links.join('\n')}` : 'Links: none',
-            ].join('\n'),
-          };
-          showView();
-        } else if (response.twinMatched || response.htmlRouteMatch) {
-          setStatus(
-            'refused',
-            'The adapter refused this response.',
-            'It looks like an error page, or a required part is missing. An agent is not given an error as if it were the content.',
-          );
-          noResult('Nothing. The adapter found no usable content.');
-        } else {
-          setStatus('refused', 'The recipe no longer matches the sample page.', pageUrl);
-          noResult('Nothing. The address does not match this recipe.');
-        }
+        renderEvalResponse(response, wasmMs);
       } catch (err) {
         if (id !== runId) return;
         setStatus('error', 'That did not run.', err instanceof Error ? err.message : String(err));
@@ -374,16 +378,25 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
       const host = new URL(target).hostname;
       note(`Asking ${host}…`);
       const text = await fetchLive(target, twin?.accept, signal);
-      const { json } = parseRecipe(yaml.value);
-      const { response } = await evaluateFixtureInBrowserWasm({ manifestJson: json!, url, body: text });
       if (signal.aborted) return true;
-      if (!response.extracted) throw new LiveError(`${host} answered, but the adapter found no usable content at ${url}.`);
+      const parsed = parseRecipe(yaml.value);
+      if (!parsed.json) throw new LiveError(parsed.error || 'The recipe YAML is invalid.');
+      const { response, wasmMs } = await evaluateFixtureInBrowserWasm({ manifestJson: parsed.json, url, body: text });
+      if (signal.aborted) return true;
+      if (!response.ok) {
+        throw new LiveError(withLineNumber(response.validationError || 'The engine did not accept the recipe.', yaml.value));
+      }
+      if (!response.extracted || !response.doc) {
+        throw new LiveError(`${host} answered, but the adapter found no usable content at ${url}.`);
+      }
+      window.clearTimeout(timer);
+      runId++;
       pageUrl = url;
       body.value = readable(text);
       body.scrollTop = 0;
       setSource('live', `Live, ${new Date().toLocaleTimeString()}`);
       note(`Your browser fetched ${target}`);
-      void run();
+      renderEvalResponse(response, wasmMs);
       return true;
     }
 
