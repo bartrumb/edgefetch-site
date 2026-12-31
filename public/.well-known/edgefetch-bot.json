@@ -16,10 +16,11 @@
   "robotsToken": "EdgeFetch",
   "sourceRepository": "https://github.com/bartrumb/edgefetch",
   "userAgent": "EdgeFetch (bot@edgefetch.dev)",
-  "version": "2.9.32",
+  "version": "2.9.33",
   "webBotAuth": {
     "activeKeyIds": [],
     "directorySelfSigned": false,
+    "keyScope": "per-hub-deployment",
     "rfc9421Supported": true
   }
 }
