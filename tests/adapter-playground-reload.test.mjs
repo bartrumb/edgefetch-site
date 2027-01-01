@@ -15,7 +15,8 @@ globalThis.window = {
 let instantiations = 0;
 const instantiate = WebAssembly.instantiate;
 WebAssembly.instantiate = (...args) => {
-  instantiations++;
+  // Count the playground's own loads, which pass bytes. Node's HTTP parser instantiates a compiled module of its own.
+  if (!(args[0] instanceof WebAssembly.Module)) instantiations++;
   return instantiate(...args);
 };
 
