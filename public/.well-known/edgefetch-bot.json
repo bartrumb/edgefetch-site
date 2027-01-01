@@ -16,7 +16,7 @@
   "robotsToken": "EdgeFetch",
   "sourceRepository": "https://github.com/bartrumb/edgefetch",
   "userAgent": "EdgeFetch (bot@edgefetch.dev)",
-  "version": "2.9.34",
+  "version": "2.9.35",
   "webBotAuth": {
     "activeKeyIds": [],
     "directorySelfSigned": false,
