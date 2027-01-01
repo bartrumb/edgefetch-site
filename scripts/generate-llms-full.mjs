@@ -138,6 +138,11 @@ function stripMdxComponents(body) {
     if (openMatch) {
       const tagName = openMatch[1];
       const trimmed = line.trim();
+      if (tagName === 'Endpoints') {
+        out.push('> The generated HTTP endpoint table is omitted from this text extract. See https://edgefetch.dev/reference/http-api/ or https://edgefetch.dev/openapi.json for the full list.');
+      } else if (tagName === 'AdapterDirectory') {
+        out.push('> The interactive table of {{adapters}} built-in adapters is omitted from this text extract. See https://edgefetch.dev/adapters/directory/ or https://github.com/bartrumb/edgefetch/tree/main/internal/extract/adapters.');
+      }
       if (/\/>\s*$/.test(trimmed)) continue;
       if (new RegExp(`</${tagName}>\\s*$`).test(trimmed)) continue;
       skippingTag = tagName;
@@ -161,7 +166,7 @@ function stripMdxComponents(body) {
 const sections = [
   `# EdgeFetch — Complete Documentation (v${data.version})`,
   '',
-  '> Single-file Markdown reference generated from https://edgefetch.dev/ for AI agents.',
+  '> Single-file Markdown documentation extract generated from https://edgefetch.dev/ for AI agents (interactive tables and diagrams are omitted; see the linked pages or /openapi.json for full listings).',
   '> Summary index: https://edgefetch.dev/llms.txt · OpenAPI: https://edgefetch.dev/openapi.json',
 ];
 

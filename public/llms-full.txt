@@ -1,6 +1,6 @@
 # EdgeFetch — Complete Documentation (v2.9.34)
 
-> Single-file Markdown reference generated from https://edgefetch.dev/ for AI agents.
+> Single-file Markdown documentation extract generated from https://edgefetch.dev/ for AI agents (interactive tables and diagrams are omitted; see the linked pages or /openapi.json for full listings).
 > Summary index: https://edgefetch.dev/llms.txt · OpenAPI: https://edgefetch.dev/openapi.json
 
 ---
@@ -880,6 +880,8 @@ Source: https://edgefetch.dev/adapters/directory/
 These are the adapters in EdgeFetch 2.9.34. "Official API" means the adapter asks the site's API or feed instead of
 loading the page. "Page HTML" means it reads the page itself. [Site adapters](/adapters/) explains how they work.
 
+> The interactive table of 442 built-in adapters is omitted from this text extract. See https://edgefetch.dev/adapters/directory/ or https://github.com/bartrumb/edgefetch/tree/main/internal/extract/adapters.
+
 ---
 
 # Write an adapter
@@ -1547,6 +1549,8 @@ A refused `/v1` call on the Cloudflare hub returns `401` with a
 
 This list comes from the OpenAPI file of the current release. Your hub serves its own copy at `/openapi.json`, and there is
 one [on this site](/openapi.json).
+
+> The generated HTTP endpoint table is omitted from this text extract. See https://edgefetch.dev/reference/http-api/ or https://edgefetch.dev/openapi.json for the full list.
 
 All endpoints above except `GET /v1/mcp/catalog` and `GET /v1/mcp/shared` (Cloudflare hub only) work on both the
 self-hosted Go hub and the Cloudflare hub. `POST /mcp` is the MCP endpoint, and `GET /health` answers without a token.
