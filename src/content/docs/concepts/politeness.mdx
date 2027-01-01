@@ -31,8 +31,10 @@ a remote worker node.
 
 To list your own sites, set `ROBOTS_BYPASS_HOSTS` on the hub or add them under **Settings** in `/admin` (the hub forwards
 that list to connected nodes). On a standalone node, set `EDGEFETCH_ROBOTS_BYPASS_HOSTS` (the Home Assistant add-on calls
-it `robots_bypass_hosts`). Both accept exact public host names or `*.example.com` wildcards, and explicit entries also
-override `strict_robots` adapters when a caller passes `respectRobots: false`. For any other host, `respectRobots: false`
+it `robots_bypass_hosts`). Both accept public host names, and an entry also covers every subdomain of its host:
+`example.com` and `*.example.com` mean the same thing, the site and all its subdomains. List a narrower name such as
+`docs.example.com` when other subdomains are not yours. Explicit entries also override `strict_robots` adapters when a
+caller passes `respectRobots: false`. For any other host, `respectRobots: false`
 gets `400 robots_required`. Private-network SSRF checks and per-host pacing always remain enforced.
 
 ## robots.txt

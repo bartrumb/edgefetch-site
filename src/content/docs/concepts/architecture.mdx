@@ -52,7 +52,7 @@ Every Go package belongs to one of seven functional groups (with domain workflow
 
 ## 3. Hub and node split
 
-The Cloudflare Worker authenticates callers, holds storage and API keys (search providers, LLMs, connected MCP servers, keyed APIs), and delegates public page fetches to connected Go nodes over outbound WebSockets. Optional image-search photo caching (`hub/src/photo-cache.ts`) fetches verified HTTPS-443 image bytes directly from the Worker using name-based host checks, per-hop `robots.txt`, and per-host pacing (dial-time peer IP checks run on Go nodes and the self-hosted Go hub). If no node is connected, the Cloudflare hub answers `503 no_agents`, while the self-hosted Go hub falls back to fetching locally unless turned off.
+The Cloudflare Worker authenticates callers, holds storage and API keys (search providers, LLMs, connected MCP servers, keyed APIs), and delegates public page fetches to connected Go nodes over outbound WebSockets. The Worker does not download image bytes itself either: for optional image-search photo caching, connected nodes fetch the photos and send them to the hub, which stores them in R2 and serves them from there. If no node is connected, the Cloudflare hub answers `503 no_agents`, while the self-hosted Go hub falls back to fetching locally unless turned off.
 
 <details class="ef-arch-drawer">
 <summary>Show diagram 03: Hub ↔ AgentHubDO ↔ Go Node</summary>
