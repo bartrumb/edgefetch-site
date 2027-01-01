@@ -169,6 +169,13 @@ const utf8Decoder = new TextDecoder();
 
 const WASM_MAX_LINEAR_MEMORY_BYTES = 64 * 1024 * 1024;
 let reactorPromise: Promise<{ exports: CoreWasmExports; loadMs: number }> | null = null;
+// The load each instance came from, so that a caller can only retire the instance it used.
+const reactorLoads = new WeakMap<CoreWasmExports, Promise<unknown>>();
+
+// retireReactor makes the next call load a fresh instance, unless a newer one has already replaced the one used.
+function retireReactor(used: CoreWasmExports): void {
+  if (reactorPromise && reactorLoads.get(used) === reactorPromise) reactorPromise = null;
+}
 
 function createBrowserWasiImports(getMemory: () => WebAssembly.Memory): WebAssembly.Imports {
   const baseWasi: Record<string, (...args: number[]) => number> = {
@@ -250,15 +257,17 @@ function createBrowserWasiImports(getMemory: () => WebAssembly.Memory): WebAssem
 }
 
 export async function loadPlaygroundWasmReactor(): Promise<{ exports: CoreWasmExports; loadMs: number }> {
-  if (reactorPromise) {
-    const existing = await reactorPromise;
+  // Callers that waited on the same oversized instance share one reload: only the first to see it clears the promise.
+  while (reactorPromise) {
+    const awaited = reactorPromise;
+    const existing = await awaited;
     if (existing.exports.memory.buffer.byteLength <= WASM_MAX_LINEAR_MEMORY_BYTES) {
       return existing;
     }
-    reactorPromise = null;
+    if (reactorPromise === awaited) reactorPromise = null;
   }
 
-  reactorPromise = (async () => {
+  const load = (async () => {
     const t0 = performance.now();
     // Strict Security Invariant: ONLY fetch the fixed same-origin static WASM bundle; fetchLive is the only function that asks other sites.
     const assetUrl: string = SAME_ORIGIN_WASM_ASSET_PATH;
@@ -323,12 +332,15 @@ export async function loadPlaygroundWasmReactor(): Promise<{ exports: CoreWasmEx
     const exports = instanceRef.exports as CoreWasmExports;
     exports._initialize();
     return { exports, loadMs: performance.now() - t0 };
-  })().catch((err) => {
-    reactorPromise = null;
-    throw err;
-  });
-
-  return reactorPromise;
+  })();
+  load.then(
+    (loaded) => reactorLoads.set(loaded.exports, load),
+    () => {
+      if (reactorPromise === load) reactorPromise = null;
+    },
+  );
+  reactorPromise = load;
+  return load;
 }
 
 export interface WasmFixtureEvalResponse {
@@ -382,6 +394,8 @@ export async function evaluateFixtureInBrowserWasm(params: {
         url: params.url.trim(),
         contentType: guessContentType(params.body),
         mode: 'auto',
+        // A scrape reads the main content by default; the evaluator then adds the page text below a thin card as a scrape does.
+        onlyMainContent: true,
       },
     }),
   );
@@ -404,13 +418,11 @@ export async function evaluateFixtureInBrowserWasm(params: {
     jsonText = outLen > 0 ? utf8Decoder.decode(new Uint8Array(exports.memory.buffer, outPtr, outLen)) : '{}';
     wasmMs = performance.now() - t0;
     if (exports.memory.buffer.byteLength > WASM_MAX_LINEAR_MEMORY_BYTES) {
-      reactorPromise = null;
+      retireReactor(exports);
     }
   } catch (err) {
-    if (err instanceof WebAssembly.RuntimeError) {
-      reactorPromise = null;
-    } else if (exports.memory.buffer.byteLength > WASM_MAX_LINEAR_MEMORY_BYTES) {
-      reactorPromise = null;
+    if (err instanceof WebAssembly.RuntimeError || exports.memory.buffer.byteLength > WASM_MAX_LINEAR_MEMORY_BYTES) {
+      retireReactor(exports);
     }
     throw err;
   }
