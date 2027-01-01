@@ -20,6 +20,7 @@ export default defineConfig({
       '/reference/github-docs/': '/project/',
       '/registries/': '/site-owners/',
       '/concepts/code-architecture/': '/concepts/architecture/',
+      '/bot': '/site-owners/',
   },
 
   integrations: [

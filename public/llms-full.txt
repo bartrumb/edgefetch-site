@@ -1,6 +1,6 @@
 # EdgeFetch — Complete Documentation (v2.9.34)
 
-> Single-file Markdown reference generated from https://edgefetch.dev/ for AI agents.
+> Single-file Markdown documentation extract generated from https://edgefetch.dev/ for AI agents (interactive tables and diagrams are omitted; see the linked pages or /openapi.json for full listings).
 > Summary index: https://edgefetch.dev/llms.txt · OpenAPI: https://edgefetch.dev/openapi.json
 
 ---
@@ -821,7 +821,7 @@ Source: https://edgefetch.dev/adapters/
 Many sites offer the same content in a cleaner form than their web page: a JSON API, a feed, or structured data inside
 the page. An adapter is a small YAML file that tells EdgeFetch where that is and how to turn it into Markdown.
 
-In the 2026-12-30 two-URL residential live sweep, **361 of 442** adapters worked keyless out of the box (of which 150 recognize a platform such as Shopify, Discourse or MediaWiki on any domain). Key-gated adapters are fixture-tested only; WAF-challenged sites and weekly drift are tracked openly in the [rolling adapter-health issue](https://github.com/bartrumb/edgefetch/issues?q=label%3Aadapter-health). The [directory](/adapters/directory/) lists them all with their latest status.
+In the 2026-12-30 residential live sweep (first example URL, plus first HTML URL for API-first adapters), **361 of 442** adapters worked keyless out of the box (of which 150 recognize a platform such as Shopify, Discourse or MediaWiki on any domain). Key-gated adapters are fixture-tested only; WAF-challenged sites and weekly drift are tracked openly in the [rolling adapter-health issue](https://github.com/bartrumb/edgefetch/issues?q=label%3Aadapter-health). The [directory](/adapters/directory/) lists them all with their latest status.
 
 For example, `edgefetch scrape https://crates.io/crates/serde` reads the crates.io API instead of a page that needs
 JavaScript. To see which adapter handles an address:
@@ -879,6 +879,8 @@ Source: https://edgefetch.dev/adapters/directory/
 
 These are the adapters in EdgeFetch 2.9.34. "Official API" means the adapter asks the site's API or feed instead of
 loading the page. "Page HTML" means it reads the page itself. [Site adapters](/adapters/) explains how they work.
+
+> The interactive table of 442 built-in adapters is omitted from this text extract. See https://edgefetch.dev/adapters/directory/ or https://github.com/bartrumb/edgefetch/tree/main/internal/extract/adapters.
 
 ---
 
@@ -1038,7 +1040,7 @@ Ready to make one? [Write an adapter](/adapters/write/) has the steps. To read a
 
 Source: https://edgefetch.dev/concepts/architecture/
 
-> How the Go binary, WASI WebAssembly module, Cloudflare Worker hub, and outbound worker nodes fit together, plus all 58 Go packages and 9 Worker subsystems.
+> How the Go binary, WASI WebAssembly module, Cloudflare Worker hub, and outbound worker nodes fit together, plus all 64 Go packages and 9 Worker subsystems.
 
 EdgeFetch is one Go program with several roles: on its own it runs as a CLI or local stdio MCP server; in hub mode it serves the HTTP API, MCP server, and storage; in node mode it dials out to a hub over a WebSocket so it needs no open inbound port. A second hub for Cloudflare Workers wraps the same Go code compiled to WebAssembly (`cmd/edgefetch-wasm`) and never fetches third-party pages itself.
 
@@ -1051,13 +1053,13 @@ Compiling one Go core into both the static binary and the WASI reactor keeps par
 Every Go package belongs to one of seven functional groups (with domain workflows shown above `crawl` and `extract`). `cmd/edgefetch/architecture_doc_test.go` checks in CI that every package under `cmd/` and `internal/` stays documented and enforces the core-engine and WASI import boundaries via `go list`.
 
 <details class="ef-arch-drawer">
-<summary>Show diagram 02: Functional Go Package Map (58 packages)</summary>
+<summary>Show diagram 02: Functional Go Package Map (64 packages)</summary>
 
 </details>
 
 ## 3. Hub and node split
 
-The Cloudflare Worker authenticates callers, holds storage and API keys (search providers, LLMs, connected MCP servers, keyed APIs), and delegates all public page fetches to connected Go nodes over outbound WebSockets. If no node is connected, the Cloudflare hub answers `503 no_agents`, while the self-hosted Go hub falls back to fetching locally unless turned off.
+The Cloudflare Worker authenticates callers, holds storage and API keys (search providers, LLMs, connected MCP servers, keyed APIs), and delegates public page fetches to connected Go nodes over outbound WebSockets. Optional image-search photo caching (`hub/src/photo-cache.ts`) fetches verified HTTPS-443 image bytes directly from the Worker using name-based host checks, per-hop `robots.txt`, and per-host pacing (dial-time peer IP checks run on Go nodes and the self-hosted Go hub). If no node is connected, the Cloudflare hub answers `503 no_agents`, while the self-hosted Go hub falls back to fetching locally unless turned off.
 
 <details class="ef-arch-drawer">
 <summary>Show diagram 03: Hub ↔ AgentHubDO ↔ Go Node</summary>
@@ -1070,7 +1072,7 @@ Redirects are followed manually hop-by-hop rather than by `net/http.Client` so e
 
 ## 5. Site adapters
 
-EdgeFetch ships 442 pure-data YAML adapters compiled into an embedded bundle and decoded lazily (at most 64 decoded specs at a time) so Cloudflare Workers and the [browser playground](/adapters/playground/) stay well within memory limits.
+EdgeFetch ships 442 YAML adapters (12 also call a registered Go reader) compiled into an embedded bundle and decoded lazily (at most 64 decoded specs at a time) so Cloudflare Workers and the [browser playground](/adapters/playground/) stay well within memory limits.
 
 <details class="ef-arch-drawer">
 <summary>Show diagram 05: Declarative YAML Adapter Pipeline</summary>
@@ -1106,7 +1108,7 @@ Both hubs share `internal/callerinput` (`IsPrivate`) so any request with caller 
 
 ## Package directory
 
-Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (9 subsystems) with source links on `main`. For cross-package invariants and wire envelopes, see [docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) and [docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md).
+Every package in `cmd/` (4), `internal/` (60), and `hub/src/` (9 subsystems) with source links on `main`. For cross-package invariants and wire envelopes, see [docs/INTERNALS.md](https://github.com/bartrumb/edgefetch/blob/main/docs/INTERNALS.md) and [docs/PROTOCOL.md](https://github.com/bartrumb/edgefetch/blob/main/docs/PROTOCOL.md).
 
 ### `cmd/` — Binaries & build targets (4)
 
@@ -1117,7 +1119,7 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (9 subsystems) wit
 | [`cmd/adaptercompile`](https://github.com/bartrumb/edgefetch/tree/main/cmd/adaptercompile) | Native Go CLI entrypoint for compiling and validating declarative YAML adapters (`internal/adaptercompile`). |
 | [`cmd/adapterrecord`](https://github.com/bartrumb/edgefetch/tree/main/cmd/adapterrecord) | Developer fixture-recording helper for capturing real adapter test payloads and redacting sensitive fields. |
 
-### `internal/` — Go packages (54)
+### `internal/` — Go packages (60)
 
 | Layer | Package | Responsibility |
 |---|---|---|
@@ -1141,8 +1143,8 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (9 subsystems) wit
 | **Crawl & Network** | [`internal/fetchtool`](https://github.com/bartrumb/edgefetch/tree/main/internal/fetchtool) | High-level `fetch_url` / `fetch_batch` planning, content-kind auto-detection, and response assembly. |
 | **Crawl & Network** | [`internal/politeness`](https://github.com/bartrumb/edgefetch/tree/main/internal/politeness) | Per-host channel locks, `nextAllowed`/`penaltyUntil` pacing, circuit breaker, `robots.txt` + `Content-Signal` engine, and post-DNS `RejectNonPublicPeer` dial hook (`politeness.go`). |
 | **Crawl & Network** | [`internal/publichost`](https://github.com/bartrumb/edgefetch/tree/main/internal/publichost) | Public IP/IPv6 classification (`2000::/3` allowlist, RFC 1918/CGNAT/metadata/NAT64/6to4/Teredo rejection) and client address extraction. |
-| **Crawl & Network** | [`internal/socks5`](https://github.com/bartrumb/edgefetch/tree/main/internal/socks5) | Optional SOCKS5/SOCKS5h egress dialer with SSRF checks and redacted error reporting. |
-| **Crawl & Network** | [`internal/botauth`](https://github.com/bartrumb/edgefetch/tree/main/internal/botauth) | Optional RFC 9421 HTTP Message Signatures (`Signature` / `Signature-Input`) for verifiable crawler identity. |
+| **Crawl & Network** | [`internal/socks5`](https://github.com/bartrumb/edgefetch/tree/main/internal/socks5) | Optional SOCKS5/SOCKS5h egress dialer with SSRF checks and redacted error reporting, plus sub-package `internal/socks5/socks5test`. |
+| **Crawl & Network** | [`internal/botauth`](https://github.com/bartrumb/edgefetch/tree/main/internal/botauth) | Optional RFC 9421 HTTP Message Signatures (`Signature` / `Signature-Input`) for verifiable crawler identity, plus sub-package `internal/botauth/botkeys`. |
 | **Crawl & Network** | [`internal/weburl`](https://github.com/bartrumb/edgefetch/tree/main/internal/weburl) | URL canonicalization, normalization, and origin/host helpers. |
 | **Crawl & Network** | [`internal/pathpattern`](https://github.com/bartrumb/edgefetch/tree/main/internal/pathpattern) | Bounded linear URL path-pattern matching used by adapters and crawl filters. |
 | **Crawl & Network** | [`internal/hostgaps`](https://github.com/bartrumb/edgefetch/tree/main/internal/hostgaps) | Gap-radar tracking for hosts that repeatedly fail or lack dedicated adapter coverage. |
@@ -1169,7 +1171,7 @@ Every package in `cmd/` (4), `internal/` (54), and `hub/src/` (9 subsystems) wit
 | **Storage, Priv & OTel** | [`internal/storagekeys`](https://github.com/bartrumb/edgefetch/tree/main/internal/storagekeys) | Deterministic content-addressed R2/D1/disk key generation enforcing public vs. `private/<userId>/` separation. |
 | **Storage, Priv & OTel** | [`internal/artifactpage`](https://github.com/bartrumb/edgefetch/tree/main/internal/artifactpage) | Offset/limit paging over raw and derived Markdown artifacts (byte vs. UTF-16 offset aware). |
 | **Storage, Priv & OTel** | [`internal/artifactsearch`](https://github.com/bartrumb/edgefetch/tree/main/internal/artifactsearch) | Linear-time regex/substring artifact scanner with resumable cursor tokens. |
-| **Storage, Priv & OTel** | [`internal/artifactset`](https://github.com/bartrumb/edgefetch/tree/main/internal/artifactset) | Chunked 1 MiB block + `set-index` manifest validation for large downloads up to 256 MiB. |
+| **Storage, Priv & OTel** | [`internal/artifactset`](https://github.com/bartrumb/edgefetch/tree/main/internal/artifactset) | Chunked 1 MiB block + `set-index` manifest validation for large downloads up to 256 MiB, plus sub-package `internal/artifactset/blocks`. |
 | **Storage, Priv & OTel** | [`internal/priv`](https://github.com/bartrumb/edgefetch/tree/main/internal/priv) | Linux root-to-UID-65532 privilege drop, `/data` secret lockdown, `PR_SET_NO_NEW_PRIVS`, and `PR_SET_DUMPABLE=0` (`priv_linux.go`). |
 | **Storage, Priv & OTel** | [`internal/release`](https://github.com/bartrumb/edgefetch/tree/main/internal/release) | Pinned Ed25519 release-manifest signature verification for `edgefetch update` (`release.go`). |
 | **Storage, Priv & OTel** | [`internal/otel`](https://github.com/bartrumb/edgefetch/tree/main/internal/otel) | Trace context propagation, span lifecycle, and opt-in developer telemetry helpers. |
@@ -1547,6 +1549,8 @@ A refused `/v1` call on the Cloudflare hub returns `401` with a
 
 This list comes from the OpenAPI file of the current release. Your hub serves its own copy at `/openapi.json`, and there is
 one [on this site](/openapi.json).
+
+> The generated HTTP endpoint table is omitted from this text extract. See https://edgefetch.dev/reference/http-api/ or https://edgefetch.dev/openapi.json for the full list.
 
 All endpoints above except `GET /v1/mcp/catalog` and `GET /v1/mcp/shared` (Cloudflare hub only) work on both the
 self-hosted Go hub and the Cloudflare hub. `POST /mcp` is the MCP endpoint, and `GET /health` answers without a token.

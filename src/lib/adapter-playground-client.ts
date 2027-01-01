@@ -85,13 +85,20 @@ export function asAddress(text: string): URL | null {
 
 /** Adapters that list this host. It only shortens the list: the engine decides which of them reads the address. */
 export function adaptersForHost(index: readonly PlaygroundAdapterEntry[], host: string): PlaygroundAdapterEntry[] {
-  const fits = (domain: string) => {
-    const bare = domain.replace(/^\*\./, '');
-    if (!bare.includes('*')) return host === bare || host.endsWith(`.${bare}`);
+  const h = host.toLowerCase().replace(/\.$/, '');
+  const fits = (rawDomain: string) => {
+    const domain = rawDomain.toLowerCase().replace(/\.$/, '');
+    if (domain.startsWith('*.')) {
+      const bare = domain.slice(2);
+      if (!bare.includes('*')) return h.endsWith(`.${bare}`);
+      const pattern = bare.split('*').map((part) => part.replace(/[.\\+?^${}()|[\]]/g, '\\$&'));
+      return new RegExp(`^.+\\.${pattern.join('.*')}$`).test(h);
+    }
+    if (!domain.includes('*')) return h === domain || h.endsWith(`.${domain}`);
     const pattern = domain.split('*').map((part) => part.replace(/[.\\+?^${}()|[\]]/g, '\\$&'));
-    return new RegExp(`^${pattern.join('.*')}$`).test(host);
+    return new RegExp(`^${pattern.join('.*')}$`).test(h);
   };
-  const exact = (a: PlaygroundAdapterEntry) => Number(a.domains.includes(host));
+  const exact = (a: PlaygroundAdapterEntry) => Number(a.domains.some((d) => d.toLowerCase().replace(/\.$/, '') === h));
   return index.filter((a) => a.domains.some(fits)).sort((a, b) => exact(b) - exact(a));
 }
 
@@ -160,6 +167,7 @@ interface CoreWasmExports extends WebAssembly.Exports {
 const utf8Encoder = new TextEncoder();
 const utf8Decoder = new TextDecoder();
 
+const WASM_MAX_LINEAR_MEMORY_BYTES = 64 * 1024 * 1024;
 let reactorPromise: Promise<{ exports: CoreWasmExports; loadMs: number }> | null = null;
 
 function createBrowserWasiImports(getMemory: () => WebAssembly.Memory): WebAssembly.Imports {
@@ -242,7 +250,13 @@ function createBrowserWasiImports(getMemory: () => WebAssembly.Memory): WebAssem
 }
 
 export async function loadPlaygroundWasmReactor(): Promise<{ exports: CoreWasmExports; loadMs: number }> {
-  if (reactorPromise) return reactorPromise;
+  if (reactorPromise) {
+    const existing = await reactorPromise;
+    if (existing.exports.memory.buffer.byteLength <= WASM_MAX_LINEAR_MEMORY_BYTES) {
+      return existing;
+    }
+    reactorPromise = null;
+  }
 
   reactorPromise = (async () => {
     const t0 = performance.now();
@@ -332,6 +346,7 @@ export interface WasmFixtureEvalResponse {
     kind: string;
     accept: string;
     method?: string;
+    companionUrl?: string;
     authMode?: string;
   };
   htmlRouteMatch: boolean;
@@ -372,19 +387,33 @@ export async function evaluateFixtureInBrowserWasm(params: {
   );
   const bodyBytes = utf8Encoder.encode(params.body);
   const totalLen = metaBytes.byteLength + bodyBytes.byteLength;
-  const inPtr = exports.ef_in_ptr(totalLen) >>> 0;
-  if (!inPtr && totalLen > 0) {
-    throw new Error(`The sample is too large (${(totalLen / 1_048_576).toFixed(1)} MiB). The limit here is 4 MiB.`);
+  let jsonText = '{}';
+  let wasmMs = 0;
+  try {
+    const inPtr = exports.ef_in_ptr(totalLen) >>> 0;
+    if (!inPtr && totalLen > 0) {
+      throw new Error(`The sample is too large (${(totalLen / 1_048_576).toFixed(1)} MiB). The limit here is 4 MiB.`);
+    }
+    const mem = new Uint8Array(exports.memory.buffer);
+    mem.set(metaBytes, inPtr);
+    if (bodyBytes.byteLength > 0) {
+      mem.set(bodyBytes, inPtr + metaBytes.byteLength);
+    }
+    const outLen = exports.ef_call_raw(metaBytes.byteLength, totalLen) >>> 0;
+    const outPtr = exports.ef_out_ptr() >>> 0;
+    jsonText = outLen > 0 ? utf8Decoder.decode(new Uint8Array(exports.memory.buffer, outPtr, outLen)) : '{}';
+    wasmMs = performance.now() - t0;
+    if (exports.memory.buffer.byteLength > WASM_MAX_LINEAR_MEMORY_BYTES) {
+      reactorPromise = null;
+    }
+  } catch (err) {
+    if (err instanceof WebAssembly.RuntimeError) {
+      reactorPromise = null;
+    } else if (exports.memory.buffer.byteLength > WASM_MAX_LINEAR_MEMORY_BYTES) {
+      reactorPromise = null;
+    }
+    throw err;
   }
-  const mem = new Uint8Array(exports.memory.buffer);
-  mem.set(metaBytes, inPtr);
-  if (bodyBytes.byteLength > 0) {
-    mem.set(bodyBytes, inPtr + metaBytes.byteLength);
-  }
-  const outLen = exports.ef_call_raw(metaBytes.byteLength, totalLen) >>> 0;
-  const outPtr = exports.ef_out_ptr() >>> 0;
-  const jsonText = outLen > 0 ? utf8Decoder.decode(new Uint8Array(exports.memory.buffer, outPtr, outLen)) : '{}';
-  const wasmMs = performance.now() - t0;
   const parsed = JSON.parse(jsonText) as WasmFixtureEvalResponse & { error?: string };
   if (parsed.error && !('ok' in parsed)) {
     throw new Error(parsed.error);
