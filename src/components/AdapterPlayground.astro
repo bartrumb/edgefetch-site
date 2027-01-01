@@ -395,7 +395,10 @@ for (const [id] of popular) if (!index.some((a) => a.id === id)) throw new Error
       body.value = readable(text);
       body.scrollTop = 0;
       setSource('live', `Live, ${new Date().toLocaleTimeString()}`);
-      note(`Your browser fetched ${target}`);
+      const companionNote = twin?.companionUrl
+        ? ` (companion feed ${twin.companionUrl} is not merged in the browser playground)`
+        : '';
+      note(`Your browser fetched ${target}${companionNote}`);
       renderEvalResponse(response, wasmMs);
       return true;
     }
